@@ -12,7 +12,7 @@
 @media(prefers-color-scheme:dark){:root{--ink:#e8edf2;--bg:#0e1620;--card:#17222f;--ac:#7fb0e8;--ac2:#3b78bd;--ln:#34465a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:#14304d;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+header{align-items:center;position:sticky;top:0;z-index:5;background:#14304d;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;gap:8px;font-size:15px}
 header b{font-variant-numeric:tabular-nums}
 #bar{height:4px;background:#ffffff33}#bar i{display:block;height:100%;background:#fff;transition:width .2s}
 main{padding:12px;max-width:640px;margin:auto}
@@ -43,7 +43,7 @@ fieldset .sec{min-height:44px;margin-top:6px}
 </style>
 </head>
 <body>
-<header><span>Auto nº <b id="num"></b></span><span id="stn"></span></header>
+<header><span>Auto nº <b id="num"></b></span><span id="stn"></span><button id="bcfg" aria-label="Configurar unidade" style="min-height:34px;padding:0 10px;background:#ffffff26">⚙</button></header>
 <div id="bar"><i></i></div>
 <main>
 <section data-s="0">
@@ -65,8 +65,8 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <h2>Fatos e elementos de prova</h2>
 <label>Descrição dos fatos<textarea data-k="fatos" rows="9"></textarea></label>
 <button class="big sec" id="bmic" style="margin-top:8px">🎤 Ditar descrição dos fatos</button>
-<label>Registros fotográficos e audiovisuais<textarea data-k="fot" rows="3"></textarea></label>
-<label>Documentos e outros elementos<textarea data-k="docs" rows="3"></textarea></label>
+<label>Registros fotográficos e audiovisuais<textarea data-k="fot" rows="3" placeholder="Opcional. Ex.: fotografias dos uniformes, gravações em áudio"></textarea></label>
+<label>Documentos e outros elementos<textarea data-k="docs" rows="3" placeholder="Opcional. Ex.: documentos dos identificados em foto e PDF"></textarea></label>
 <h2 style="margin-top:18px">Entrevistas gravadas</h2><div id="entl"></div>
 </section>
 
@@ -91,6 +91,19 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <button class="big sec" id="bcopy">Copiar dados para abrir a ACI (Copilot)</button>
 <button class="del" id="bnew" style="width:100%">Iniciar novo auto (apaga o rascunho)</button>
 </section>
+<section id="cfg" data-s="c">
+<h2>Configuração da unidade</h2>
+<p class="note">Estes dados formam o cabeçalho de todos os autos. Ajuste uma vez em cada aparelho.</p>
+<fieldset><legend>Cabeçalho</legend>
+<label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3"></label>
+<label>Linha 4 (endereço)<input data-c="l4"></label><label>Linha 5 (contatos)<input data-c="l5"></label>
+<label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
+<fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
+<label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
+<fieldset><legend>Levar para outro aparelho</legend><button class="sec" id="cexp" style="width:100%">Exportar configuração</button>
+<label>Importar configuração<input type="file" accept=".json,application/json" id="cimp"></label></fieldset>
+<button class="big" id="cok">Salvar e continuar</button>
+</section>
 </main>
 <nav id="nav"><button id="prev">Voltar</button><button id="next">Avançar</button></nav>
 
@@ -98,10 +111,13 @@ fieldset .sec{min-height:44px;margin-top:6px}
 const $=id=>document.getElementById(id);
 const Q=['Prestador','Contratante','Organizador','Executor','Outros'];
 const STEPS=['Dados do fato','Identificados','Fatos e provas','Arrecadação','Equipe','Assinar e gerar'];
+const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR',l4:'Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230',l5:'Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br',cidade:'Londrina',cargo:'APF',emb:''};
+const firstRun=!localStorage.getItem('cfg');let CFG;try{CFG={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')}}catch{CFG={...DEF}}
+const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{alert('Sem espaço para salvar a configuração.')}};
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
 const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
-const fresh=()=>({num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'Fotografias e gravações em áudio.',docs:'Documentos dos identificados em foto e PDF.',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:'APF'},{nome:'',mat:'',cargo:'APF'}],sig:{}});
+const fresh=()=>({num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
@@ -182,7 +198,7 @@ function fill(){
 }
 
 document.addEventListener('input',e=>{
-  const el=e.target,k=el.dataset.k;if(!k)return;
+  const el=e.target,k=el.dataset.k;if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
   if(el.dataset.doc){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
@@ -201,13 +217,17 @@ document.addEventListener('click',e=>{
   else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!S.ident.length)S.ident.push(newId());renderIdent()}
   else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
   else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
-  else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:'APF'});renderPol()}
+  else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:CFG.cargo});renderPol()}
   else if(d.delpol){S.pol.splice(+d.delpol,1);renderPol()}
   else if(d.clr){delete S.sig[d.clr];renderSig()}
   else if(b.id=='bgps')gps();
   else if(b.id=='bmic')mic(b,'fatos');
   else if(b.id=='bgen')gerar();
   else if(b.id=='bcopy')copyAci();
+  else if(b.id=='bcfg')openCfg();
+  else if(b.id=='cok')closeCfg();
+  else if(b.id=='embx'){CFG.emb='';saveCfg();openCfg()}
+  else if(b.id=='cexp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(CFG)],{type:'application/json'}));a.download='config-unidade.json';a.click()}
   else if(b.id=='bnew'){if(confirm('Apagar o rascunho atual e iniciar um novo auto?')){S=fresh();save();fill();show(0)}}
   else if(d.usel){S.local=sug.name||S.local;fill();save()}
   else if(d.usea){S.end=sug.display_name||S.end;fill();save()}
@@ -241,20 +261,22 @@ const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 async function render(){
   const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
+  const emb=CFG.emb?await loadImg(CFG.emb):null;
   const pages=[];let x,y;
   const font=(b,s=FS)=>x.font=`${b?'bold ':''}${s}px Arial, Helvetica, sans-serif`;
   function np(){
     const c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
-    y=70;x.font='22px "Times New Roman",serif';
-    ['SERVIÇO PÚBLICO FEDERAL','MJ – POLÍCIA FEDERAL','DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR','Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230','Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br'].forEach(t=>{x.fillText(t,W/2,y);y+=28});
+    y=60;if(emb){const r=120/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,120);y+=135}x.font='22px "Times New Roman",serif';
+    [CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean).forEach(t=>{x.fillText(t,W/2,y);y+=28});
     y+=24;font(1,31);x.fillText('Auto de Encerramento de Atividades Não Autorizadas de Segurança Privada',W/2,y);y+=42;
     font(0,28);x.fillText('nº '+S.num,W/2,y);y+=60;x.textAlign='left';
   }
-  const wrap=(t,w)=>{const o=[];String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.push(l)});return o};
+  const wrap=(t,w)=>{const o=[];o.last=new Set();String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.last.add(o.length);o.push(l)});return o};
+  const dl=(l,xx,w,last)=>{const ws=l.split(' ');if(last||ws.length<2){x.fillText(l,xx,y);return}const tw=ws.reduce((a,s)=>a+x.measureText(s).width,0),g=(w-tw)/(ws.length-1);if(g>x.measureText(' ').width*4){x.fillText(l,xx,y);return}let cx=xx;ws.forEach(s=>{x.fillText(s,cx,y);cx+=x.measureText(s).width+g})};
   const need=h=>{if(y+h>H-FOOT)np()};
-  function P(t,o={}){const ls=(font(o.b,o.s),wrap(t,W-2*M-(o.i||0)));ls.forEach(l=>{need(LH);font(o.b,o.s);x.textAlign='left';x.fillText(l,M+(o.i||0),y);y+=LH});y+=o.g??10}
+  function P(t,o={}){const w=W-2*M-(o.i||0),ls=(font(o.b,o.s),wrap(t,w));ls.forEach((l,j)=>{need(LH);font(o.b,o.s);x.textAlign='left';o.b?x.fillText(l,M+(o.i||0),y):dl(l,M+(o.i||0),w,ls.last.has(j));y+=LH});y+=o.g??10}
   function Hd(t){need(LH*4);y+=16;P(t,{b:1,s:31,g:12})}
-  function KV(k,v,ind=0){font(1);const kw=x.measureText(k+' ').width+ind;font(0);const ls=wrap(v,W-2*M-kw);ls.forEach((l,j)=>{need(LH);if(!j){font(1);x.fillText(k,M+ind,y)}font(0);x.fillText(l,M+kw,y);y+=LH});y+=4}
+  function KV(k,v,ind=0){font(1);const kw=x.measureText(k+' ').width+ind;font(0);const ls=wrap(v,W-2*M-kw);ls.forEach((l,j)=>{need(LH);if(!j){font(1);x.fillText(k,M+ind,y)}font(0);dl(l,M+kw,W-2*M-kw,ls.last.has(j));y+=LH});y+=4}
   np();
   KV('Atividade, evento ou serviço:',S.atividade||'—');KV('Local da fiscalização:',S.local||'—');
   KV('Endereço:',(S.end||'—')+(S.lat?` (coordenadas: ${S.lat}, ${S.lon}; precisão ±${S.acc} m)`:''));
@@ -262,7 +284,7 @@ async function render(){
   const L=ids();
   L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);if(p.doc)KV('CPF/CNPJ:',fmt(p.doc),20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
   Hd('2. DESCRIÇÃO DOS FATOS');P(S.fatos||'—');
-  Hd('3. ELEMENTOS DE COMPROVAÇÃO');KV('Registros fotográficos e audiovisuais:',S.fot||'—');KV('Documentos e outros elementos:',S.docs||'—');
+  Hd('3. ELEMENTOS DE COMPROVAÇÃO');if(S.fot.trim())KV('Registros fotográficos e audiovisuais:',S.fot);if(S.docs.trim())KV('Documentos e outros elementos:',S.docs);if(!S.fot.trim()&&!S.docs.trim())P('Não foram registrados outros elementos de comprovação.');
   Hd('4. TERMO DE ENTREVISTA GRAVADA');
   const en=L.map((p,i)=>p.ent?`Identificado ${i+1}`:'').filter(Boolean);
   if(en.length){P('Pessoas entrevistadas: '+en.join(', ')+'.');
@@ -277,7 +299,8 @@ async function render(){
   P('A determinação é autoexecutória e produz efeitos imediatos a partir da lavratura deste auto, independentemente da conclusão do processo administrativo subsequente. O trâmite do processo não constitui autorização precária, provisória ou temporária para o funcionamento ou a continuidade da atividade.');
   P('Este auto serve de instrumento para a abertura do Auto de Constatação de Infração (ACI), com o qual se inicia o processo administrativo punitivo no sistema GESP da Polícia Federal. As partes deverão acessar o sistema pelo portal www.gov.br/pf, no menu Segurança Privada, para consultar o processo, acompanhar os atos, receber notificações e apresentar defesa e documentos. A falta de acesso ou de acompanhamento não impede o regular prosseguimento do processo.');
   P('O auto e os arquivos relacionados serão disponibilizados em formato digital pelo meio eletrônico informado. A assinatura registra a ciência do encerramento imediato, das orientações de acesso ao GESP e do recebimento ou da disponibilização dos documentos, sem implicar concordância com os fatos nem renúncia ao direito de defesa.');
-  const dt=new Date();P(`Londrina, ${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
+  P('Caso não haja conexão com a internet no momento da lavratura deste auto, as pessoas e entidades identificadas receberão o auto e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomaram ciência integral de todo o material no ato da lavratura.');
+  const dt=new Date();P(`${CFG.cidade}, ${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
   need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});
   S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
   y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
@@ -330,7 +353,11 @@ function copyAci(){
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
 
-fill();show(0);
+function openCfg(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
+function closeCfg(){saveCfg();$('nav').style.display='flex';show(step)}
+$('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,260/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CFG.emb=c.toDataURL('image/png');saveCfg();$('embp').src=CFG.emb;$('embp').style.display='block';URL.revokeObjectURL(u)};im.src=u};
+$('cimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{CFG={...DEF,...JSON.parse(await f.text())};saveCfg();openCfg()}catch{alert('Arquivo de configuração inválido.')}};
+fill();show(0);if(firstRun)openCfg();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
