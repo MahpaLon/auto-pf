@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14304d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Auto de Encerramento</title>
+<style>
+:root{--ink:#0f1b2a;--bg:#eef1f4;--card:#fff;--ac:#14304d;--ac2:#1d4f8c;--ok:#1b7a43;--warn:#b45309;--ln:#c5ced8}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf2;--bg:#0e1620;--card:#17222f;--ac:#7fb0e8;--ac2:#3b78bd;--ln:#34465a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:#14304d;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+header b{font-variant-numeric:tabular-nums}
+#bar{height:4px;background:#ffffff33}#bar i{display:block;height:100%;background:#fff;transition:width .2s}
+main{padding:12px;max-width:640px;margin:auto}
+section{display:none}section.on{display:block}
+h2{font-size:21px;margin:8px 0 12px}
+fieldset{background:var(--card);border:1px solid var(--ln);border-radius:10px;margin:0 0 14px;padding:10px 12px 12px}
+legend{font-weight:700;padding:0 6px}
+label{display:block;font-size:15px;margin:10px 0 0;font-weight:600}
+input,textarea,select{width:100%;min-height:52px;font:inherit;font-weight:400;padding:10px 12px;margin-top:4px;border:1.5px solid var(--ln);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{min-height:120px}
+input[type=checkbox]{width:26px;min-height:26px;margin:0}
+button{font:inherit;font-weight:700;min-height:54px;border-radius:10px;border:0;padding:0 16px;background:var(--ac2);color:#fff}
+button.big{width:100%;margin:6px 0 14px}
+button.sec{background:transparent;color:var(--ac2);border:1.5px solid var(--ac2)}
+button.del{background:transparent;color:#b42318;min-height:44px;margin-top:8px}
+button.on{background:#b42318}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ln);border-radius:20px;padding:8px 12px;margin:0;font-size:16px;font-weight:500}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}.row label{margin:0;font-weight:500}
+.v{font-size:14px;color:var(--ok);display:block;min-height:18px}.v.w{color:var(--warn)}
+.note{font-size:15px;opacity:.85}
+.pad{width:100%;height:150px;border:1.5px dashed var(--ln);border-radius:8px;background:#fff;touch-action:none;display:block}
+fieldset .sec{min-height:44px;margin-top:6px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln)}
+#nav button{flex:1;min-height:60px;font-size:19px}#prev{background:transparent;color:var(--ac2);border:1.5px solid var(--ac2)}
+#out a,#out button{display:block;width:100%;text-align:center;margin:8px 0;text-decoration:none}
+#out a{background:var(--ok);color:#fff;border-radius:10px;padding:16px;font-weight:700}
+</style>
+</head>
+<body>
+<header><span>Auto nº <b id="num"></b></span><span id="stn"></span></header>
+<div id="bar"><i></i></div>
+<main>
+<section data-s="0">
+<h2>Dados do fato</h2>
+<label>Atividade, evento ou serviço<input data-k="atividade" placeholder="Ex.: Segurança em evento de formatura"></label>
+<label>Local da fiscalização<input data-k="local"></label>
+<label>Endereço<textarea data-k="end" rows="3"></textarea></label>
+<button class="big" id="bgps" style="margin-top:14px">📍 Usar minha localização (GPS)</button>
+<p id="gst" class="note"></p><div id="sug"></div>
+</section>
+
+<section data-s="1">
+<h2>Pessoas e entidades identificadas</h2>
+<div id="idl"></div><datalist id="cadn"></datalist>
+<button class="big" id="addid">+ Adicionar identificado</button>
+</section>
+
+<section data-s="2">
+<h2>Fatos e elementos de prova</h2>
+<label>Descrição dos fatos<textarea data-k="fatos" rows="9"></textarea></label>
+<button class="big sec" id="bmic" style="margin-top:8px">🎤 Ditar descrição dos fatos</button>
+<label>Registros fotográficos e audiovisuais<textarea data-k="fot" rows="3"></textarea></label>
+<label>Documentos e outros elementos<textarea data-k="docs" rows="3"></textarea></label>
+<h2 style="margin-top:18px">Entrevistas gravadas</h2><div id="entl"></div>
+</section>
+
+<section data-s="3">
+<h2>Arrecadação de materiais</h2>
+<div class="row"><input type="checkbox" id="arr" data-k="arrec"><label for="arr">Houve arrecadação de materiais</label></div>
+<div id="itl"></div>
+</section>
+
+<section data-s="4">
+<h2>Equipe policial</h2>
+<div id="pol"></div>
+<button class="big sec" id="addpol">+ Adicionar policial</button>
+</section>
+
+<section data-s="5">
+<h2>Assinaturas e geração</h2>
+<p class="note">Cada pessoa assina na tela. A mesma assinatura é usada como rubrica em todas as páginas.</p>
+<div id="sigl"></div>
+<button class="big" id="bgen">Gerar PDF do auto</button>
+<div id="out"></div>
+<button class="big sec" id="bcopy">Copiar dados para abrir a ACI (Copilot)</button>
+<button class="del" id="bnew" style="width:100%">Iniciar novo auto (apaga o rascunho)</button>
+</section>
+</main>
+<nav id="nav"><button id="prev">Voltar</button><button id="next">Avançar</button></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const Q=['Prestador','Contratante','Organizador','Executor','Outros'];
+const STEPS=['Dados do fato','Identificados','Fatos e provas','Arrecadação','Equipe','Assinar e gerar'];
+const uid=()=>'i'+Math.random().toString(36).slice(2,8);
+const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',ent:false});
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
+const fresh=()=>({num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'Fotografias e gravações em áudio.',docs:'Documentos dos identificados em foto e PDF.',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:'APF'},{nome:'',mat:'',cargo:'APF'}],sig:{}});
+let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
+let step=0,sug=null;
+const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dig=s=>String(s||'').replace(/\D/g,'');
+const cpf=s=>{if(/^(\d)\1{10}$/.test(s))return false;for(let t=9;t<11;t++){let d=0;for(let c=0;c<t;c++)d+=s[c]*(t+1-c);d=((10*d)%11)%10;if(s[t]!=d)return false}return true};
+const cnpj=s=>{if(/^(\d)\1{13}$/.test(s))return false;for(let t=12;t<14;t++){let d=0,p=t-7;for(let c=0;c<t;c++){d+=s[c]*p--;if(p<2)p=9}d=d%11<2?0:11-d%11;if(s[t]!=d)return false}return true};
+const vdoc=v=>{const d=dig(v);if(!d)return '';if(d.length==11)return cpf(d)?'✓ CPF válido':'⚠ CPF inválido';if(d.length==14)return cnpj(d)?'✓ CNPJ válido':'⚠ CNPJ inválido';return '⚠ número incompleto'};
+const fmt=v=>{const d=dig(v);if(d.length==11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');if(d.length==14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');return v};
+function get(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
+function set(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++){o=o[a[i]]??={}}o[a[a.length-1]]=v}
+const ids=()=>S.ident.filter(p=>p.nome.trim());
+const nameOf=id=>{const l=ids();const n=l.findIndex(p=>p.id==id);return n<0?'':`Identificado ${n+1} – ${l[n].nome}`};
+
+function renderIdent(){
+  $('idl').innerHTML=S.ident.map((p,i)=>`<fieldset><legend>Identificado ${i+1}</legend>
+  <div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q[q]?'checked':''}>${q}</label>`).join('')}</div>
+  <label>Nome ou razão social<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
+  <label>CPF/CNPJ<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
+  <label>Endereço<textarea rows="2" data-k="ident.${i}.end">${esc(p.end)}</textarea></label>
+  <label>Telefone<input type="tel" data-k="ident.${i}.tel" value="${esc(p.tel)}"></label>
+  <label>E-mail<input type="email" data-k="ident.${i}.email" value="${esc(p.email)}"></label>
+  <button class="del" data-delid="${p.id}">Remover identificado</button></fieldset>`).join('');
+  const cad=JSON.parse(localStorage.getItem('cad')||'{}');
+  $('cadn').innerHTML=Object.values(cad).map(c=>`<option value="${esc(c.nome)}">`).join('');
+}
+function renderEnt(){
+  const l=ids();$('entl').innerHTML=l.length?l.map(p=>`<div class="row"><input type="checkbox" id="e${p.id}" data-k="ident.${S.ident.indexOf(p)}.ent" ${p.ent?'checked':''}><label for="e${p.id}">${esc(nameOf(p.id))}</label></div>`).join(''):'<p class="note">Informe os identificados primeiro.</p>';
+}
+function renderItens(){
+  $('itl').innerHTML=!S.arrec?'<p class="note">Sem arrecadação, o auto registrará que nada foi arrecadado por não terem sido localizados materiais utilizados na atividade clandestina.</p>':
+  S.itens.map((t,i)=>`<fieldset><legend>Item ${i+1}</legend>
+  <label>Descrição<input data-k="itens.${i}.desc" value="${esc(t.desc)}"></label>
+  <label>Quantidade<input inputmode="numeric" data-k="itens.${i}.qtd" value="${esc(t.qtd)}"></label>
+  <label>Detentor<select data-k="itens.${i}.det"><option value="">Selecione</option>${ids().map(p=>`<option value="${p.id}" ${t.det==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}</select></label>
+  <label>Local e condições da arrecadação<input data-k="itens.${i}.loc" value="${esc(t.loc)}" placeholder="Ex.: Usando como uniforme"></label>
+  <button class="del" data-delitem="${i}">Remover item</button></fieldset>`).join('')+'<button class="big" id="additem">+ Adicionar item</button>';
+}
+function renderPol(){
+  $('pol').innerHTML=S.pol.map((p,i)=>`<fieldset><legend>Policial ${i+1}</legend>
+  <label>Nome<input data-k="pol.${i}.nome" value="${esc(p.nome)}"></label>
+  <label>Matrícula<input inputmode="numeric" data-k="pol.${i}.mat" value="${esc(p.mat)}"></label>
+  <label>Cargo<input data-k="pol.${i}.cargo" value="${esc(p.cargo)}"></label>
+  ${S.pol.length>1?`<button class="del" data-delpol="${i}">Remover</button>`:''}</fieldset>`).join('');
+}
+function signers(){
+  const a=ids().map((p,i)=>({key:p.id,label:`Identificado ${i+1} – ${p.nome}`,who:p.nome,ct:[p.tel,p.email].filter(Boolean).join(' / ')}));
+  S.pol.forEach((p,i)=>{if(p.nome.trim())a.push({key:'p'+i,label:`${p.nome} (${p.cargo||'policial'})`,who:p.nome,pol:1})});
+  return a;
+}
+function renderSig(){
+  $('sigl').innerHTML=signers().map(s=>`<fieldset><legend>${esc(s.label)}</legend><canvas class="pad" data-sig="${s.key}" width="700" height="260"></canvas><span class="v">${S.sig[s.key]?'✓ assinado':''}</span><button class="sec" data-clr="${s.key}">Limpar</button></fieldset>`).join('')||'<p class="note">Preencha os nomes para liberar as assinaturas.</p>';
+  document.querySelectorAll('.pad').forEach(initPad);
+}
+function trim(c){const g=c.getContext('2d'),w=c.width,h=c.height,D=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<x0)return '';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL()}
+function initPad(c){
+  const g=c.getContext('2d'),k=c.dataset.sig;
+  if(S.sig[k]){const im=new Image();im.onload=()=>{const r=Math.min(c.width/im.width,c.height/im.height,1);g.drawImage(im,(c.width-im.width*r)/2,(c.height-im.height*r)/2,im.width*r,im.height*r)};im.src=S.sig[k]}
+  g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#16208f';
+  let d=false;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);g.beginPath();const[x,y]=pt(e);g.moveTo(x,y);g.lineTo(x+.1,y);g.stroke()};
+  c.onpointermove=e=>{if(!d)return;const[x,y]=pt(e);g.lineTo(x,y);g.stroke()};
+  c.onpointerup=c.onpointercancel=()=>{if(!d)return;d=false;S.sig[k]=trim(c);save();c.parentNode.querySelector('.v').textContent='✓ assinado'};
+}
+
+function show(n){
+  step=Math.max(0,Math.min(5,n));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==step));
+  $('stn').textContent=`${step+1}/6 · ${STEPS[step]}`;$('bar').firstChild.style.width=((step+1)/6*100)+'%';
+  $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=step==5?'none':'block';$('prev').style.flex=step==5?'1':'';
+  if(step==1)renderIdent();if(step==2)renderEnt();if(step==3)renderItens();if(step==4)renderPol();if(step==5)renderSig();
+  scrollTo(0,0);
+}
+function fill(){
+  $('num').textContent=S.num;
+  document.querySelectorAll('[data-k]').forEach(el=>{if(el.closest('#idl,#itl,#pol,#entl'))return;const v=get(el.dataset.k);if(el.type=='checkbox')el.checked=!!v;else el.value=v??''});
+  if(S.lat)$('gst').textContent=`${S.lat}, ${S.lon} (±${S.acc} m)`;
+}
+
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;if(!k)return;
+  set(k,el.type=='checkbox'?el.checked:el.value);
+  if(el.dataset.doc){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
+  if(k=='arrec')renderItens();
+  save();
+});
+document.addEventListener('change',e=>{
+  const el=e.target;if(!el.dataset.cad)return;
+  const cad=JSON.parse(localStorage.getItem('cad')||'{}');
+  const c=Object.values(cad).find(x=>x.nome.toLowerCase()==el.value.trim().toLowerCase());
+  if(c){const i=+el.dataset.k.split('.')[1],p=S.ident[i];['doc','end','tel','email'].forEach(f=>{if(!p[f])p[f]=c[f]||''});p.nome=c.nome;save();renderIdent()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id=='next')show(step+1);else if(b.id=='prev')show(step-1);
+  else if(b.id=='addid'){S.ident.push(newId());renderIdent();scrollTo(0,document.body.scrollHeight)}
+  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!S.ident.length)S.ident.push(newId());renderIdent()}
+  else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
+  else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
+  else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:'APF'});renderPol()}
+  else if(d.delpol){S.pol.splice(+d.delpol,1);renderPol()}
+  else if(d.clr){delete S.sig[d.clr];renderSig()}
+  else if(b.id=='bgps')gps();
+  else if(b.id=='bmic')mic(b,'fatos');
+  else if(b.id=='bgen')gerar();
+  else if(b.id=='bcopy')copyAci();
+  else if(b.id=='bnew'){if(confirm('Apagar o rascunho atual e iniciar um novo auto?')){S=fresh();save();fill();show(0)}}
+  else if(d.usel){S.local=sug.name||S.local;fill();save()}
+  else if(d.usea){S.end=sug.display_name||S.end;fill();save()}
+  save();
+});
+
+function gps(){
+  $('gst').textContent='Obtendo localização…';
+  navigator.geolocation.getCurrentPosition(async p=>{
+    S.lat=p.coords.latitude.toFixed(6);S.lon=p.coords.longitude.toFixed(6);S.acc=Math.round(p.coords.accuracy);save();
+    $('gst').textContent=`${S.lat}, ${S.lon} (±${S.acc} m)`;
+    if(!navigator.onLine){$('sug').innerHTML='<p class="note">Sem internet: foram registradas só as coordenadas.</p>';return}
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${S.lat}&lon=${S.lon}`);sug=await r.json();
+      $('sug').innerHTML=`<fieldset><legend>Sugestão pelo GPS</legend><p class="note">${esc(sug.display_name||'sem resultado')}</p>${sug.name?`<button class="sec" data-usel="1" style="width:100%">Usar “${esc(sug.name)}” como local</button>`:''}<button class="sec" data-usea="1" style="width:100%">Usar como endereço</button></fieldset>`}catch{$('sug').innerHTML='<p class="note">Não foi possível buscar o endereço agora.</p>'}
+  },e=>{$('gst').textContent='GPS indisponível: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+let rec;
+function mic(btn,k){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){alert('Ditado indisponível neste navegador. Use o microfone do teclado.');return}
+  if(rec){rec.stop();return}
+  rec=new R();rec.lang='pt-BR';rec.continuous=true;
+  rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+' ';const el=document.querySelector(`[data-k="${k}"]`);el.value=(el.value+' '+t).trim();set(k,el.value);save()};
+  rec.onend=()=>{rec=null;btn.classList.remove('on');btn.textContent='🎤 Ditar descrição dos fatos'};
+  rec.onerror=()=>{};rec.start();btn.classList.add('on');btn.textContent='⏹ Parar ditado';
+}
+
+/* ===== PDF ===== */
+const W=1240,H=1754,M=90,FS=27,LH=38,FOOT=170;
+const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+async function render(){
+  const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
+  const pages=[];let x,y;
+  const font=(b,s=FS)=>x.font=`${b?'bold ':''}${s}px Arial, Helvetica, sans-serif`;
+  function np(){
+    const c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
+    y=70;x.font='22px "Times New Roman",serif';
+    ['SERVIÇO PÚBLICO FEDERAL','MJ – POLÍCIA FEDERAL','DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR','Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230','Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br'].forEach(t=>{x.fillText(t,W/2,y);y+=28});
+    y+=24;font(1,31);x.fillText('Auto de Encerramento de Atividades Não Autorizadas de Segurança Privada',W/2,y);y+=42;
+    font(0,28);x.fillText('nº '+S.num,W/2,y);y+=60;x.textAlign='left';
+  }
+  const wrap=(t,w)=>{const o=[];String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.push(l)});return o};
+  const need=h=>{if(y+h>H-FOOT)np()};
+  function P(t,o={}){const ls=(font(o.b,o.s),wrap(t,W-2*M-(o.i||0)));ls.forEach(l=>{need(LH);font(o.b,o.s);x.textAlign='left';x.fillText(l,M+(o.i||0),y);y+=LH});y+=o.g??10}
+  function Hd(t){need(LH*4);y+=16;P(t,{b:1,s:31,g:12})}
+  function KV(k,v,ind=0){font(1);const kw=x.measureText(k+' ').width+ind;font(0);const ls=wrap(v,W-2*M-kw);ls.forEach((l,j)=>{need(LH);if(!j){font(1);x.fillText(k,M+ind,y)}font(0);x.fillText(l,M+kw,y);y+=LH});y+=4}
+  np();
+  KV('Atividade, evento ou serviço:',S.atividade||'—');KV('Local da fiscalização:',S.local||'—');
+  KV('Endereço:',(S.end||'—')+(S.lat?` (coordenadas: ${S.lat}, ${S.lon}; precisão ±${S.acc} m)`:''));
+  Hd('1. PESSOAS E ENTIDADES IDENTIFICADAS');
+  const L=ids();
+  L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);if(p.doc)KV('CPF/CNPJ:',fmt(p.doc),20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
+  Hd('2. DESCRIÇÃO DOS FATOS');P(S.fatos||'—');
+  Hd('3. ELEMENTOS DE COMPROVAÇÃO');KV('Registros fotográficos e audiovisuais:',S.fot||'—');KV('Documentos e outros elementos:',S.docs||'—');
+  Hd('4. TERMO DE ENTREVISTA GRAVADA');
+  const en=L.map((p,i)=>p.ent?`Identificado ${i+1}`:'').filter(Boolean);
+  if(en.length){P('Pessoas entrevistadas: '+en.join(', ')+'.');
+  P('As pessoas acima indicadas foram entrevistadas durante a fiscalização, mediante gravação consentida. A gravação destina-se ao registro das informações prestadas e à instrução do procedimento administrativo. Seu conteúdo será transcrito de forma resumida, disponibilizado digitalmente aos interessados e juntado aos autos dos processos decorrentes dos respectivos Autos de Constatação de Infração, no sistema GESP da Polícia Federal. A assinatura constante da seção final de Notificação e Ciência abrange a ciência e o consentimento quanto à gravação e à destinação informada, dispensada assinatura específica neste registro.')}
+  else P('Não foram realizadas entrevistas gravadas.');
+  Hd('5. ARRECADAÇÃO DE MATERIAIS');
+  const it=S.itens.filter(t=>t.desc.trim());
+  if(S.arrec&&it.length){P('Houve arrecadação dos materiais relacionados abaixo.');it.forEach((t,i)=>{need(LH*3);P(`${i+1}. ${t.qtd||1} × ${t.desc}`,{b:1,g:2});KV('Detentor:',nameOf(t.det)||'—',20);KV('Local e condições da arrecadação:',t.loc||'—',20);y+=8})}
+  else P('Não houve arrecadação de materiais, por não terem sido localizados materiais utilizados na atividade clandestina.');
+  Hd('6. NOTIFICAÇÃO E CIÊNCIA');
+  P('As pessoas e entidades identificadas neste auto ficam notificadas e cientes de que as atividades de segurança privada não autorizadas aqui descritas devem ser encerradas imediatamente, nos termos dos arts. 4º e 48 da Lei nº 14.967/2024, do art. 64 do Decreto nº 13.012/2026 e dos arts. 175, 176 e 177 da Instrução Normativa DG/PF nº 340/2026.');
+  P('A determinação é autoexecutória e produz efeitos imediatos a partir da lavratura deste auto, independentemente da conclusão do processo administrativo subsequente. O trâmite do processo não constitui autorização precária, provisória ou temporária para o funcionamento ou a continuidade da atividade.');
+  P('Este auto serve de instrumento para a abertura do Auto de Constatação de Infração (ACI), com o qual se inicia o processo administrativo punitivo no sistema GESP da Polícia Federal. As partes deverão acessar o sistema pelo portal www.gov.br/pf, no menu Segurança Privada, para consultar o processo, acompanhar os atos, receber notificações e apresentar defesa e documentos. A falta de acesso ou de acompanhamento não impede o regular prosseguimento do processo.');
+  P('O auto e os arquivos relacionados serão disponibilizados em formato digital pelo meio eletrônico informado. A assinatura registra a ciência do encerramento imediato, das orientações de acesso ao GESP e do recebimento ou da disponibilização dos documentos, sem implicar concordância com os fatos nem renúncia ao direito de defesa.');
+  const dt=new Date();P(`Londrina, ${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
+  need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});
+  S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
+  y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
+  const SG=signers();
+  SG.forEach(s=>{need(120);const top=y;font(0,25);const ls=wrap(s.label+(s.ct?`\n${s.ct}`:''),640);ls.forEach((l,j)=>{x.fillText(l,M,top+j*30)});
+    const im=imgs[s.key];if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
+    x.fillRect(M+690,top+100,W-2*M-690,1.5);y+=118});
+  const rub=SG.map(s=>imgs[s.key]).filter(Boolean);
+  pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';g.fillText('Rubricas:',M,H-135);
+    const av=W-2*M-140,sp=Math.min(130,av/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});
+    g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i+1} de ${pages.length}`,W/2,H-62)});
+  return pages;
+}
+const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+async function toPdf(pages,q){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=v=>{const b=typeof v=='string'?enc.encode(v):v;parts.push(b);len+=b.length};
+  const n=pages.length;add('%PDF-1.4\n');
+  offs[1]=len;add('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  offs[2]=len;add(`2 0 obj\n<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${3+3*i} 0 R`).join(' ')}]>>\nendobj\n`);
+  for(let i=0;i<n;i++){
+    const p=3+3*i,im=p+1,ct=p+2,jpg=new Uint8Array(await (await toBlob(pages[i],q)).arrayBuffer());
+    offs[p]=len;add(`${p} 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 ${im} 0 R>>>>/Contents ${ct} 0 R>>\nendobj\n`);
+    offs[im]=len;add(`${im} 0 obj\n<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
+    const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';offs[ct]=len;add(`${ct} 0 obj\n<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+  }
+  const N=3+3*n,xr=len;add(`xref\n0 ${N}\n0000000000 65535 f \n`);
+  for(let i=1;i<N;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function gerar(){
+  const out=$('out');
+  if(!ids().length||!S.fatos.trim()){out.innerHTML='<p class="v w">⚠ Informe ao menos um identificado e a descrição dos fatos.</p>';return}
+  const falta=signers().filter(s=>!S.sig[s.key]);
+  if(falta.length&&!confirm('Faltam assinaturas de: '+falta.map(s=>s.who).join(', ')+'. Gerar mesmo assim?'))return;
+  out.textContent='Gerando…';
+  try{
+    const pages=await render();let blob;
+    for(const q of [.8,.68,.58,.48,.38,.28]){blob=await toPdf(pages,q);if(blob.size<=1.5*1048576)break}
+    const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email}});localStorage.setItem('cad',JSON.stringify(cad));
+    const name=`Auto_${S.num}.pdf`,url=URL.createObjectURL(blob),mb=(blob.size/1048576).toFixed(2);
+    out.innerHTML=`<p class="v">✓ ${pages.length} páginas · ${mb} MB${blob.size>1.5*1048576?' (acima de 1,5 MB)':''}</p><a href="${url}" download="${name}">Baixar PDF</a><a href="${url}" target="_blank" style="background:var(--ac2)">Abrir para conferir</a>${navigator.canShare?'<button id="bsh">Compartilhar</button>':''}`;
+    const sh=$('bsh');if(sh)sh.onclick=()=>{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(()=>{})};
+  }catch(err){out.innerHTML='<p class="v w">⚠ Erro ao gerar: '+esc(err.message)+'</p>'}
+}
+function copyAci(){
+  const L=ids();
+  const t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas.\n\nAuto nº ${S.num}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
+  (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
+}
+
+fill();show(0);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
