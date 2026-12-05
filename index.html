@@ -80,7 +80,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 
 <section data-s="3">
 <h2>Anexos</h2>
-<p class="note">Fotos, documentos, áudios e vídeos. O hash (SHA-256) de cada arquivo é calculado automaticamente.</p>
+<p class="note">Fotos, documentos, áudios e vídeos. O hash (SHA-256) é calculado automaticamente. Cada gravação fica vinculada ao entrevistado escolhido; para trocar, use o campo Entrevistado no cartão da gravação.</p>
 <button class="big" id="bcam">📷 Tirar foto</button>
 <button class="big sec" id="bfil">📎 Anexar arquivos</button>
 <label>Entrevistado (para gravar)<select id="recent"></select></label>
@@ -247,7 +247,7 @@ function fill(){
 
 document.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k;if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}
-  if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){a[f]=el.value;clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
+  if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){if(f=='ent'){const old=a.ent;a.ent=el.value;setEnt(a,old);return}a[f]=el.value;if(f=='quem'&&!a.ent)refreshDesc(a);clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
   if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
@@ -488,13 +488,26 @@ async function addFiles(fl){
   }
   $('anst').textContent='';renderAnx();
 }
+function refreshDesc(a){
+  if(!/^Entrevista gravada/.test(a.desc||''))return;
+  const suf=((a.desc||'').match(/ \(arquivo importado[^)]*\)/)||[''])[0];
+  a.desc='Entrevista gravada'+(a.quem?' com '+a.quem:'')+suf+'.';
+  const t=document.querySelector(`textarea[data-a="${a.id}.desc"]`);if(t)t.value=a.desc;
+}
+function setEnt(a,old){
+  const pn=S.ident.find(z=>z.id==a.ent);
+  if(pn){a.quem=pn.nome;pn.ent=true}else a.quem='';
+  if(old&&old!=a.ent){const po=S.ident.find(z=>z.id==old);if(po&&!ANX.some(z=>z.id!=a.id&&z.ent==old))po.ent=false}
+  refreshDesc(a);save();const{_t,...c}=a;dbPut(c).then(renderAnx);
+}
 async function renderAnx(){
   ANX=await dbAll();
   $('recent').innerHTML=ids().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')+'<option value="">(outra pessoa: digite o nome abaixo)</option>';
   $('anl').innerHTML=ANX.map((a,i)=>`<fieldset><legend>Anexo ${i+1} – ${TIPO[a.tipo]}</legend>${a.tipo=='img'?`<img src="${URL.createObjectURL(a.blob)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px">`:''}
   <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
+  ${a.tipo=='audio'||a.tipo=='video'?`<label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
-  ${a.tipo=='audio'||a.tipo=='video'?`<label>Entrevistado<select data-a="${a.id}.ent"><option value="">—</option>${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}</select></label><button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">Enviar para transcrever</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">Enviar para transcrever</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
   <button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
 }
 function cpImg(){const n=ANX.map((a,i)=>a.tipo=='img'?i+1:0).filter(Boolean);if(!n.length){alert('Não há fotografias anexadas.');return}cp(`Descreva objetivamente cada imagem anexada, na ordem em que foram enviadas, que correspondem aos anexos nº ${n.join(', ')}. Responda uma linha por imagem, no formato "N: descrição" (N = número do anexo), sem inferir identidades e sem inventar detalhes. Para foto de documento, informe o tipo e o nome do titular se estiver legível; para uniformes ou equipamentos, descreva cor, inscrições e quem os utiliza, se visível.`)}
@@ -517,7 +530,7 @@ async function gravar(){
     const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
     await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
     const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
-    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}renderAnx();
+    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}renderAnx();$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
 }
