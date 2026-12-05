@@ -125,7 +125,7 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
-<fieldset><legend>Leitor de documentos</legend><button class="sec" id="ocrw" style="width:100%">Preparar leitor para uso offline</button><p id="ocrws" class="note">Faça com internet, uma vez por aparelho.</p></fieldset>
+<fieldset><legend>Leitor de documentos</legend><button class="sec" id="ocrw" style="width:100%">Instalar leitor de documentos</button><p id="ocrws" class="note">Baixa cerca de 15 MB. Use Wi-Fi, uma vez por aparelho.</p></fieldset>
 <fieldset><legend>Levar para outro aparelho</legend><button class="sec" id="cexp" style="width:100%">Exportar configuração</button>
 <label>Importar configuração<input type="file" accept=".json,application/json" id="cimp"></label></fieldset>
 <button class="big" id="cok">Salvar e continuar</button>
@@ -554,18 +554,44 @@ $('fimp').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 
 /* ===== LEITOR DE DOCUMENTOS (OCR local) ===== */
 let OCRW=null,OCRT=null;
-const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Arquivos do leitor não instalados na hospedagem (pasta ocr).'));document.head.appendChild(s)});
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Leitor não instalado. Abra ⚙ e toque em "Instalar leitor de documentos".'));document.head.appendChild(s)});
 async function ocrInit(){
   if(OCRW)return OCRW;
   if(!window.Tesseract)await loadJs('ocr/tesseract.min.js');
   const base=new URL('ocr/',location.href).href;
-  OCRW=await Tesseract.createWorker('por',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,workerBlobURL:false,gzip:true,logger:m=>{const s=$('ocrst');if(s&&m.status)s.textContent='Leitor: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
+  OCRW=await Tesseract.createWorker('por',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,workerBlobURL:false,gzip:localStorage.getItem('ocrgz')!=='0',logger:m=>{const s=$('ocrst');if(s&&m.status)s.textContent='Leitor: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
   return OCRW;
 }
+const OCRF=[
+  ['tesseract.min.js',['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js']],
+  ['worker.min.js',['https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js']],
+  ['tesseract-core-simd-lstm.wasm.js',['https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd-lstm.wasm.js']],
+  ['tesseract-core-lstm.wasm.js',['https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-lstm.wasm.js']],
+  ['por.traineddata.gz',['https://cdn.jsdelivr.net/npm/@tesseract.js-data/por@1.0.0/4.0.0_best_int/por.traineddata.gz','https://tessdata.projectnaptha.com/4.0.0_fast/por.traineddata.gz']]];
+async function ocrInstall(say){
+  const c=await caches.open('auto-pf-ocr'),K=n=>new URL('ocr/'+n,location.href).href;let i=0;
+  for(const[nm,urls]of OCRF){
+    i++;
+    if(await c.match(K(nm))||(nm.startsWith('por')&&await c.match(K('por.traineddata'))))continue;
+    say(`Baixando ${nm} (${i}/${OCRF.length})…`);
+    let r=null;for(const u of urls){try{const x=await fetch(u);if(x.ok){r=x;break}}catch{}}
+    if(!r)throw new Error('Não consegui baixar '+nm+'. Verifique a internet e tente de novo.');
+    const b=await r.blob();let key=nm;const type=nm.endsWith('.js')?'text/javascript':'application/octet-stream';
+    if(nm.startsWith('por')){const u=new Uint8Array(await b.slice(0,2).arrayBuffer()),gz=u[0]==0x1f&&u[1]==0x8b;localStorage.setItem('ocrgz',gz?'1':'0');if(!gz)key='por.traineddata'}
+    await c.put(K(key),new Response(b,{headers:{'Content-Type':type}}));
+  }
+}
 async function ocrWarm(){
-  const s=$('ocrws');s.textContent='Preparando…';
-  try{const w=await ocrInit(),c=document.createElement('canvas');c.width=240;c.height=70;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,240,70);g.fillStyle='#000';g.font='34px Arial';g.fillText('CPF 123',10,48);await w.recognize(c);s.textContent='✓ Leitor pronto, inclusive offline.'}
-  catch(e){s.textContent='⚠ '+e.message}
+  const s=$('ocrws');
+  try{
+    if(!navigator.serviceWorker||!navigator.serviceWorker.controller)throw new Error('Feche o app por completo, abra de novo e tente outra vez.');
+    await ocrInstall(t=>s.textContent=t);
+    const t=await fetch('ocr/tesseract.min.js');
+    if(!t.ok||!(t.headers.get('content-type')||'').includes('javascript'))throw new Error('Atualize também o arquivo sw.js na hospedagem e reabra o app.');
+    s.textContent='Preparando o leitor…';
+    const w=await ocrInit(),c=document.createElement('canvas');c.width=240;c.height=70;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,240,70);g.fillStyle='#000';g.font='34px Arial';g.fillText('CPF 123',10,48);await w.recognize(c);
+    s.textContent='✓ Leitor pronto, inclusive offline.';
+  }catch(e){s.textContent='⚠ '+e.message}
 }
 async function prepOcr(f){const bm=await createImageBitmap(f),r=Math.min(1,2200/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.35)';g.drawImage(bm,0,0,c.width,c.height);return c}
 function parseDoc(t){
