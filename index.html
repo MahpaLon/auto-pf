@@ -58,7 +58,9 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <section data-s="1">
 <h2>Pessoas e entidades identificadas</h2>
 <div id="idl"></div><datalist id="cadn"></datalist>
-<button class="big" id="addid">+ Adicionar identificado</button>
+<button class="big" id="bocrnew">📷 Ler documento (novo identificado)</button>
+<p id="ocrst" class="note"></p><input type="file" id="focr" accept="image/*" multiple hidden>
+<button class="big sec" id="addid">+ Adicionar identificado (digitar)</button>
 <fieldset><legend>Preencher pelos documentos (Copilot)</legend>
 <button class="sec" id="cpid" style="width:100%">1. Copiar pedido para o Copilot</button>
 <label>2. Colar a resposta<textarea id="cpidr" rows="4"></textarea></label>
@@ -80,7 +82,10 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <button class="big" id="bcam">📷 Tirar foto</button>
 <button class="big sec" id="bfil">📎 Anexar arquivos</button>
 <label>Entrevistado (para gravar)<select id="recent"></select></label>
+<label>Nome, se for outra pessoa<input id="recnome" placeholder="Use ao gravar sem o auto preenchido"></label>
 <button class="big sec" id="brec" style="margin-top:10px">🎙 Gravar entrevista</button>
+<button class="big sec" id="bimp">📥 Importar gravações de outro celular</button>
+<input type="file" id="fimp" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.txt,text/plain" hidden>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="ffil" multiple accept="image/*,application/pdf,audio/*,video/*" hidden>
 <p id="anst" class="note"></p>
@@ -120,6 +125,7 @@ fieldset .sec{min-height:44px;margin-top:6px}
 <label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
+<fieldset><legend>Leitor de documentos</legend><button class="sec" id="ocrw" style="width:100%">Preparar leitor para uso offline</button><p id="ocrws" class="note">Faça com internet, uma vez por aparelho.</p></fieldset>
 <fieldset><legend>Levar para outro aparelho</legend><button class="sec" id="cexp" style="width:100%">Exportar configuração</button>
 <label>Importar configuração<input type="file" accept=".json,application/json" id="cimp"></label></fieldset>
 <button class="big" id="cok">Salvar e continuar</button>
@@ -135,7 +141,7 @@ const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'DELEG
 const firstRun=!localStorage.getItem('cfg');let CFG;try{CFG={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')}}catch{CFG={...DEF}}
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{alert('Sem espaço para salvar a configuração.')}};
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
-const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',ent:false});
+const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',rg:'',nasc:'',filiacao:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
 const fresh=()=>({num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
@@ -154,9 +160,13 @@ const nameOf=id=>{const l=ids();const n=l.findIndex(p=>p.id==id);return n<0?'':`
 
 function renderIdent(){
   $('idl').innerHTML=S.ident.map((p,i)=>`<fieldset><legend>Identificado ${i+1}</legend>
+  <button class="sec" data-ocr="${p.id}" style="width:100%">📷 Ler documento</button>
   <div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q[q]?'checked':''}>${q}</label>`).join('')}</div>
   <label>Nome ou razão social<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
   <label>CPF/CNPJ<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
+  <label>RG<input data-k="ident.${i}.rg" value="${esc(p.rg)}"></label>
+  <label>Data de nascimento<input inputmode="numeric" placeholder="dd/mm/aaaa" data-k="ident.${i}.nasc" value="${esc(p.nasc)}"></label>
+  <label>Filiação<textarea rows="2" data-k="ident.${i}.filiacao">${esc(p.filiacao)}</textarea></label>
   <label>Endereço<textarea rows="2" data-k="ident.${i}.end">${esc(p.end)}</textarea></label>
   <label>Telefone<input type="tel" data-k="ident.${i}.tel" value="${esc(p.tel)}"></label>
   <label>E-mail<input type="email" data-k="ident.${i}.email" value="${esc(p.email)}"></label>
@@ -221,15 +231,15 @@ document.addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k;if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}
   if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){a[f]=el.value;clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
-  if(el.dataset.doc){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
+  if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
   save();
 });
 document.addEventListener('change',e=>{
-  const el=e.target;if(!el.dataset.cad)return;
-  const cad=JSON.parse(localStorage.getItem('cad')||'{}');
-  const c=Object.values(cad).find(x=>x.nome.toLowerCase()==el.value.trim().toLowerCase());
-  if(c){const i=+el.dataset.k.split('.')[1],p=S.ident[i];['doc','end','tel','email'].forEach(f=>{if(!p[f])p[f]=c[f]||''});p.nome=c.nome;save();renderIdent()}
+  const el=e.target,isDoc='doc' in el.dataset;if(!isDoc&&!('cad' in el.dataset))return;
+  const cad=JSON.parse(localStorage.getItem('cad')||'{}'),p=S.ident[+el.dataset.k.split('.')[1]];if(!p)return;
+  const c=isDoc?cad[dig(el.value)]:Object.values(cad).find(x=>x.nome.toLowerCase()==el.value.trim().toLowerCase());
+  if(c){['nome','doc','end','tel','email','rg','nasc','filiacao'].forEach(f=>{if(!p[f])p[f]=c[f]||''});save();renderIdent()}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -246,11 +256,16 @@ document.addEventListener('click',e=>{
   else if(b.id=='bgen')gerar();
   else if(b.id=='bcopy')copyAci();
   else if(b.id=='bcam')$('fcam').click();
+  else if(b.id=='bimp')$('fimp').click();
+  else if(d.ocr){OCRT=d.ocr;$('focr').click()}
+  else if(b.id=='bocrnew'){OCRT=null;$('focr').click()}
+  else if(b.id=='ocrw')ocrWarm();
+  else if(d.ashr)shareRec(d.ashr);
   else if(b.id=='bfil')$('ffil').click();
   else if(b.id=='brec')gravar();
   else if(b.id=='cpimg')cpImg();
   else if(b.id=='cpapl')aplDesc();
-  else if(b.id=='cpid')cp('Anexei fotos ou arquivos de documentos de identificação e cadastros (CNH, RG, CPF, cartão CNPJ, comprovante de endereço etc.). Extraia os dados de cada pessoa ou entidade distinta e responda SOMENTE com um JSON válido, sem nenhum texto adicional, neste formato: [{"nome":"","doc":"CPF ou CNPJ, só números","end":"endereço completo","tel":"","email":"","qualidade":[]}]. Use "" quando o dado não estiver legível e não invente informações. Em "qualidade" use apenas Prestador, Contratante, Organizador, Executor ou Outros, e somente se o documento indicar.');
+  else if(b.id=='cpid')cp('Anexei fotos ou arquivos de documentos de identificação e cadastros (CNH, RG, CPF, cartão CNPJ, comprovante de endereço etc.). Extraia os dados de cada pessoa ou entidade distinta e responda SOMENTE com um JSON válido, sem nenhum texto adicional, neste formato: [{"nome":"","doc":"CPF ou CNPJ, só números","end":"endereço completo","tel":"","email":"","rg":"","nasc":"dd/mm/aaaa","filiacao":"pai e mãe","qualidade":[]}]. Use "" quando o dado não estiver legível e não invente informações. Em "qualidade" use apenas Prestador, Contratante, Organizador, Executor ou Outros, e somente se o documento indicar.');
   else if(b.id=='cpidi')impId();
   else if(b.id=='bshall')shareAll();
   else if(d.adel){dbDel(d.adel).then(renderAnx)}
@@ -315,7 +330,7 @@ async function render(mode='auto'){
     const A=await dbAll();
     Hd('RELAÇÃO DE ARQUIVOS ANEXADOS');
     if(!A.length)P('Sem anexos.');
-    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ent)KV('Pessoa:',nameOf(a.ent),20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
+    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
     P('O hash SHA-256 foi calculado pelo aplicativo sobre o arquivo original, no momento do anexamento, e permite verificar a sua integridade. Nas fotografias, a imagem reproduzida nas páginas seguintes foi redimensionada para reduzir o tamanho do arquivo.');
     const IM=A.map((a,i)=>[a,i]).filter(([a])=>a.tipo=='img');
     for(let k=0;k<IM.length;k+=4){
@@ -339,7 +354,7 @@ async function render(mode='auto'){
   KV('Endereço:',(S.end||'—')+(S.lat?` (coordenadas: ${S.lat}, ${S.lon}; precisão ±${S.acc} m)`:''));
   Hd('1. PESSOAS E ENTIDADES IDENTIFICADAS');
   const L=ids();
-  L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);if(p.doc)KV('CPF/CNPJ:',fmt(p.doc),20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
+  L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);if(p.doc)KV('CPF/CNPJ:',fmt(p.doc),20);if(p.rg)KV('RG:',p.rg,20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
   Hd('2. DESCRIÇÃO DOS FATOS');P(S.fatos||'—');
   Hd('3. ELEMENTOS DE COMPROVAÇÃO');if(S.fot.trim())KV('Registros fotográficos e audiovisuais:',S.fot);if(S.docs.trim())KV('Documentos e outros elementos:',S.docs);if(!S.fot.trim()&&!S.docs.trim())P('Não foram registrados outros elementos de comprovação.');
   Hd('4. TERMO DE ENTREVISTA GRAVADA');
@@ -409,7 +424,7 @@ async function gerar(){
     const A=await dbAll();
     if(A.length){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${S.num}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
-    const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email}});localStorage.setItem('cad',JSON.stringify(cad));
+    const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,rg:p.rg,nasc:p.nasc,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
     out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O auto passou de 1,5 MB.</p>':'');
   }catch(err){out.innerHTML='<p class="v w">⚠ Erro ao gerar: '+esc(err.message)+'</p>'}
 }
@@ -439,7 +454,7 @@ async function addFiles(fl){
   for(const f of fl){
     $('anst').textContent='Processando '+f.name+'…';
     try{
-      const tipo=f.type.startsWith('image/')?'img':f.type=='application/pdf'?'pdf':f.type.startsWith('audio/')?'audio':f.type.startsWith('video/')?'video':'outro';
+      const tipo=f.type.startsWith('image/')?'img':f.type=='application/pdf'?'pdf':(f.type.startsWith('audio/')||/\.(m4a|mp3|wav|aac|ogg|opus|amr|3ga)$/i.test(f.name))?'audio':(f.type.startsWith('video/')||/\.(mp4|mov|mkv|3gp)$/i.test(f.name))?'video':'outro';
       let hash;try{hash=await sha(f)}catch{hash='não calculado (arquivo muito grande)'}
       let blob=f,name=f.name||('arquivo_'+Date.now());
       if(tipo=='img'){blob=await shrink(f);name=name.replace(/\.\w+$/,'')+'.jpg'}
@@ -451,11 +466,11 @@ async function addFiles(fl){
 }
 async function renderAnx(){
   ANX=await dbAll();
-  $('recent').innerHTML=ids().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')||'<option value="">(sem identificados)</option>';
+  $('recent').innerHTML=ids().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')+'<option value="">(outra pessoa: digite o nome abaixo)</option>';
   $('anl').innerHTML=ANX.map((a,i)=>`<fieldset><legend>Anexo ${i+1} – ${TIPO[a.tipo]}</legend>${a.tipo=='img'?`<img src="${URL.createObjectURL(a.blob)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px">`:''}
-  <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…</p>
+  <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
-  ${a.tipo=='audio'||a.tipo=='video'?`<label>Entrevistado<select data-a="${a.id}.ent"><option value="">—</option>${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}</select></label><button class="sec" data-ash="${a.id}" style="width:100%">Enviar áudio para outro app (transcrever)</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<label>Entrevistado<select data-a="${a.id}.ent"><option value="">—</option>${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}</select></label><button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">Enviar para transcrever</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
   <button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
 }
 function cpImg(){const n=ANX.map((a,i)=>a.tipo=='img'?i+1:0).filter(Boolean);if(!n.length){alert('Não há fotografias anexadas.');return}cp(`Descreva objetivamente cada imagem anexada, na ordem em que foram enviadas, que correspondem aos anexos nº ${n.join(', ')}. Responda uma linha por imagem, no formato "N: descrição" (N = número do anexo), sem inferir identidades e sem inventar detalhes. Para foto de documento, informe o tipo e o nome do titular se estiver legível; para uniformes ou equipamentos, descreva cor, inscrições e quem os utiliza, se visível.`)}
@@ -463,7 +478,7 @@ async function aplDesc(){let c=0;for(const m of $('cpres').value.matchAll(/^\s*(
 function impId(){
   const t=$('cpidr').value,a=t.indexOf('['),b=t.lastIndexOf(']');
   try{const arr=JSON.parse(t.slice(a,b+1));let n=0;
-    arr.forEach(o=>{if(!o||!o.nome)return;const p=newId();p.nome=String(o.nome);p.doc=String(o.doc||'');p.end=String(o.end||'');p.tel=String(o.tel||'');p.email=String(o.email||'');(o.qualidade||[]).forEach(q=>{const m=Q.find(z=>z.toLowerCase()==String(q).toLowerCase());if(m)p.q[m]=true});if(S.ident.length==1&&!S.ident[0].nome.trim())S.ident=[];S.ident.push(p);n++});
+    arr.forEach(o=>{if(!o||!o.nome)return;const p=newId();p.nome=String(o.nome);p.doc=String(o.doc||'');p.end=String(o.end||'');p.tel=String(o.tel||'');p.email=String(o.email||'');p.rg=String(o.rg||'');p.nasc=String(o.nasc||'');p.filiacao=String(o.filiacao||'');(o.qualidade||[]).forEach(q=>{const m=Q.find(z=>z.toLowerCase()==String(q).toLowerCase());if(m)p.q[m]=true});if(S.ident.length==1&&!S.ident[0].nome.trim())S.ident=[];S.ident.push(p);n++});
     save();renderIdent();$('cpidr').value='';alert(n+' identificado(s) importado(s). Confira os dados.')}
   catch{alert('Não consegui ler a resposta. Peça ao Copilot somente o JSON.')}
 }
@@ -475,9 +490,9 @@ async function gravar(){
   mr.onstop=async()=>{
     rs.getTracks().forEach(t=>t.stop());const type=mr.mimeType||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';mr=null;
     $('brec').textContent='🎙 Gravar entrevista';$('brec').classList.remove('on');
-    const who=$('recent').value,n=ids().findIndex(p=>p.id==who)+1;
-    await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${n||'x'}_${S.num}.${ext}`,{type,lastModified:Date.now()})]);
-    const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.desc='Entrevista gravada'+(who?' com '+nameOf(who):'')+'.';await dbPut(last)}
+    const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
+    await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
+    const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
     const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}renderAnx();
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
@@ -507,6 +522,97 @@ async function shareAudio(id){
     if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else alert('Compartilhamento indisponível neste aparelho.');
   }catch(e){$('anst').textContent='';if(e.name!='AbortError')alert('Não foi possível enviar o áudio: '+e.message)}
 }
+
+async function shareRec(id){
+  const a=ANX.find(z=>z.id==id);if(!a)return;
+  const quem=a.quem||(a.ent?(S.ident.find(z=>z.id==a.ent)||{}).nome:'')||'';
+  const txt=`Arquivo: ${a.name}\nSHA-256: ${a.hash}\nEntrevistado: ${quem}\nData/hora: ${fdt(a.date)}\nTamanho: ${a.size} bytes\n`;
+  const fs=[new File([a.blob],a.name,{type:a.blob.type||'audio/mp4'}),new File([txt],a.name.replace(/\.\w+$/,'')+'.sha256.txt',{type:'text/plain'})];
+  try{if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs,title:a.name});else alert('Compartilhamento indisponível neste aparelho.')}catch(e){if(e.name!='AbortError')alert(e.message)}
+}
+const parseMeta=t=>{const o={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^([^:]+):\s*(.*)$/);if(m)o[m[1].trim().toLowerCase()]=m[2].trim()});return o};
+async function importFiles(fl){
+  const meta={},media=[];
+  for(const f of fl){if(/\.txt$/i.test(f.name)||f.type=='text/plain'){const m=parseMeta(await f.text());if(m.arquivo)meta[m.arquivo]=m}else media.push(f)}
+  const names=media.map(f=>f.name),mv=Object.values(meta);
+  await addFiles(media);
+  const A=await dbAll();
+  for(const a of A){
+    if(!names.includes(a.name))continue;
+    const m=meta[a.name]||(media.length==1&&mv.length==1?mv[0]:null);if(!m)continue;
+    if(m['sha-256'])a.hashOk=m['sha-256'].toLowerCase()==String(a.hash).toLowerCase();
+    const quem=m.entrevistado||'';a.quem=quem;
+    const pr=S.ident.find(z=>quem&&z.nome.trim().toLowerCase()==quem.toLowerCase());if(pr){a.ent=pr.id;pr.ent=true}
+    const dm=(m['data/hora']||'').match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);if(dm)a.date=new Date(+dm[3],dm[2]-1,+dm[1],+dm[4],+dm[5]).getTime();
+    a.desc=`Entrevista gravada${quem?' com '+quem:''} (arquivo importado de outro aparelho, gravado em ${fdt(a.date)}).`;
+    await dbPut(a);
+  }
+  save();renderAnx();
+  const bad=A.filter(a=>a.hashOk===false).length;if(bad)alert('ATENÇÃO: '+bad+' arquivo(s) com hash diferente do informado pelo aparelho gravador.');
+}
+$('fimp').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+
+/* ===== LEITOR DE DOCUMENTOS (OCR local) ===== */
+let OCRW=null,OCRT=null;
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Arquivos do leitor não instalados na hospedagem (pasta ocr).'));document.head.appendChild(s)});
+async function ocrInit(){
+  if(OCRW)return OCRW;
+  if(!window.Tesseract)await loadJs('ocr/tesseract.min.js');
+  const base=new URL('ocr/',location.href).href;
+  OCRW=await Tesseract.createWorker('por',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,workerBlobURL:false,gzip:true,logger:m=>{const s=$('ocrst');if(s&&m.status)s.textContent='Leitor: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
+  return OCRW;
+}
+async function ocrWarm(){
+  const s=$('ocrws');s.textContent='Preparando…';
+  try{const w=await ocrInit(),c=document.createElement('canvas');c.width=240;c.height=70;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,240,70);g.fillStyle='#000';g.font='34px Arial';g.fillText('CPF 123',10,48);await w.recognize(c);s.textContent='✓ Leitor pronto, inclusive offline.'}
+  catch(e){s.textContent='⚠ '+e.message}
+}
+async function prepOcr(f){const bm=await createImageBitmap(f),r=Math.min(1,2200/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.35)';g.drawImage(bm,0,0,c.width,c.height);return c}
+function parseDoc(t){
+  const L=t.split(/\n+/).map(s=>s.trim()).filter(Boolean),U=L.map(s=>s.toUpperCase()),o={};
+  const val=re=>{for(let i=0;i<U.length;i++){const m=U[i].match(re);if(m){const same=L[i].slice(m.index+m[0].length).replace(/^[\s:.\-–]+/,'').trim();if(same.length>2)return same;for(let j=i+1;j<Math.min(i+3,L.length);j++){if(/^(N[ÚU]MERO|COMPLEMENTO|CEP|BAIRRO|MUNIC|UF\b|LOGRADOURO)/i.test(L[j]))break;if(L[j].length>0&&!/^\W+$/.test(L[j]))return L[j]}}}return ''};
+  const clean=s=>s.replace(/[^A-Za-zÀ-ÿ0-9' .&\-\/]/g,'').replace(/\s+/g,' ').trim();
+  for(const m of t.matchAll(/(\d{2})[.\s]?(\d{3})[.\s]?(\d{3})[\/\s]?(\d{4})[-\s]?(\d{2})/g)){const d=m.slice(1).join('');if(cnpj(d)){o.doc=d;o.pj=1;break}}
+  if(!o.doc)for(const m of t.matchAll(/(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})[-\s]?(\d{2})/g)){const d=m.slice(1).join('');if(cpf(d)){o.doc=d;break}}
+  const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)o.email=em[0];
+  const tl=t.match(/\(\d{2}\)\s?9?\d{4}-?\d{4}/);if(tl)o.tel=tl[0];
+  let nm=o.pj?val(/NOME EMPRESARIAL|RAZ[ÃA]O SOCIAL/):val(/NOME E SOBRENOME|^NOME\b(?! DA)/);
+  nm=clean(nm);if(nm&&(o.pj||nm.split(' ').length>=2))o.nome=nm;
+  if(!o.pj){
+    const isNasc=U.findIndex(s=>/NASC/.test(s));let nasc='';
+    if(isNasc>=0)for(let j=isNasc;j<=Math.min(isNasc+1,L.length-1)&&!nasc;j++){const m=L[j].match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);if(m)nasc=`${m[1]}/${m[2]}/${m[3]}`}
+    if(!nasc){const ds=[...t.matchAll(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/g)].map(m=>({s:`${m[1]}/${m[2]}/${m[3]}`,k:+m[3]*10000+m[2]*100+ +m[1],y:+m[3],mo:+m[2],d:+m[1]})).filter(x=>x.y>1920&&x.y<=new Date().getFullYear()-14&&x.mo>=1&&x.mo<=12&&x.d>=1&&x.d<=31).sort((a,b)=>a.k-b.k);if(ds[0])nasc=ds[0].s}
+    if(nasc)o.nasc=nasc;
+    const fi=U.findIndex(s=>/FILIA[ÇC][ÃA]O/.test(s));
+    if(fi>=0){const ns=[];const same=clean(L[fi].replace(/.*FILIA[ÇC][ÃA]O/i,''));if(/^[A-Za-zÀ-ÿ' ]{5,}$/.test(same)&&same.split(' ').length>1)ns.push(same);
+      for(let j=fi+1;j<L.length&&ns.length<2&&j<=fi+4;j++){const s=clean(L[j]);if(/^[A-Za-zÀ-ÿ' ]{5,}$/.test(s)&&s.split(' ').length>1&&!/NACIONALIDADE|NATURALIDADE|DOC|ORIGEM|DATA|CPF|REGISTRO|NOME|VALIDADE|CATEGORIA|ASSINATURA/i.test(s))ns.push(s)}
+      if(ns.length)o.filiacao=ns.join(' e ')}
+    const rg=t.match(/(?:REGISTRO GERAL|\bRG\b|DOC\.? ?IDENTIDADE)[^\d]{0,25}(\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]?)/i);if(rg)o.rg=rg[1];
+  }else{
+    const lg=val(/^LOGRADOURO\s*$/),nu=val(/^N[ÚU]MERO\s*$/),cm=val(/^COMPLEMENTO\s*$/),ba=val(/^BAIRRO(\/DISTRITO)?\s*$/),mu=val(/^MUNIC[ÍI]PIO\s*$/),uf=val(/^UF\s*$/),cep=val(/^CEP\s*$/)||(t.match(/\b(\d{2}\.?\d{3}-?\d{3})\b/)||[])[1];
+    const ok=s=>s&&!/^[*\s]+$/.test(s)?clean(s):'';
+    if(lg)o.end=[ok(lg),ok(nu),ok(cm),ok(ba),ok(mu)&&ok(uf)?ok(mu)+'/'+ok(uf):ok(mu),cep?'CEP '+cep:''].filter(Boolean).join(', ');
+  }
+  if(!o.end){const i=U.findIndex(s=>/^(RUA|R\.|AV|AVENIDA|ALAMEDA|TRAVESSA|ESTRADA|RODOVIA|ROD\.)/.test(s));if(i>=0){const cep=(t.match(/\b(\d{2}\.?\d{3}-?\d{3})\b/)||[])[1];o.end=clean(L[i])+(cep?', CEP '+cep:'')}}
+  return o;
+}
+async function lerDoc(files,targetId){
+  const st=$('ocrst');let txt='';
+  try{
+    st.textContent='Iniciando leitor…';const w=await ocrInit();
+    for(const f of files){st.textContent='Lendo '+f.name+'…';txt+='\n'+(await w.recognize(await prepOcr(f))).data.text}
+  }catch(e){st.textContent='';alert('Leitor de documentos indisponível: '+e.message+'\nDigite os dados ou use o pedido do Copilot.');return}
+  st.textContent='';
+  const d=parseDoc(txt);
+  let p=S.ident.find(z=>z.id==targetId);
+  if(!p){p=newId();if(S.ident.length==1&&!S.ident[0].nome.trim()&&!S.ident[0].doc)S.ident=[];S.ident.push(p)}
+  const R={nome:'nome',doc:'CPF/CNPJ',rg:'RG',nasc:'nascimento',filiacao:'filiação',end:'endereço',tel:'telefone',email:'e-mail'},got=[];
+  Object.keys(R).forEach(k=>{if(d[k]&&!p[k]){p[k]=d[k];got.push(R[k])}});
+  save();renderIdent();
+  try{const before=(await dbAll()).length;await addFiles(files);const A=await dbAll();A.slice(before).forEach(a=>{a.desc=`Documento de identificação de ${p.nome||'identificado'}.`;dbPut(a)})}catch{}
+  alert(got.length?'Preenchido: '+got.join(', ')+'. Confira os dados antes de seguir. A foto foi incluída nos anexos.':'Não identifiquei dados legíveis. Tente com mais luz, documento reto e sem reflexo.');
+}
+$('focr').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)lerDoc(f,OCRT)};
 function openCfg(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
 function closeCfg(){saveCfg();$('nav').style.display='flex';show(step)}
 $('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,260/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CFG.emb=c.toDataURL('image/png');saveCfg();$('embp').src=CFG.emb;$('embp').style.display='block';URL.revokeObjectURL(u)};im.src=u};
