@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual básico – Autos e relatórios de fiscalização</title>
+<style>
+:root{color-scheme:light dark;--ink:#0f1b2a;--bg:#fff;--ac:#14304d;--ln:#c5ced8;--warn:#b42318}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf2;--bg:#0e1620;--ac:#7fb0e8;--ln:#34465a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:auto;padding:16px 18px 40px}
+h1{font-size:24px;color:var(--ac);margin:8px 0}h2{font-size:19px;color:var(--ac);margin:26px 0 6px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+ol,ul{padding-left:22px}li{margin:4px 0}
+.box{border:2px solid var(--warn);border-radius:10px;padding:8px 12px;margin:12px 0}
+code{background:#8883;padding:1px 5px;border-radius:4px}
+@media print{main{max-width:none}h2{break-after:avoid}}
+</style></head><body><main>
+<h1>Manual básico</h1>
+<p>Aplicativo para registrar, no celular, <b>autos de encerramento de atividade clandestina</b> e <b>relatórios de vistoria</b>, gerando PDFs prontos para anexar ao GESP. Funciona sem internet depois de instalado.</p>
+
+<h2>1. Instalação</h2>
+<p><b>Quem hospeda (TI ou unidade):</b> coloque todos os arquivos da pasta em um endereço <b>https</b> (servidor da intranet ou serviço de hospedagem de páginas). Não há banco de dados nem servidor próprio: os dados dos autos ficam só no celular.</p>
+<p><b>Cada usuário, com internet:</b></p>
+<ol>
+<li>No <b>Chrome do Android</b>, abra o endereço do aplicativo.</li>
+<li>Toque nos três pontos (⋮) e em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</li>
+<li>Abra pelo ícone, permita <b>localização, câmera e microfone</b> quando o aparelho pedir.</li>
+<li>Feche o aplicativo, ligue o modo avião e abra de novo para confirmar que abre sem internet.</li>
+</ol>
+<p>iPhone: use o Safari e <i>Compartilhar › Adicionar à Tela de Início</i>. O uso principal foi pensado para Chrome no Android.</p>
+
+<h2>2. Primeira configuração (uma vez por aparelho)</h2>
+<p>Toque em <b>⚙</b> no topo:</p>
+<ul>
+<li><b>Cabeçalho:</b> ajuste as cinco linhas da sua unidade, a cidade e o cargo padrão da equipe.</li>
+<li><b>Emblema:</b> escolha a imagem do brasão na galeria.</li>
+<li><b>Instalar leitor de documentos:</b> com Wi-Fi, baixa cerca de 15 MB e permite ler CNH, RG e cartão CNPJ pela câmera.</li>
+<li><b>Infrações da IN 340/2026:</b> importe a lista usada na busca das constatações.</li>
+<li><b>Exportar configuração:</b> gera um arquivo para levar os mesmos ajustes a outro aparelho (<b>Importar configuração</b>).</li>
+</ul>
+
+<h2>3. Como usar</h2>
+<p>O botão <b>☰</b> abre o menu de tipos. Escolha o tipo e siga as etapas, usando <b>Avançar</b> e <b>Voltar</b> na base da tela. O rascunho é salvo automaticamente.</p>
+<p><b>Atividade clandestina</b> (auto de encerramento): dados do fato e GPS › identificados (leia o documento pela câmera) › fatos, provas e entrevistas › anexos › arrecadação › equipe › assinaturas.</p>
+<p><b>Relatório de vistoria</b> (demais tipos):</p>
+<ol>
+<li><b>Local e empresa:</b> dados da empresa fiscalizada e tipo de local (sede, posto, ponto de apoio etc.). O GPS é opcional.</li>
+<li><b>Pessoas:</b> quem acompanhou a vistoria e as demais pessoas, com a relação de cada uma com a empresa. Marque pelo menos uma como “Acompanhou a vistoria”.</li>
+<li><b>Constatações:</b> uma para cada irregularidade, com infração, descrição, pessoas, anexos e arrecadação, se houver.</li>
+<li><b>Anexos gerais</b>, <b>observações e entrevistas</b>, <b>equipe</b> e <b>assinaturas</b>.</li>
+</ol>
+
+<h2>4. Alertas</h2>
+<div class="box">Na última etapa aparece uma caixa vermelha com as <b>pendências</b> (CPF ausente, constatação sem descrição, assinatura faltando etc.). O aplicativo permite gerar mesmo assim, mas confira antes.</div>
+<ul>
+<li>O CPF/CNPJ é obrigatório em todos os cadastros. Se o documento não tiver o número, o PDF registrará “não informado”.</li>
+<li>Os avisos de CPF/CNPJ inválido aparecem em tempo real: confira o número.</li>
+</ul>
+
+<h2>5. Gravações, anexos e segurança</h2>
+<ul>
+<li>Cada anexo recebe um <b>hash (SHA-256)</b> automático, listado no PDF de anexos para comprovar a integridade.</li>
+<li>Gravações feitas em outro celular: no celular que grava, use <b>Enviar gravação original</b>; no celular do auto, use <b>Importar gravações de outro celular</b>, selecionando o áudio e o arquivo .txt juntos.</li>
+<li>Para transcrever, use <b>Enviar para o gravador</b> e cole o texto no campo “Transcrição”.</li>
+<li>Os PDFs têm no máximo 1,5 MB. Havendo muitas fotos, os anexos são divididos em partes.</li>
+</ul>
+
+<h2>6. Assinaturas</h2>
+<ul>
+<li><b>Na tela:</b> cada pessoa assina com o dedo, e a mesma assinatura vale como rubrica em todas as páginas.</li>
+<li><b>Gov.br:</b> marque “Assinar com Gov.br”. O PDF sai sem assinaturas e cada pessoa assina no Assinador Gov.br (conta nível prata ou ouro, com internet).</li>
+<li><b>Recusa:</b> marque “Recusou-se a assinar” na pessoa e “Houve recusa de assinatura” para incluir duas testemunhas.</li>
+</ul>
+
+<h2>7. Cuidados</h2>
+<ul>
+<li>Depois de gerar, <b>envie ou salve os arquivos logo</b>. Se os dados do navegador forem apagados ou o aparelho trocado, o rascunho e os anexos ainda não enviados se perdem.</li>
+<li>A leitura de documentos e as transcrições podem errar: <b>sempre confira</b>.</li>
+<li>O aplicativo é uma ferramenta de apoio. Mantenha o formulário em papel como reserva nos primeiros usos.</li>
+</ul>
+</main></body></html>

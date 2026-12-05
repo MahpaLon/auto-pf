@@ -38,6 +38,7 @@ button.on{background:#b42318}
 fieldset .sec{min-height:44px;margin-top:6px}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln)}
 #nav button{flex:1;min-height:60px;font-size:19px}#prev{background:transparent;color:var(--ac2);border:1.5px solid var(--ac2)}
+.pend{border:2px solid #b42318;background:#b4231822;border-radius:10px;padding:10px 12px;margin:10px 0}.pend ul{margin:6px 0 0;padding-left:20px}.pend.ok{border-color:var(--ok);background:#1b7a4322}
 button.tile{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--ln);margin:0 0 10px;padding:12px 14px;min-height:68px}button.tile small{display:block;font-weight:400;opacity:.8;font-size:14px}
 #out a,#out button{display:block;width:100%;text-align:center;margin:8px 0;text-decoration:none}
 #out a{background:var(--ok);color:#fff;border-radius:10px;padding:16px;font-weight:700}
@@ -67,10 +68,10 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 
 <section data-s="2">
 <h2>Fatos e elementos de prova</h2>
-<label>Descrição dos fatos / constatações<textarea data-k="fatos" rows="9"></textarea></label>
+<label><span id="lbfatos">Descrição dos fatos / constatações</span><textarea data-k="fatos" rows="9"></textarea></label>
 <button class="big sec" id="bmic" style="margin-top:8px">🎤 Ditar descrição dos fatos</button>
-<label>Registros fotográficos e audiovisuais<textarea data-k="fot" rows="3" placeholder="Opcional. Ex.: fotografias dos uniformes, gravações em áudio"></textarea></label>
-<label>Documentos e outros elementos<textarea data-k="docs" rows="3" placeholder="Opcional. Ex.: documentos dos identificados em foto e PDF"></textarea></label>
+<label class="ao">Registros fotográficos e audiovisuais<textarea data-k="fot" rows="3" placeholder="Opcional. Ex.: fotografias dos uniformes, gravações em áudio"></textarea></label>
+<label class="ao">Documentos e outros elementos<textarea data-k="docs" rows="3" placeholder="Opcional. Ex.: documentos dos identificados em foto e PDF"></textarea></label>
 <h2 style="margin-top:18px">Entrevistas gravadas</h2><div id="entl"></div>
 </section>
 
@@ -79,6 +80,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <p class="note">Fotos, documentos, áudios e vídeos. O hash (SHA-256) é calculado automaticamente. Cada gravação fica vinculada ao entrevistado escolhido; para trocar, use o campo Entrevistado no cartão da gravação.</p>
 <button class="big" id="bcam">📷 Tirar foto</button>
 <button class="big sec" id="bfil">📎 Anexar arquivos</button>
+<label class="vo" style="display:none">Vincular os novos anexos a<select id="aref"></select></label>
 <label>Entrevistado (para gravar)<select id="recent"></select></label>
 <label>Nome, se for outra pessoa<input id="recnome" placeholder="Use ao gravar sem o auto preenchido"></label>
 <button class="big sec" id="brec" style="margin-top:10px">🎙 Gravar entrevista</button>
@@ -111,6 +113,10 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 
 <section data-s="6">
 <h2>Assinaturas e geração</h2>
+<div id="pend" data-dyn></div>
+<div class="row"><input type="checkbox" id="gov" data-k="gov"><label for="gov">Assinar com Gov.br (assinatura eletrônica; sem assinatura nem rubrica na tela)</label></div>
+<div class="row"><input type="checkbox" id="tcb" data-k="test.on"><label for="tcb">Houve recusa de assinatura (incluir duas testemunhas)</label></div>
+<div id="tst" data-dyn></div>
 <p class="note">Cada pessoa assina na tela. A mesma assinatura é usada como rubrica em todas as páginas.</p>
 <div id="sigl"></div>
 <button class="big" id="bgen">Gerar PDF do auto</button>
@@ -118,6 +124,18 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <button class="big sec" id="bcopy">Copiar dados para abrir a ACI (Copilot)</button>
 <button class="del" id="bnew" style="width:100%">Iniciar novo auto (apaga o rascunho)</button>
 </section>
+<section data-s="v0">
+<h2>Local e empresa</h2>
+<label>Motivo ou objeto da vistoria (opcional)<input data-k="atividade" placeholder="Ex.: Vistoria de ofício"></label>
+<div id="empl" data-dyn style="margin-top:10px"></div>
+<h2 style="margin-top:18px">Local da vistoria</h2>
+<label>Tipo de local<select id="vtipo" data-k="vloc.tipo"></select></label>
+<div id="vlocx" data-dyn style="margin-top:8px"></div>
+<button class="big sec" id="bgpsv" style="margin-top:10px">📍 Registrar coordenadas do local (GPS)</button>
+<p id="gstv" class="note"></p><div id="sugv"></div>
+</section>
+<section data-s="v1"><h2>Pessoas</h2><p class="note">Registre quem acompanhou a vistoria e outras pessoas relacionadas. Marque ao menos uma como "Acompanhou a vistoria".</p><div id="pessl" data-dyn></div><button class="big" id="bpadd">+ Adicionar pessoa</button></section>
+<section data-s="v2"><h2>Constatações</h2><p class="note">Registre cada irregularidade ou situação encontrada, com a infração, as pessoas, os anexos e eventual arrecadação.</p><datalist id="dinf"></datalist><div id="evl" data-dyn></div><button class="big" id="bevadd">+ Adicionar constatação</button></section>
 <section id="cfg" data-s="c">
 <h2>Configuração da unidade</h2>
 <p class="note">Estes dados formam o cabeçalho de todos os autos. Ajuste uma vez em cada aparelho.</p>
@@ -127,6 +145,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
+<fieldset><legend>Infrações da IN 340/2026</legend><label>Importar lista (.json ou .txt, uma por linha)<input type="file" id="finf" accept=".json,.txt,.csv,text/plain,application/json"></label><p id="infst" class="note">Alimenta a busca de infrações nas constatações.</p></fieldset>
 <fieldset><legend>Leitor de documentos</legend><button class="sec" id="ocrw" style="width:100%">Instalar leitor de documentos</button><p id="ocrws" class="note">Baixa cerca de 15 MB. Use Wi-Fi, uma vez por aparelho.</p></fieldset>
 <fieldset><legend>Levar para outro aparelho</legend><button class="sec" id="cexp" style="width:100%">Exportar configuração</button>
 <label>Importar configuração<input type="file" accept=".json,application/json" id="cimp"></label></fieldset>
@@ -138,16 +157,18 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <script>
 const $=id=>document.getElementById(id);
 const QPAD=['Prestador','Contratante','Organizador','Executor','Outros'];let Q=QPAD;
+const LOCN={sede:'Sede da empresa',posto:'Posto de serviço',apoio:'Ponto de apoio',conv:'Local conveniado',resid:'Residência vinculada a sócio ou administrador',evento:'Local do evento',filial:'Filial ou outra unidade',outro:'Outro local'};
+const REL=['Sócio ou proprietário','Administrador','Diretor ou gerente','Responsável legal','Responsável pelo local','Funcionário','Vigilante','Gestor de segurança','Instrutor','Aluno','Contratante ou tomador do serviço','Organizador do evento','Outra (digitar)'];
 const MODELOS=[
  {id:'clandestina',nome:'Atividade clandestina',desc:'Auto de encerramento de atividades não autorizadas',tipo:'auto',titulo:'Auto de Encerramento de Atividades Não Autorizadas de Segurança Privada'},
- {id:'empresa',nome:'Empresas de segurança privada',desc:'Fiscalização de empresas autorizadas'},
- {id:'monitoramento',nome:'Empresas de monitoramento',desc:'Monitoramento eletrônico e rastreamento'},
- {id:'escola',nome:'Escolas de formação',desc:'Cursos de formação e reciclagem'},
- {id:'organica',nome:'Serviços orgânicos',desc:'Segurança orgânica de empresas'},
- {id:'financeira',nome:'Instituições financeiras',desc:'Agências, postos e transporte de valores'},
- {id:'evento',nome:'Eventos',desc:'Segurança em eventos'},
- {id:'outros',nome:'Outros',desc:'Fiscalização de outro tipo'}
-].map(m=>m.tipo?m:{...m,tipo:'rel',titulo:'Relatório de Fiscalização – '+m.nome,q:['Representante legal','Responsável','Vigilante','Empregado','Outros']});
+ {id:'empresa',nome:'Empresa de segurança privada',desc:'Vistoria de ofício em empresa autorizada',sub:'Vistoria em empresa de segurança privada',locais:['sede','posto','apoio','outro'],locDef:'sede'},
+ {id:'monitoramento',nome:'Empresa de monitoramento',desc:'Monitoramento eletrônico e rastreamento',sub:'Vistoria em empresa de monitoramento eletrônico e rastreamento',locais:['sede','apoio','outro'],locDef:'sede'},
+ {id:'escola',nome:'Escola de formação',desc:'Formação de profissionais de segurança privada',sub:'Vistoria em escola de formação de profissionais de segurança privada',locais:['sede','conv','outro'],locDef:'sede'},
+ {id:'organica',nome:'Serviço orgânico de segurança',desc:'Empresas e condomínios com segurança própria',sub:'Vistoria em serviço orgânico de segurança privada',locais:['sede','resid','outro'],locDef:'sede'},
+ {id:'evento',nome:'Segurança em evento',desc:'Local do evento e empresa fiscalizada',sub:'Vistoria em evento com serviço de segurança privada',locais:['evento','outro'],locDef:'evento'},
+ {id:'outros',nome:'Outras situações',desc:'Qualquer situação não prevista',sub:'Vistoria em situação não prevista',locais:['sede','filial','posto','apoio','resid','evento','outro'],locDef:'sede'},
+ {id:'financeira',nome:'Instituição financeira',desc:'Aguardando o formulário próprio',off:1,tipo:'auto'}
+].map(m=>m.tipo?m:{...m,tipo:'vist',titulo:'Relatório de Vistoria'});
 const MOD=()=>MODELOS.find(m=>m.id==S.modelo)||MODELOS[0];
 const AUTO=()=>MOD().tipo=='auto';
 const STEPS=['Dados do fato','Identificados','Fatos e provas','Anexos','Arrecadação','Equipe','Assinar e gerar'];
@@ -157,10 +178,11 @@ const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{ale
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
 const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',rg:'',nasc:'',natural:'',filiacao:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
-const fresh=(m='clandestina')=>({modelo:m,started:false,num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
+const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
 if(!S.modelo)S.modelo='clandestina';
+if(!S.evid)S.evid=[];if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
 if(S.started===undefined)S.started=!!(S.atividade||S.local||S.fatos||S.ident.some(p=>p.nome));
 Q=MOD().q||QPAD;
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
@@ -173,12 +195,14 @@ const fmt=v=>{const d=dig(v);if(d.length==11)return d.replace(/(\d{3})(\d{3})(\d
 function get(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
 function set(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++){o=o[a[i]]??={}}o[a[a.length-1]]=v}
 const ids=()=>S.ident.filter(p=>p.nome.trim());
-const nameOf=id=>{const l=ids();const n=l.findIndex(p=>p.id==id);return n<0?'':`Identificado ${n+1} – ${l[n].nome}`};
+const relText=p=>p.rel=='Outra (digitar)'?(p.relx||'relação não informada'):(p.rel||'relação não informada');
+const entrev=()=>AUTO()?ids():ids().filter(p=>p.papel!='empresa');
+const nameOf=id=>{const l=ids();const n=l.findIndex(p=>p.id==id);if(n<0)return '';return AUTO()?`Identificado ${n+1} – ${l[n].nome}`:l[n].nome+(l[n].papel=='empresa'?' (empresa)':l[n].rel?' ('+relText(l[n])+')':'')};
 
 function renderIdent(){
   $('idl').innerHTML=S.ident.map((p,i)=>`<fieldset><legend>Identificado ${i+1}</legend>
   <button class="sec" data-ocr="${p.id}" style="width:100%">📷 Ler documento</button>
-  <div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q[q]?'checked':''}>${q}</label>`).join('')}</div>
+  <div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q[q]?'checked':''}>${q}</label>`).join('')}<label class="chip"><input type="checkbox" data-k="ident.${i}.recusou" ${p.recusou?'checked':''}>Recusou-se a assinar</label></div>
   <label>Nome ou razão social<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
   <label>CPF/CNPJ (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
   <label>RG<input data-k="ident.${i}.rg" value="${esc(p.rg)}"></label>
@@ -193,7 +217,7 @@ function renderIdent(){
   $('cadn').innerHTML=Object.values(cad).map(c=>`<option value="${esc(c.nome)}">`).join('');
 }
 function renderEnt(){
-  const l=ids();$('entl').innerHTML=l.length?l.map(p=>`<div class="row"><input type="checkbox" id="e${p.id}" data-k="ident.${S.ident.indexOf(p)}.ent" ${p.ent?'checked':''}><label for="e${p.id}">${esc(nameOf(p.id))}</label></div>`).join(''):'<p class="note">Informe os identificados primeiro.</p>';
+  const l=entrev();$('entl').innerHTML=l.length?l.map(p=>`<div class="row"><input type="checkbox" id="e${p.id}" data-k="ident.${S.ident.indexOf(p)}.ent" ${p.ent?'checked':''}><label for="e${p.id}">${esc(nameOf(p.id))}</label></div>`).join(''):'<p class="note">Informe os identificados primeiro.</p>';
 }
 function renderItens(){
   $('itl').innerHTML=!S.arrec?'<p class="note">Sem arrecadação, o auto registrará que nada foi arrecadado por não terem sido localizados materiais utilizados na atividade clandestina.</p>':
@@ -212,12 +236,16 @@ function renderPol(){
   ${S.pol.length>1?`<button class="del" data-delpol="${i}">Remover</button>`:''}</fieldset>`).join('');
 }
 function signers(){
-  const a=ids().map((p,i)=>({key:p.id,label:`Identificado ${i+1} – ${p.nome}`,who:p.nome,ct:[p.tel,p.email].filter(Boolean).join(' / ')}));
+  const a=[],ct=p=>[p.tel,p.email].filter(Boolean).join(' / ');
+  if(AUTO())ids().forEach((p,i)=>a.push({key:p.id,label:`Identificado ${i+1} – ${p.nome}`,who:p.nome,ct:ct(p),recusou:p.recusou}));
+  else S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim()).forEach(p=>a.push({key:p.id,label:`${p.nome} – ${relText(p)}`,who:p.nome,ct:ct(p),recusou:p.recusou}));
   S.pol.forEach((p,i)=>{if(p.nome.trim())a.push({key:'p'+i,label:`${p.nome} (${p.cargo||'policial'})`,who:p.nome,pol:1})});
+  if(S.test&&S.test.on)S.test.list.forEach((t,i)=>{if(t.nome.trim())a.push({key:'t'+i,label:`Testemunha ${i+1} – ${t.nome}`,who:t.nome,ct:t.tel||''})});
   return a;
 }
 function renderSig(){
-  $('sigl').innerHTML=signers().map(s=>`<fieldset><legend>${esc(s.label)}</legend><canvas class="pad" data-sig="${s.key}" width="700" height="260"></canvas><span class="v">${S.sig[s.key]?'✓ assinado':''}</span><button class="sec" data-clr="${s.key}">Limpar</button></fieldset>`).join('')||'<p class="note">Preencha os nomes para liberar as assinaturas.</p>';
+  if(S.gov){$('sigl').innerHTML='<p class="note">Assinatura eletrônica pelo Gov.br: não é preciso assinar na tela. Depois de gerar o PDF, cada pessoa assina pelo Assinador Gov.br.</p>';return}
+  $('sigl').innerHTML=signers().map(s=>s.recusou?`<fieldset><legend>${esc(s.label)}</legend><p class="note">Recusou-se a assinar.</p></fieldset>`:`<fieldset><legend>${esc(s.label)}</legend><canvas class="pad" data-sig="${s.key}" width="700" height="260"></canvas><span class="v">${S.sig[s.key]?'✓ assinado':''}</span><button class="sec" data-clr="${s.key}">Limpar</button></fieldset>`).join('')||'<p class="note">Preencha os nomes para liberar as assinaturas.</p>';
   document.querySelectorAll('.pad').forEach(initPad);
 }
 function trim(c){const g=c.getContext('2d'),w=c.width,h=c.height,D=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<x0)return '';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL()}
@@ -231,26 +259,35 @@ function initPad(c){
   c.onpointerup=c.onpointercancel=()=>{if(!d)return;d=false;S.sig[k]=trim(c);save();c.parentNode.querySelector('.v').textContent='✓ assinado'};
 }
 
+const SECA=['0','1','2','3','4','5','6'],SECV=['v0','v1','v2','3','2','5','6'];
+const NAMEV=['Local e empresa','Pessoas','Constatações','Anexos gerais','Observações e entrevistas','Equipe','Assinar e gerar'];
+const SEC=()=>AUTO()?SECA:SECV,STN=()=>AUTO()?STEPS:NAMEV;
 function show(n){
-  step=Math.max(0,Math.min(6,n));$('bcopy').style.display=AUTO()?'block':'none';$('bgen').textContent=AUTO()?'Gerar PDF do auto':'Gerar PDF do relatório';
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==step));
-  $('stn').textContent=`${step+1}/7 · ${STEPS[step]}`;$('bar').firstChild.style.width=((step+1)/7*100)+'%';
-  $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=step==6?'none':'block';$('prev').style.flex=step==6?'1':'';
-  if(step==1)renderIdent();if(step==2)renderEnt();if(step==3)renderAnx();if(step==4)renderItens();if(step==5)renderPol();if(step==6)renderSig();
+  const L=SEC(),last0=L.length-1;step=Math.max(0,Math.min(last0,n));const id=L[step],last=step==last0;
+  $('bgen').textContent=AUTO()?'Gerar PDF do auto':'Gerar PDF do relatório';
+  document.querySelectorAll('.ao').forEach(e=>e.style.display=AUTO()?'':'none');
+  document.querySelectorAll('.vo').forEach(e=>e.style.display=AUTO()?'none':'');
+  $('lbfatos').textContent=AUTO()?'Descrição dos fatos / constatações':'Observações gerais (opcional)';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==id));
+  $('stn').textContent=`${step+1}/${L.length} · ${STN()[step]}`;$('bar').firstChild.style.width=((step+1)/L.length*100)+'%';
+  $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=last?'none':'block';$('prev').style.flex=last?'1':'';
+  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid}[id];if(R)R();
+  if(id=='6')renderFin();
   scrollTo(0,0);
 }
 function fill(){
   $('num').textContent=S.num;
-  document.querySelectorAll('[data-k]').forEach(el=>{if(el.closest('#idl,#itl,#pol,#entl'))return;const v=get(el.dataset.k);if(el.type=='checkbox')el.checked=!!v;else el.value=v??''});
+  document.querySelectorAll('[data-k]').forEach(el=>{if(el.closest('#idl,#itl,#pol,#entl,[data-dyn]'))return;const v=get(el.dataset.k);if(el.type=='checkbox')el.checked=!!v;else el.value=v??''});
   if(S.lat)$('gst').textContent=`${S.lat}, ${S.lon} (±${S.acc} m)`;
 }
 
 document.addEventListener('input',e=>{
-  const el=e.target,k=el.dataset.k;if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}
-  if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){if(f=='ent'){const old=a.ent;a.ent=el.value;setEnt(a,old);return}a[f]=el.value;if(f=='quem'&&!a.ent)refreshDesc(a);clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
+  const el=e.target,k=el.dataset.k;if(el.dataset.lnk){toggleLnk(el.dataset.lnk,el.checked);save();return}if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}
+  if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){if(f=='ent'){const old=a.ent;a.ent=el.value;setEnt(a,old);return}if(f=='ref'){a.ref=el.value;const{_t:_x,...c0}=a;dbPut(c0).then(()=>{renderAnx();renderEvid();renderVloc()});return}a[f]=el.value;if(f=='quem'&&!a.ent)refreshDesc(a);clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
   if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
+  if(/\.rel$/.test(k)&&!AUTO())renderPessoas();if(k=='vloc.tipo')renderVloc();if(/^evid\.\d+\.arrec$/.test(k))renderEvid();if(k=='gov'||k=='test.on'){renderFin();renderSig()}
   save();
 });
 document.addEventListener('change',e=>{
@@ -261,9 +298,9 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(b.id=='next')show(step+1+(!AUTO()&&step+1==4?1:0));else if(b.id=='prev')show(step-1-(!AUTO()&&step-1==4?1:0));
+  if(b.id=='next')show(step+1);else if(b.id=='prev')show(step-1);
   else if(b.id=='addid'){S.ident.push(newId());renderIdent();scrollTo(0,document.body.scrollHeight)}
-  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!S.ident.length)S.ident.push(newId());renderIdent()}
+  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});renderPessoas()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
   else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
   else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
   else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:CFG.cargo});renderPol()}
@@ -273,14 +310,24 @@ document.addEventListener('click',e=>{
   else if(b.id=='bmic')mic(b,'fatos');
   else if(b.id=='bgen')gerar();
   else if(b.id=='bcopy')copyAci();
-  else if(b.id=='bcam')$('fcam').click();
-  else if(b.id=='bimp')$('fimp').click();
+  else if(b.id=='bcam'){AREF=aref();$('fcam').click()}
+  else if(b.id=='bpadd'){S.ident.push({...newId(),papel:'pessoa',acomp:!S.ident.some(p=>p.papel=='pessoa')});renderPessoas();scrollTo(0,document.body.scrollHeight)}
+  else if(b.id=='bevadd'){S.evid.push({id:uid(),tit:'',infr:'',desc:'',pessoas:S.ident.filter(p=>p.papel=='pessoa'&&p.acomp&&p.nome.trim()).map(p=>p.id),arrec:false,itens:[]});renderEvid().then(()=>scrollTo(0,document.body.scrollHeight))}
+  else if(d.delev){S.evid=S.evid.filter(e=>e.id!=d.delev);dbAll().then(async A=>{for(const a of A)if(a.ref==d.delev){a.ref='';await dbPut(a)}renderEvid()})}
+  else if(d.eit){const e=S.evid.find(z=>z.id==d.eit);if(e){e.itens.push({desc:'',qtd:'1',det:'',sit:''});renderEvid()}}
+  else if(d.eitd){const[eid,j]=d.eitd.split('|'),e=S.evid.find(z=>z.id==eid);if(e){e.itens.splice(+j,1);renderEvid()}}
+  else if(d.evp){const e=S.evid.find(z=>z.id==d.evp),pn={...newId(),papel:'pessoa'};S.ident.push(pn);if(e)e.pessoas.push(pn.id);save();show(1);alert('Pessoa adicionada e vinculada à constatação. Preencha os dados dela e volte às constatações.');scrollTo(0,document.body.scrollHeight)}
+  else if(d.eaf){const[rid,kind]=d.eaf.split('|');AREF=rid;$(kind=='cam'?'fcam':'ffil').click()}
+  else if(b.id=='bgpsv')gpsV();
+  else if(d.uven){S.vloc.nome=sug.name||S.vloc.nome;renderV0()}
+  else if(d.uvea){const em=S.ident.find(p=>p.papel=='empresa');if(S.vloc.tipo=='sede'&&em&&!em.end)em.end=sug.display_name;else S.vloc.end=sug.display_name||S.vloc.end;renderV0()}
+  else if(b.id=='bimp'){AREF=aref();$('fimp').click()}
   else if(d.ocr){OCRT=d.ocr;$('focr').click()}
   else if(b.id=='bocrnew'){OCRT=null;$('focr').click()}
   else if(b.id=='ocrw')ocrWarm();
   else if(d.ashr)shareRec(d.ashr);
-  else if(b.id=='bfil')$('ffil').click();
-  else if(b.id=='brec')gravar();
+  else if(b.id=='bfil'){AREF=aref();$('ffil').click()}
+  else if(b.id=='brec'){AREF=aref();gravar()}
   else if(b.id=='bshall')shareAll();
   else if(d.adel){dbDel(d.adel).then(renderAnx)}
   else if(d.adl)dlAudio(d.adl);
@@ -332,7 +379,7 @@ async function render(mode='auto'){
     const c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
     y=60;if(emb&&!cm){const r=120/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,120);y+=135}x.font='22px "Times New Roman",serif';
     [CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean).slice(0,cm?3:5).forEach(t=>{x.fillText(t,W/2,y);y+=28});
-    y+=24;font(1,31);x.fillText(MOD().titulo,W/2,y);y+=42;
+    y+=24;font(1,31);x.fillText(MOD().titulo,W/2,y);y+=42;if(MOD().sub){font(0,26);x.fillText(MOD().sub,W/2,y);y+=36}
     font(0,28);x.fillText('nº '+S.num+(mode=='anexo'?' – ANEXOS':''),W/2,y);y+=60;x.textAlign='left';
   }
   const wrap=(t,w)=>{const o=[];o.last=new Set();String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.last.add(o.length);o.push(l)});return o};
@@ -341,13 +388,22 @@ async function render(mode='auto'){
   function P(t,o={}){const w=W-2*M-(o.i||0),ls=(font(o.b,o.s),wrap(t,w));ls.forEach((l,j)=>{need(LH);font(o.b,o.s);x.textAlign='left';o.b?x.fillText(l,M+(o.i||0),y):dl(l,M+(o.i||0),w,ls.last.has(j));y+=LH});y+=o.g??10}
   function Hd(t){need(LH*4);y+=16;P(t,{b:1,s:31,g:12})}
   function KV(k,v,ind=0){font(1);const kw=x.measureText(k+' ').width+ind;font(0);const ls=wrap(v,W-2*M-kw);ls.forEach((l,j)=>{need(LH);if(!j){font(1);x.fillText(k,M+ind,y)}font(0);dl(l,M+kw,W-2*M-kw,ls.last.has(j));y+=LH});y+=4}
-  function foot(){const rub=signers().map(s=>imgs[s.key]).filter(Boolean);pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';g.fillText('Rubricas:',M,H-135);const av=W-2*M-140,sp=Math.min(130,av/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i+1} de ${pages.length}`,W/2,H-62)})}
+  function foot(){const rub=S.gov?[]:signers().filter(s=>!s.recusou).map(s=>imgs[s.key]).filter(Boolean);pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';if(!S.gov)g.fillText('Rubricas:',M,H-135);const av=W-2*M-140,sp=Math.min(130,av/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i+1} de ${pages.length}`,W/2,H-62)})}
+  const govTxt='Este documento será assinado eletronicamente por cada signatário por meio do Assinador Gov.br (assinatura eletrônica avançada), dispensadas assinaturas e rubricas manuscritas.';
+  function sigPre(){const rc=signers().filter(s=>s.recusou).map(s=>s.who);if(S.test&&S.test.on)P('Em razão da recusa de assinatura por parte de '+(rc.join(', ')||'pessoa(s) identificada(s)')+', o presente documento foi assinado também por duas testemunhas, que presenciaram a ciência de seu conteúdo.');if(S.gov)P(govTxt)}
+  function sigBlock(){
+    sigPre();y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
+    signers().forEach(s=>{need(120);const top=y;font(0,25);wrap(s.label+(s.ct?`\n${s.ct}`:''),640).forEach((l,j)=>x.fillText(l,M,top+j*30));
+      const im=S.gov?null:imgs[s.key];
+      if(s.recusou)x.fillText('Recusou-se a assinar',M+700,top+30);else if(S.gov)x.fillText('Assinatura eletrônica (Gov.br)',M+700,top+30);else if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
+      x.fillRect(M+690,top+100,W-2*M-690,1.5);y+=118});
+  }
   np();
   if(mode=='anexo'){
     const A=await dbAll();
     Hd('RELAÇÃO DE ARQUIVOS ANEXADOS');
     if(!A.length)P('Sem anexos.');
-    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
+    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
     P('O hash SHA-256 foi calculado pelo aplicativo sobre o arquivo original, no momento do anexamento, e permite verificar a sua integridade. Nas fotografias, a imagem reproduzida nas páginas seguintes foi redimensionada para reduzir o tamanho do arquivo.');
     const IM=A.map((a,i)=>[a,i]).filter(([a])=>a.tipo=='img');
     for(let k=0;k<IM.length;k+=4){
@@ -357,7 +413,7 @@ async function render(mode='auto'){
       for(const [j,[a,i]] of grp.entries()){
         const cx=M+(j%2)*(cw+gap),cy=y+Math.floor(j/2)*(ch+gap);
         x.strokeStyle='#999';x.lineWidth=1.5;x.strokeRect(cx-6,cy-6,cw+12,ch+6);
-        x.textAlign='left';font(1,24);x.fillText(`Anexo ${i+1}`,cx,cy);
+        x.textAlign='left';font(1,24);x.fillText(`Anexo ${i+1}${a.ref?' · '+refLabel(a.ref):''}`,cx,cy);
         font(0,22);let cl=wrap(a.desc||'',cw);if(cl.length>3){cl=cl.slice(0,3);cl[2]=cl[2].replace(/\s*\S*$/,'')+'…'}
         const top=cy+34,ih=ch-34-cl.length*28-12;
         const bm=await createImageBitmap(a.blob),r=Math.min(cw/bm.width,ih/bm.height,1.5);
@@ -366,6 +422,45 @@ async function render(mode='auto'){
       }
     }
     foot();return pages;
+  }
+  if(!AUTO()){
+    let sn=0;const HS=t=>Hd((++sn)+'. '+t);
+    const em=S.ident.find(p=>p.papel=='empresa')||{},nn=S.num,vl=S.vloc,AN=await dbAll();
+    const refs=r=>AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
+    const PS=S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim());
+    KV('Data e hora de início:',`${nn.slice(6,8)}/${nn.slice(4,6)}/${nn.slice(0,4)} às ${nn.slice(8,10)}:${nn.slice(10,12)}`);
+    if(S.atividade.trim())KV('Motivo ou objeto:',S.atividade);
+    HS('EMPRESA FISCALIZADA');
+    KV('Nome empresarial:',em.nome||'—');KV('CNPJ:',em.doc?fmt(em.doc):'não informado');if(em.end)KV('Endereço da sede:',em.end);if(em.tel)KV('Telefone:',em.tel);if(em.email)KV('E-mail:',em.email);
+    HS('LOCAL DA VISTORIA');
+    KV('Tipo de local:',LOCN[vl.tipo]||'—');
+    if(vl.tipo=='sede')KV('Endereço:',em.end||'—');else{if(vl.nome)KV('Identificação:',vl.nome);if(vl.end)KV('Endereço:',vl.end);if(vl.obs)KV('Observações:',vl.obs)}
+    if(vl.lat)KV('Coordenadas:',`${vl.lat}, ${vl.lon} (precisão ±${vl.acc} m)`);
+    if(refs('loc').length)KV('Anexos do local:',refs('loc').map(k=>'Anexo '+k).join(', '));
+    HS('PESSOAS');
+    PS.forEach((p,i)=>{need(LH*4);P(`${i+1}. ${p.nome}`,{b:1,g:2});KV('Relação com a empresa:',relText(p),20);if(p.acomp)KV('Participação:','acompanhou a vistoria',20);KV('CPF:',p.doc?fmt(p.doc):'não informado',20);if(p.rg)KV('RG:',p.rg,20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.natural)KV('Local de nascimento:',p.natural,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);if(p.recusou)KV('Observação:','recusou-se a assinar.',20);y+=10});
+    HS('CONSTATAÇÕES');
+    if(!S.evid.length)P('Não foram registradas constatações de irregularidade.');
+    S.evid.forEach((e,k)=>{
+      need(LH*5);P(`Constatação ${k+1}${e.tit?' – '+e.tit:''}`,{b:1,g:2});
+      if(e.infr)KV('Infração:',e.infr,20);if(e.desc)KV('Descrição:',e.desc,20);
+      const nps=e.pessoas.map(id=>(PS.find(p=>p.id==id)||{}).nome).filter(Boolean);if(nps.length)KV('Pessoas vinculadas:',nps.join('; '),20);
+      const rf=refs(e.id);if(rf.length)KV('Anexos:',rf.map(v=>'Anexo '+v).join(', '),20);
+      const it=(e.arrec?e.itens:[]).filter(t=>t.desc.trim());
+      if(it.length){P('Material arrecadado:',{b:1,i:20,g:2});it.forEach((t,j)=>KV(`${j+1}.`,`${t.qtd||1} × ${t.desc}; portador: ${(PS.find(p=>p.id==t.det)||{}).nome||'não identificado'}; situação em que foi localizado: ${t.sit||'não informada'}.`,40))}
+      y+=10});
+    if(S.fatos.trim()){HS('OBSERVAÇÕES GERAIS');P(S.fatos)}
+    const en=PS.filter(p=>p.ent);
+    if(en.length){HS('TERMO DE ENTREVISTA GRAVADA');P('Pessoas entrevistadas: '+en.map(p=>p.nome).join(', ')+'.');
+      P('As pessoas acima indicadas foram entrevistadas durante a vistoria, mediante gravação consentida. A gravação destina-se ao registro das informações prestadas e à instrução do procedimento administrativo. Seu conteúdo será transcrito de forma resumida, disponibilizado digitalmente aos interessados e juntado aos autos dos processos decorrentes dos respectivos Autos de Constatação de Infração, no sistema GESP da Polícia Federal. A assinatura constante da seção final de Notificação e Ciência abrange a ciência e o consentimento quanto à gravação e à destinação informada, dispensada assinatura específica neste registro.')}
+    HS('NOTIFICAÇÃO E CIÊNCIA');
+    P('A empresa e as pessoas identificadas ficam cientes de que as constatações registradas neste relatório serão objeto de Auto de Constatação de Infração (ACI), a ser aberto no sistema GESP da Polícia Federal, no qual será instaurado o processo administrativo correspondente, nos termos da Lei nº 14.967/2024, do Decreto nº 13.012/2026 e da Instrução Normativa DG/PF nº 340/2026.');
+    P('As partes deverão acessar o sistema pelo portal www.gov.br/pf, no menu Segurança Privada, para consultar o processo, acompanhar os atos, receber notificações e apresentar defesa e documentos. A falta de acesso ou de acompanhamento não impede o regular prosseguimento do processo.');
+    P('O relatório e os arquivos relacionados serão disponibilizados em formato digital pelo meio eletrônico informado. A assinatura registra a ciência integral do conteúdo deste relatório e dos documentos relacionados, sem implicar concordância com os fatos nem renúncia ao direito de defesa.');
+    P('Caso não haja conexão com a internet no momento da lavratura deste relatório, as pessoas e entidades identificadas receberão o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomaram ciência integral de todo o material no ato da lavratura.');
+    const d0=new Date();P(`${CFG.cidade}, ${String(d0.getDate()).padStart(2,'0')} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}.`,{g:16});
+    need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
+    sigBlock();foot();return pages;
   }
   KV('Atividade, evento ou serviço:',S.atividade||'—');KV('Local da fiscalização:',S.local||'—');
   KV('Endereço:',(S.end||'—')+(S.lat?` (coordenadas: ${S.lat}, ${S.lon}; precisão ±${S.acc} m)`:''));
@@ -394,10 +489,10 @@ async function render(mode='auto'){
   const dt=new Date();P(`${CFG.cidade}, ${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
   need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});
   S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
-  y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
+  sigPre();y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
   const SG=signers();
   SG.forEach(s=>{need(120);const top=y;font(0,25);const ls=wrap(s.label+(s.ct?`\n${s.ct}`:''),640);ls.forEach((l,j)=>{x.fillText(l,M,top+j*30)});
-    const im=imgs[s.key];if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
+    const im=S.gov?null:imgs[s.key];if(s.recusou)x.fillText('Recusou-se a assinar',M+700,top+30);else if(S.gov)x.fillText('Assinatura eletrônica (Gov.br)',M+700,top+30);else if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
     x.fillRect(M+690,top+100,W-2*M-690,1.5);y+=118});
   foot();
   return pages;
@@ -432,10 +527,7 @@ async function volumes(pages){
 }
 async function gerar(){
   const out=$('out');
-  if(!ids().length||!S.fatos.trim()){out.innerHTML='<p class="v w">⚠ Informe ao menos um identificado e a descrição dos fatos.</p>';return}
-  const falta=signers().filter(s=>!S.sig[s.key]);
-  if(falta.length&&!confirm('Faltam assinaturas de: '+falta.map(s=>s.who).join(', ')+'. Gerar mesmo assim?'))return;
-  const semDoc=ids().filter(p=>!dig(p.doc));if(semDoc.length&&!confirm('Sem CPF/CNPJ: '+semDoc.map(p=>p.nome).join(', ')+'. Gerar mesmo assim? (constará "não informado")'))return;
+  const P0=pend();if(P0.length&&!confirm('Há pendências:\n\n• '+P0.map(x=>x.t).join('\n• ')+'\n\nGerar mesmo assim?'))return;
   out.textContent='Gerando…';OUT=[];
   try{
     let blob;const pages=await render('auto');
@@ -445,10 +537,10 @@ async function gerar(){
     if(A.length){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${S.num}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
     const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,rg:p.rg,nasc:p.nasc,natural:p.natural,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
-    out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O auto passou de 1,5 MB.</p>':'');
+    out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O documento passou de 1,5 MB.</p>':'')+(S.gov?'<p class="note"><b>Assinatura Gov.br:</b> abra o Assinador Gov.br, entre com a conta (nível prata ou ouro), envie o PDF e assine. As pessoas assinam em sequência, cada uma sobre o arquivo já assinado pela anterior. Sem internet agora, compartilhe o PDF e assine na primeira oportunidade.</p><a href="https://assinador.iti.br" target="_blank" rel="noopener">Abrir o Assinador Gov.br</a>':'');
   }catch(err){out.innerHTML='<p class="v w">⚠ Erro ao gerar: '+esc(err.message)+'</p>'}
 }
-async function copyAci(){const A=await dbAll();
+async function copyAci(){const A=await dbAll();if(!AUTO())return copyAciV(A);
   const L=ids();
   let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas.\n\nAuto nº ${S.num}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
   t+='\n\nAnexos:\n'+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum');
@@ -467,9 +559,11 @@ const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join(
 const sha=async f=>hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()));
 const fdt=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const autoDesc=(t,d)=>({img:`Fotografia registrada em ${fdt(d)}.`,pdf:`Documento em PDF (arquivo de ${fdt(d)}).`,audio:`Gravação de áudio realizada em ${fdt(d)}.`,video:`Gravação de vídeo realizada em ${fdt(d)}.`}[t]||`Arquivo de ${fdt(d)}.`);
-let ANX=[],OUT=[];
+let ANX=[],OUT=[],AREF='';const aref=()=>$('aref')?$('aref').value:'';
+const refOpts=sel=>'<option value="">Geral (sem vínculo)</option><option value="loc"'+(sel=='loc'?' selected':'')+'>Local da vistoria</option>'+S.evid.map((e,i)=>`<option value="${e.id}" ${sel==e.id?'selected':''}>Constatação ${i+1}${e.tit?' – '+esc(e.tit):''}</option>`).join('');
+const refLabel=r=>r=='loc'?'Local da vistoria':(i=>i<0?'':'Constatação '+(i+1))(S.evid.findIndex(e=>e.id==r));
 async function shrink(f){const bm=await createImageBitmap(f),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return toBlob(c,.72)}
-async function addFiles(fl){
+async function addFiles(fl){const ref=AREF;
   for(const f of fl){
     $('anst').textContent='Processando '+f.name+'…';
     try{
@@ -478,10 +572,10 @@ async function addFiles(fl){
       let blob=f,name=f.name||('arquivo_'+Date.now());
       if(tipo=='img'){blob=await shrink(f);name=name.replace(/\.\w+$/,'')+'.jpg'}
       const d=f.lastModified||Date.now();
-      await dbPut({id:uid(),ord:Date.now()+Math.random(),tipo,name,size:blob.size,date:d,hash,blob,desc:autoDesc(tipo,d),trans:'',ent:''});
+      await dbPut({id:uid(),ord:Date.now()+Math.random(),tipo,name,size:blob.size,date:d,hash,blob,desc:autoDesc(tipo,d),trans:'',ent:'',ref});
     }catch(e){alert('Falha em '+f.name+': '+e.message)}
   }
-  $('anst').textContent='';renderAnx();
+  $('anst').textContent='';renderAnx();if(!AUTO()){renderEvid();renderVloc()}
 }
 function refreshDesc(a){
   if(!/^Entrevista gravada/.test(a.desc||''))return;
@@ -497,13 +591,14 @@ function setEnt(a,old){
 }
 async function renderAnx(){
   ANX=await dbAll();
-  $('recent').innerHTML=ids().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')+'<option value="">(outra pessoa: digite o nome abaixo)</option>';
+  if($('aref')){const cur=$('aref').value;$('aref').innerHTML=refOpts(cur)}
+  $('recent').innerHTML=entrev().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')+'<option value="">(outra pessoa: digite o nome abaixo)</option>';
   $('anl').innerHTML=ANX.map((a,i)=>`<fieldset><legend>Anexo ${i+1} – ${TIPO[a.tipo]}</legend>${a.tipo=='img'?`<img src="${URL.createObjectURL(a.blob)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px">`:''}
-  <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
-  ${a.tipo=='audio'||a.tipo=='video'?`<audio controls style="width:100%;margin-top:6px" src="${URL.createObjectURL(a.blob)}"></audio><label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
+  <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.ref?'<br>Vinculado a: '+esc(refLabel(a.ref)):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
+  ${a.tipo=='audio'||a.tipo=='video'?`<audio controls style="width:100%;margin-top:6px" src="${URL.createObjectURL(a.blob)}"></audio><label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${entrev().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
   ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><label>Resumo (opcional)<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
-  <button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
+  ${!AUTO()?`<label>Vincular a<select data-a="${a.id}.ref">${refOpts(a.ref||'')}</select></label>`:''}<button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
 }
 let mr,chunks,rs;
 async function gravar(){
@@ -682,21 +777,134 @@ async function lerDoc(files,targetId){
   if(!p){p=newId();if(S.ident.length==1&&!S.ident[0].nome.trim()&&!S.ident[0].doc)S.ident=[];S.ident.push(p)}
   const R={nome:'nome',doc:'CPF/CNPJ',rg:'RG',nasc:'nascimento',natural:'local de nascimento',filiacao:'filiação',end:'endereço',tel:'telefone',email:'e-mail'},got=[];
   Object.keys(R).forEach(k=>{if(d[k]&&!p[k]){p[k]=d[k];got.push(R[k])}});
-  save();renderIdent();
+  save();if(AUTO())renderIdent();else{renderEmpresa();renderPessoas()}
   try{const before=(await dbAll()).length;await addFiles(files);const A=await dbAll();A.slice(before).forEach(a=>{a.desc=`Documento de identificação de ${p.nome||'identificado'}.`;dbPut(a)})}catch{}
   alert(got.length?'Preenchido: '+got.join(', ')+'. Confira os dados antes de seguir. A foto foi incluída nos anexos.':'Não identifiquei dados legíveis. Tente com mais luz, documento reto e sem reflexo.');
 }
 $('focr').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)lerDoc(f,OCRT)};
+
+/* ===== VISTORIA ===== */
+const toggleLnk=(v,on)=>{const[eid,pid]=v.split('|'),e=S.evid.find(z=>z.id==eid);if(!e)return;e.pessoas=e.pessoas.filter(x=>x!=pid);if(on)e.pessoas.push(pid)};
+let INF=[];
+const fillDinf=()=>{const el=$('dinf');if(el)el.innerHTML=INF.map(t=>`<option value="${esc(typeof t=='string'?t:(t.r?t.r+' – ':'')+t.d)}">`).join('')};
+(async()=>{try{const ls=localStorage.getItem('inf');if(ls)INF=JSON.parse(ls);else{const r=await fetch('infracoes.json');if(r.ok)INF=await r.json()}}catch{}fillDinf()})();
+$('finf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();let a;try{a=JSON.parse(t)}catch{a=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+  if(!Array.isArray(a)||!a.length){$('infst').textContent='⚠ Arquivo vazio ou inválido.';return}INF=a;try{localStorage.setItem('inf',JSON.stringify(a))}catch{}fillDinf();$('infst').textContent='✓ '+a.length+' infrações carregadas.'};
+const idFields=(p,i,pj)=>`<label>${pj?'Nome empresarial':'Nome'}<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
+<label>${pj?'CNPJ':'CPF'} (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
+${pj?'':`<label>RG<input data-k="ident.${i}.rg" value="${esc(p.rg)}"></label><label>Data de nascimento<input inputmode="numeric" placeholder="dd/mm/aaaa" data-k="ident.${i}.nasc" value="${esc(p.nasc)}"></label><label>Local de nascimento<input data-k="ident.${i}.natural" value="${esc(p.natural)}"></label><label>Filiação<textarea rows="2" data-k="ident.${i}.filiacao">${esc(p.filiacao)}</textarea></label>`}
+<label>${pj?'Endereço da sede':'Endereço'}<textarea rows="2" data-k="ident.${i}.end">${esc(p.end)}</textarea></label>
+<label>Telefone<input type="tel" data-k="ident.${i}.tel" value="${esc(p.tel)}"></label>
+<label>E-mail<input type="email" data-k="ident.${i}.email" value="${esc(p.email)}"></label>`;
+function renderEmpresa(){
+  const i=S.ident.findIndex(p=>p.papel=='empresa');if(i<0||!$('empl'))return;const p=S.ident[i];
+  $('empl').innerHTML=`<fieldset><legend>Empresa fiscalizada</legend><button class="sec" data-ocr="${p.id}" style="width:100%">📷 Ler documento (cartão CNPJ, contrato social…)</button>${idFields(p,i,true)}</fieldset>`;
+}
+function renderV0(){
+  const m=MOD();$('vtipo').innerHTML=(m.locais||['sede']).map(k=>`<option value="${k}">${LOCN[k]}</option>`).join('');
+  $('vtipo').value=S.vloc.tipo||m.locDef;S.vloc.tipo=$('vtipo').value;
+  renderEmpresa();renderVloc();
+  if(S.vloc.lat)$('gstv').textContent=`${S.vloc.lat}, ${S.vloc.lon} (±${S.vloc.acc} m)`;
+}
+async function renderVloc(){
+  const el=$('vlocx');if(!el)return;ANX=await dbAll();const v=S.vloc;
+  if(v.tipo=='sede'){el.innerHTML='<p class="note">A vistoria ocorre na sede da empresa (endereço informado acima).</p>';return}
+  const an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref=='loc');
+  el.innerHTML=`<label>${esc(LOCN[v.tipo]||'Local')} – identificação<input data-k="vloc.nome" value="${esc(v.nome)}"></label><label>Endereço do local<textarea rows="3" data-k="vloc.end">${esc(v.end)}</textarea></label><label>Observações sobre o local<textarea rows="3" data-k="vloc.obs">${esc(v.obs)}</textarea></label>${an.map(([a,k])=>`<p class="note">Anexo ${k+1} – ${esc(a.name)}</p>`).join('')}<div style="display:flex;gap:8px;margin-top:8px"><button class="sec" data-eaf="loc|cam" style="flex:1">📷 Foto</button><button class="sec" data-eaf="loc|fil" style="flex:1">📎 Arquivo</button></div>`;
+}
+function gpsV(){
+  $('gstv').textContent='Obtendo localização…';
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const v=S.vloc;v.lat=p.coords.latitude.toFixed(6);v.lon=p.coords.longitude.toFixed(6);v.acc=Math.round(p.coords.accuracy);save();
+    $('gstv').textContent=`${v.lat}, ${v.lon} (±${v.acc} m)`;
+    if(!navigator.onLine){$('sugv').innerHTML='<p class="note">Sem internet: foram registradas só as coordenadas.</p>';return}
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${v.lat}&lon=${v.lon}`);sug=await r.json();
+      $('sugv').innerHTML=`<fieldset><legend>Sugestão pelo GPS</legend><p class="note">${esc(sug.display_name||'sem resultado')}</p>${sug.name?`<button class="sec" data-uven="1" style="width:100%">Usar “${esc(sug.name)}” como identificação</button>`:''}<button class="sec" data-uvea="1" style="width:100%">Usar como endereço</button></fieldset>`}
+    catch{$('sugv').innerHTML='<p class="note">Não foi possível buscar o endereço agora.</p>'}
+  },e=>{$('gstv').textContent='GPS indisponível: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function renderPessoas(){
+  const L=S.ident.map((p,i)=>[p,i]).filter(([p])=>p.papel!='empresa');
+  $('pessl').innerHTML=L.map(([p,i],n)=>`<fieldset><legend>Pessoa ${n+1}${p.nome?' – '+esc(p.nome):''}</legend>
+  <button class="sec" data-ocr="${p.id}" style="width:100%">📷 Ler documento</button>
+  <label>Relação com a empresa<select data-k="ident.${i}.rel"><option value="">Selecione…</option>${REL.map(r=>`<option ${p.rel==r?'selected':''}>${r}</option>`).join('')}</select></label>
+  ${p.rel=='Outra (digitar)'?`<label>Qual a relação?<input data-k="ident.${i}.relx" value="${esc(p.relx||'')}"></label>`:''}
+  <div class="chips" style="margin-top:8px"><label class="chip"><input type="checkbox" data-k="ident.${i}.acomp" ${p.acomp?'checked':''}>Acompanhou a vistoria</label><label class="chip"><input type="checkbox" data-k="ident.${i}.recusou" ${p.recusou?'checked':''}>Recusou-se a assinar</label></div>
+  ${idFields(p,i,false)}
+  <label>Vinculada às constatações</label><div class="chips">${S.evid.length?S.evid.map((e,k)=>`<label class="chip"><input type="checkbox" data-lnk="${e.id}|${p.id}" ${e.pessoas.includes(p.id)?'checked':''}>Constatação ${k+1}</label>`).join(''):'<span class="note">Nenhuma constatação ainda.</span>'}</div>
+  <button class="del" data-delid="${p.id}">Remover pessoa</button></fieldset>`).join('');
+}
+async function renderEvid(){
+  const el=$('evl');if(!el)return;ANX=await dbAll();fillDinf();
+  const PS=S.ident.filter(p=>p.papel=='pessoa'&&p.nome.trim());
+  el.innerHTML=S.evid.map((e,i)=>{
+    const an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref==e.id);
+    return `<fieldset><legend>Constatação ${i+1}</legend>
+    <label>Situação constatada (resumo)<input data-k="evid.${i}.tit" value="${esc(e.tit)}" placeholder="Ex.: Vigilante atuando sem registro ativo"></label>
+    <label>Infração (IN DG/PF nº 340/2026)<input list="dinf" data-k="evid.${i}.infr" value="${esc(e.infr)}" placeholder="Digite para buscar ou escreva livremente"></label>
+    <label>Descrição da evidência<textarea rows="4" data-k="evid.${i}.desc">${esc(e.desc)}</textarea></label>
+    <label>Pessoas vinculadas</label><div class="chips">${PS.map(p=>`<label class="chip"><input type="checkbox" data-lnk="${e.id}|${p.id}" ${e.pessoas.includes(p.id)?'checked':''}>${esc(p.nome)}</label>`).join('')||'<span class="note">Cadastre as pessoas na etapa anterior.</span>'}</div>
+    <button class="sec" data-evp="${e.id}" style="width:100%;margin-top:8px">+ Nova pessoa nesta constatação</button>
+    <label>Anexos desta constatação</label>
+    ${an.map(([a,k])=>`<p class="note">Anexo ${k+1} – ${TIPO[a.tipo]}: ${esc(a.name)}</p>`).join('')}
+    <div style="display:flex;gap:8px"><button class="sec" data-eaf="${e.id}|cam" style="flex:1">📷 Foto</button><button class="sec" data-eaf="${e.id}|fil" style="flex:1">📎 Arquivo</button></div>
+    <div class="row"><input type="checkbox" id="ea${e.id}" data-k="evid.${i}.arrec" ${e.arrec?'checked':''}><label for="ea${e.id}">Houve arrecadação de material</label></div>
+    ${e.arrec?e.itens.map((t,j)=>`<fieldset><legend>Material ${j+1}</legend><label>Descrição<input data-k="evid.${i}.itens.${j}.desc" value="${esc(t.desc)}"></label><label>Quantidade<input inputmode="numeric" data-k="evid.${i}.itens.${j}.qtd" value="${esc(t.qtd)}"></label><label>Portador<select data-k="evid.${i}.itens.${j}.det"><option value="">Selecione</option>${PS.map(p=>`<option value="${p.id}" ${t.det==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></label><label>Situação em que foi localizado<input data-k="evid.${i}.itens.${j}.sit" value="${esc(t.sit)}" placeholder="Ex.: em uso, no armário, no veículo"></label><button class="del" data-eitd="${e.id}|${j}">Remover material</button></fieldset>`).join('')+`<button class="sec" data-eit="${e.id}" style="width:100%">+ Adicionar material</button>`:''}
+    <button class="del" data-delev="${e.id}">Remover constatação</button></fieldset>`}).join('')||'<div class="pend">Nenhuma constatação registrada. Toque em “Adicionar constatação” para cada irregularidade encontrada.</div>';
+}
+function pend(){
+  const L=[],add=(t,c)=>L.push({t,c}),vd=v=>{const d=dig(v);return d.length==11?cpf(d):d.length==14?cnpj(d):false};
+  if(AUTO()){
+    if(!S.atividade.trim())add('Informe a atividade, evento ou serviço.',1);
+    if(!S.local.trim()&&!S.end.trim())add('Informe o local ou o endereço da fiscalização.',1);
+    if(!ids().length)add('Nenhum identificado informado.',1);
+    ids().forEach((p,i)=>{if(!dig(p.doc))add(`Identificado ${i+1} (${p.nome}): sem CPF/CNPJ.`,1);else if(!vd(p.doc))add(`Identificado ${i+1} (${p.nome}): CPF/CNPJ inválido.`,1);if(!Q.some(q=>p.q[q]))add(`Identificado ${i+1} (${p.nome}): sem qualidade marcada.`)});
+    if(!S.fatos.trim())add('Descrição dos fatos em branco.',1);
+  }else{
+    const em=S.ident.find(p=>p.papel=='empresa')||{},PS=S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim());
+    if(!(em.nome||'').trim())add('Informe o nome da empresa fiscalizada.',1);
+    if(!dig(em.doc))add('Empresa sem CNPJ.',1);else if(!vd(em.doc))add('CNPJ da empresa inválido.',1);
+    if(!(em.end||'').trim())add('Empresa sem endereço da sede.');
+    if(S.vloc.tipo!='sede'&&!(S.vloc.nome||S.vloc.end))add('Informe a identificação ou o endereço do local da vistoria.',1);
+    if(!PS.length)add('Nenhuma pessoa informada.',1);else if(!PS.some(p=>p.acomp))add('Marque ao menos uma pessoa que acompanhou a vistoria.',1);
+    PS.forEach(p=>{if(!dig(p.doc))add(`${p.nome}: sem CPF.`,1);else if(!vd(p.doc))add(`${p.nome}: CPF inválido.`,1);if(!p.rel)add(`${p.nome}: informe a relação com a empresa.`,1)});
+    if(!S.evid.length)add('Nenhuma constatação registrada. Se não houve irregularidade, confirme antes de gerar.',1);
+    S.evid.forEach((e,k)=>{if(!e.desc.trim())add(`Constatação ${k+1}: sem descrição.`,1);if(!e.infr.trim())add(`Constatação ${k+1}: sem infração indicada.`);if(!e.pessoas.length)add(`Constatação ${k+1}: sem pessoa vinculada.`,1);if(e.arrec&&!e.itens.some(t=>t.desc.trim()))add(`Constatação ${k+1}: arrecadação marcada sem material descrito.`,1)});
+  }
+  if(!S.pol.some(p=>p.nome.trim()))add('Equipe policial sem nomes.',1);
+  if(S.test&&S.test.on&&S.test.list.filter(t=>t.nome.trim()).length<2)add('Recusa de assinatura: informe as duas testemunhas.',1);
+  if(!S.gov)signers().filter(s=>!S.sig[s.key]&&!s.recusou).forEach(s=>add(`Sem assinatura: ${s.who}.`,1));
+  return L;
+}
+function renderFin(){
+  const P0=pend();
+  $('pend').innerHTML=P0.length?`<div class="pend"><b>Antes de gerar, confira:</b><ul>${P0.map(x=>`<li>${x.c?'<b>':''}${esc(x.t)}${x.c?'</b>':''}</li>`).join('')}</ul></div>`:'<div class="pend ok">✓ Sem pendências.</div>';
+  renderTest();
+}
+function renderTest(){
+  $('tst').innerHTML=S.test.on?S.test.list.map((t,i)=>`<fieldset><legend>Testemunha ${i+1}</legend><label>Nome<input data-k="test.list.${i}.nome" value="${esc(t.nome)}"></label><label>CPF<input inputmode="numeric" data-k="test.list.${i}.doc" data-doc value="${esc(t.doc)}"><span class="v">${t.doc?vdoc(t.doc):''}</span></label><label>Endereço<input data-k="test.list.${i}.end" value="${esc(t.end)}"></label><label>Telefone<input type="tel" data-k="test.list.${i}.tel" value="${esc(t.tel)}"></label></fieldset>`).join('')+'<p class="note">Marque “Recusou-se a assinar” em cada pessoa que recusar. As testemunhas assinam abaixo.</p>':'';
+}
+function copyAciV(A){
+  const em=S.ident.find(p=>p.papel=='empresa')||{},PS=S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim()),nm=id=>(PS.find(p=>p.id==id)||{}).nome;
+  const t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP, com resumo objetivo dos fatos, das constatações, dos anexos e das entrevistas. Observação da IN DG/PF nº 340/2026: em concurso material de infrações lavra-se um ACI para cada infração; em concurso formal, um único ACI para todas.\n\nRelatório de Vistoria nº ${S.num} – ${MOD().sub}\nEmpresa: ${em.nome||''} – CNPJ ${em.doc?fmt(em.doc):'não informado'} – ${em.end||''}\nLocal da vistoria: ${LOCN[S.vloc.tipo]||''}${S.vloc.nome?' – '+S.vloc.nome:''}${S.vloc.end?' – '+S.vloc.end:''}${S.vloc.lat?` (coord. ${S.vloc.lat}, ${S.vloc.lon})`:''}\n\nPessoas:\n`
+   +PS.map((p,i)=>`${i+1}. ${p.nome} – ${relText(p)}${p.acomp?' (acompanhou a vistoria)':''}${p.doc?' – '+fmt(p.doc):''}`).join('\n')
+   +`\n\nConstatações:\n`+(S.evid.map((e,k)=>`${k+1}. ${e.tit||''} | Infração: ${e.infr||'não indicada'} | ${e.desc} | Pessoas: ${e.pessoas.map(nm).filter(Boolean).join('; ')}${e.arrec&&e.itens.length?' | Arrecadação: '+e.itens.map(t=>`${t.qtd}× ${t.desc} (portador: ${nm(t.det)||'—'}; ${t.sit})`).join('; '):''}`).join('\n')||'nenhuma')
+   +(S.fatos.trim()?`\n\nObservações gerais: ${S.fatos}`:'')
+   +`\n\nAnexos:\n`+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.ref?' ['+refLabel(a.ref)+']':''}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum')
+   +`\n\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
+  (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
+}
 function openCfg(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
 function closeCfg(){saveCfg();if(S.started){$('nav').style.display='flex';show(step)}else openHome()}
 function openHome(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='home'));$('nav').style.display='none';renderHome();scrollTo(0,0)}
 function renderHome(){
   $('hdraft').innerHTML=S.started?`<button class="big" id="hcont">▶ Continuar: ${esc(MOD().nome)} · nº ${S.num}</button>`:'';
-  $('htiles').innerHTML=MODELOS.map(m=>`<button class="tile" data-mod="${m.id}"><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.tipo=='auto'?'':' · modelo provisório'}</small></button>`).join('');
+  $('htiles').innerHTML=MODELOS.map(m=>`<button class="tile" data-mod="${m.id}" ${m.off?'style="opacity:.6"':''}><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.off?' · em breve':''}</small></button>`).join('')+'<a href="manual.html" target="_blank" class="tile" style="display:block;text-decoration:none;color:inherit;border:1.5px solid var(--ln);border-radius:10px;padding:12px 14px;margin-top:6px"><b>📖 Manual básico</b><small style="display:block;opacity:.8">Instalação e uso</small></a>';
 }
 function startModel(id){
+  if((MODELOS.find(m=>m.id==id)||{}).off){alert('Aguardando o formulário desse tipo de fiscalização.');return}
   if(S.started&&!confirm('Há um documento em andamento. Iniciar um novo e apagar o rascunho atual?'))return;
-  S=fresh(id);S.started=true;Q=MOD().q||QPAD;save();dbClr();fill();$('nav').style.display='flex';show(0);
+  S=fresh(id);S.started=true;Q=MOD().q||QPAD;if(!AUTO()){S.ident=[{...newId(),papel:'empresa'},{...newId(),papel:'pessoa',acomp:true}];S.vloc.tipo=MOD().locDef}save();dbClr();fill();$('nav').style.display='flex';show(0);
 }
 $('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,260/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CFG.emb=c.toDataURL('image/png');saveCfg();$('embp').src=CFG.emb;$('embp').style.display='block';URL.revokeObjectURL(u)};im.src=u};
 $('cimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{CFG={...DEF,...JSON.parse(await f.text())};saveCfg();openCfg()}catch{alert('Arquivo de configuração inválido.')}};
