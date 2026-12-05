@@ -90,7 +90,15 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <input type="file" id="fimp" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.txt,text/plain" hidden>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="ffil" multiple accept="image/*,application/pdf,audio/*,video/*" hidden>
+<details class="note" style="margin:6px 0 12px"><summary><b>Como vincular gravações de outro celular</b></summary>
+<ol style="padding-left:20px">
+<li>No <b>celular que grava</b>: abra o app, vá em Anexos, escolha o entrevistado (ou digite o nome) e grave.</li>
+<li>No cartão da gravação, toque em <b>"Enviar gravação original"</b> e envie por Bluetooth, e-mail ou nuvem. Se usar WhatsApp, envie como documento. Seguem dois arquivos: o áudio e um pequeno arquivo <b>.sha256.txt</b>.</li>
+<li>No <b>celular do auto</b>: abra o auto, vá em Anexos e toque em <b>"Importar gravações de outro celular"</b>. Selecione o áudio e o .txt juntos.</li>
+<li>O app vincula pelo nome do entrevistado e confere o hash. Se o nome não bater com nenhum identificado, a gravação fica sem vínculo: escolha a pessoa no campo <b>"Entrevistado nesta gravação"</b> do cartão.</li>
+</ol></details>
 <p id="anst" class="note"></p>
+<div id="lastrec"></div>
 <div id="anl"></div>
 <fieldset><legend>Descrever as fotos com o Copilot</legend>
 <button class="sec" id="cpimg" style="width:100%">1. Copiar pedido para o Copilot</button>
@@ -288,6 +296,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='bshall')shareAll();
   else if(d.adel){dbDel(d.adel).then(renderAnx)}
   else if(d.acp){const a=ANX.find(z=>z.id==d.acp);if(!a||!a.trans.trim())alert('Cole primeiro a transcrição do áudio.');else cp('Resuma objetivamente a transcrição abaixo (entrevista realizada durante fiscalização) em até 10 linhas, destacando os pontos relevantes para a apuração. Não invente informações e mantenha como estão os trechos incertos.\n\n'+a.trans)}
+  else if(d.adl)dlAudio(d.adl);
   else if(d.ash)shareAudio(d.ash);
   else if(b.id=='bcfg')openCfg();
   else if(b.id=='cok')closeCfg();
@@ -505,9 +514,9 @@ async function renderAnx(){
   $('recent').innerHTML=ids().map(p=>`<option value="${p.id}">${esc(nameOf(p.id))}</option>`).join('')+'<option value="">(outra pessoa: digite o nome abaixo)</option>';
   $('anl').innerHTML=ANX.map((a,i)=>`<fieldset><legend>Anexo ${i+1} – ${TIPO[a.tipo]}</legend>${a.tipo=='img'?`<img src="${URL.createObjectURL(a.blob)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:6px">`:''}
   <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
-  ${a.tipo=='audio'||a.tipo=='video'?`<label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<audio controls style="width:100%;margin-top:6px" src="${URL.createObjectURL(a.blob)}"></audio><label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
-  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">Enviar para transcrever</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
   <button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
 }
 function cpImg(){const n=ANX.map((a,i)=>a.tipo=='img'?i+1:0).filter(Boolean);if(!n.length){alert('Não há fotografias anexadas.');return}cp(`Descreva objetivamente cada imagem anexada, na ordem em que foram enviadas, que correspondem aos anexos nº ${n.join(', ')}. Responda uma linha por imagem, no formato "N: descrição" (N = número do anexo), sem inferir identidades e sem inventar detalhes. Para foto de documento, informe o tipo e o nome do titular se estiver legível; para uniformes ou equipamentos, descreva cor, inscrições e quem os utiliza, se visível.`)}
@@ -530,7 +539,7 @@ async function gravar(){
     const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
     await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
     const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
-    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}renderAnx();$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
+    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
 }
@@ -550,14 +559,28 @@ async function toWav(blob){
   for(let i=0;i<len;i++){const v=Math.max(-1,Math.min(1,d[i]));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
   return new Blob([o],{type:'audio/wav'});
 }
+async function expAudio(a){
+  let blob=a.blob,name=a.name;
+  if(/webm|ogg/.test(a.blob.type+a.name)){$('anst').textContent='Convertendo para WAV…';blob=await toWav(a.blob);name=a.name.replace(/\.\w+$/,'')+'.wav';$('anst').textContent=''}
+  return{blob,name};
+}
 async function shareAudio(id){
   const a=ANX.find(z=>z.id==id);if(!a)return;
-  try{
-    let blob=a.blob,name=a.name;
-    if(/webm|ogg/.test(a.blob.type+a.name)){$('anst').textContent='Convertendo para WAV…';blob=await toWav(a.blob);name=a.name.replace(/\.\w+$/,'')+'.wav';$('anst').textContent=''}
-    const f=new File([blob],name,{type:blob.type||'audio/mpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else alert('Compartilhamento indisponível neste aparelho.');
-  }catch(e){$('anst').textContent='';if(e.name!='AbortError')alert('Não foi possível enviar o áudio: '+e.message)}
+  try{const{blob,name}=await expAudio(a),f=new File([blob],name,{type:blob.type||'audio/mpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else alert('Compartilhamento indisponível. Use "Baixar o áudio".')}
+  catch(e){$('anst').textContent='';if(e.name!='AbortError')alert('Não foi possível enviar o áudio: '+e.message)}
+}
+async function dlAudio(id){
+  const a=ANX.find(z=>z.id==id);if(!a)return;
+  try{const{blob,name}=await expAudio(a),l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;l.click();$('anst').textContent='Áudio baixado ('+name+'). Abra-o pelo aplicativo Gravador do celular.'}
+  catch(e){alert('Não foi possível baixar: '+e.message)}
+}
+function showLast(a){
+  const el=$('lastrec');if(!a||!el){if(el)el.innerHTML='';return}
+  el.innerHTML=`<fieldset><legend>Última gravação</legend><audio controls style="width:100%" src="${URL.createObjectURL(a.blob)}"></audio><p class="note">${esc(a.name)}${a.quem?'<br>Entrevistado: '+esc(a.quem):''}</p>
+  <button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>
+  <button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button>
+  <label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans||'')}</textarea></label></fieldset>`;
 }
 
 async function shareRec(id){
@@ -568,6 +591,7 @@ async function shareRec(id){
   try{if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs,title:a.name});else alert('Compartilhamento indisponível neste aparelho.')}catch(e){if(e.name!='AbortError')alert(e.message)}
 }
 const parseMeta=t=>{const o={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^([^:]+):\s*(.*)$/);if(m)o[m[1].trim().toLowerCase()]=m[2].trim()});return o};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 async function importFiles(fl){
   const meta={},media=[];
   for(const f of fl){if(/\.txt$/i.test(f.name)||f.type=='text/plain'){const m=parseMeta(await f.text());if(m.arquivo)meta[m.arquivo]=m}else media.push(f)}
@@ -579,12 +603,14 @@ async function importFiles(fl){
     const m=meta[a.name]||(media.length==1&&mv.length==1?mv[0]:null);if(!m)continue;
     if(m['sha-256'])a.hashOk=m['sha-256'].toLowerCase()==String(a.hash).toLowerCase();
     const quem=m.entrevistado||'';a.quem=quem;
-    const pr=S.ident.find(z=>quem&&z.nome.trim().toLowerCase()==quem.toLowerCase());if(pr){a.ent=pr.id;pr.ent=true}
+    const nq=norm(quem),pr=nq?(S.ident.find(z=>norm(z.nome)==nq)||S.ident.find(z=>norm(z.nome).length>5&&(norm(z.nome).includes(nq)||nq.includes(norm(z.nome))))):null;if(pr){a.ent=pr.id;pr.ent=true}
     const dm=(m['data/hora']||'').match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);if(dm)a.date=new Date(+dm[3],dm[2]-1,+dm[1],+dm[4],+dm[5]).getTime();
     a.desc=`Entrevista gravada${quem?' com '+quem:''} (arquivo importado de outro aparelho, gravado em ${fdt(a.date)}).`;
     await dbPut(a);
   }
-  save();renderAnx();
+  save();await renderAnx();
+  const imp=A.filter(a=>names.includes(a.name)&&(a.tipo=='audio'||a.tipo=='video')),lig=imp.filter(a=>a.ent).length;
+  if(imp.length){$('anst').textContent=`${imp.length} gravação(ões) importada(s): ${lig} vinculada(s) a identificados${imp.length-lig?`; ${imp.length-lig} sem vínculo (escolha o entrevistado no cartão da gravação)`:''}.`;const l=ANX.find(z=>z.id==imp[imp.length-1].id);if(l)showLast(l)}
   const bad=A.filter(a=>a.hashOk===false).length;if(bad)alert('ATENÇÃO: '+bad+' arquivo(s) com hash diferente do informado pelo aparelho gravador.');
 }
 $('fimp').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
