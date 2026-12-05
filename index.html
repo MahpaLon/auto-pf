@@ -63,10 +63,6 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <button class="big" id="bocrnew">📷 Ler documento (novo identificado)</button>
 <p id="ocrst" class="note"></p><details><summary class="note">Texto lido pelo leitor (para conferência)</summary><textarea id="ocrtxt" rows="8" readonly></textarea></details><input type="file" id="focr" accept="image/*" multiple hidden>
 <button class="big sec" id="addid">+ Adicionar identificado (digitar)</button>
-<fieldset><legend>Preencher pelos documentos (Copilot)</legend>
-<button class="sec" id="cpid" style="width:100%">1. Copiar pedido para o Copilot</button>
-<label>2. Colar a resposta<textarea id="cpidr" rows="4"></textarea></label>
-<button class="sec" id="cpidi" style="width:100%">Importar identificados</button></fieldset>
 </section>
 
 <section data-s="2">
@@ -100,10 +96,6 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <p id="anst" class="note"></p>
 <div id="lastrec"></div>
 <div id="anl"></div>
-<fieldset><legend>Descrever as fotos com o Copilot</legend>
-<button class="sec" id="cpimg" style="width:100%">1. Copiar pedido para o Copilot</button>
-<label>2. Colar a resposta<textarea id="cpres" rows="4" placeholder="1: descrição..."></textarea></label>
-<button class="sec" id="cpapl" style="width:100%">Aplicar descrições</button></fieldset>
 </section>
 <section data-s="4">
 <h2>Arrecadação de materiais</h2>
@@ -289,13 +281,8 @@ document.addEventListener('click',e=>{
   else if(d.ashr)shareRec(d.ashr);
   else if(b.id=='bfil')$('ffil').click();
   else if(b.id=='brec')gravar();
-  else if(b.id=='cpimg')cpImg();
-  else if(b.id=='cpapl')aplDesc();
-  else if(b.id=='cpid')cp('Anexei fotos ou arquivos de documentos de identificação e cadastros (CNH, RG, CPF, cartão CNPJ, comprovante de endereço etc.). Extraia os dados de cada pessoa ou entidade distinta e responda SOMENTE com um JSON válido, sem nenhum texto adicional, neste formato: [{"nome":"","doc":"CPF ou CNPJ, só números","end":"endereço completo","tel":"","email":"","rg":"","nasc":"dd/mm/aaaa","natural":"cidade e UF de nascimento","filiacao":"pai e mãe","qualidade":[]}]. Use "" quando o dado não estiver legível e não invente informações. Em "qualidade" use apenas Prestador, Contratante, Organizador, Executor ou Outros, e somente se o documento indicar.');
-  else if(b.id=='cpidi')impId();
   else if(b.id=='bshall')shareAll();
   else if(d.adel){dbDel(d.adel).then(renderAnx)}
-  else if(d.acp){const a=ANX.find(z=>z.id==d.acp);if(!a||!a.trans.trim())alert('Cole primeiro a transcrição do áudio.');else cp('Resuma objetivamente a transcrição abaixo (entrevista realizada durante fiscalização) em até 10 linhas, destacando os pontos relevantes para a apuração. Não invente informações e mantenha como estão os trechos incertos.\n\n'+a.trans)}
   else if(d.adl)dlAudio(d.adl);
   else if(d.ash)shareAudio(d.ash);
   else if(b.id=='bcfg')openCfg();
@@ -480,7 +467,6 @@ const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join(
 const sha=async f=>hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()));
 const fdt=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const autoDesc=(t,d)=>({img:`Fotografia registrada em ${fdt(d)}.`,pdf:`Documento em PDF (arquivo de ${fdt(d)}).`,audio:`Gravação de áudio realizada em ${fdt(d)}.`,video:`Gravação de vídeo realizada em ${fdt(d)}.`}[t]||`Arquivo de ${fdt(d)}.`);
-const cp=t=>(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Abra o Copilot, anexe os arquivos e cole.')).catch(()=>prompt('Copie o texto:',t));
 let ANX=[],OUT=[];
 async function shrink(f){const bm=await createImageBitmap(f),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return toBlob(c,.72)}
 async function addFiles(fl){
@@ -516,17 +502,8 @@ async function renderAnx(){
   <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
   ${a.tipo=='audio'||a.tipo=='video'?`<audio controls style="width:100%;margin-top:6px" src="${URL.createObjectURL(a.blob)}"></audio><label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${ids().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
-  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><button class="sec" data-acp="${a.id}" style="width:100%">Copiar pedido de resumo (Copilot)</button><label>Resumo<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><label>Resumo (opcional)<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
   <button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
-}
-function cpImg(){const n=ANX.map((a,i)=>a.tipo=='img'?i+1:0).filter(Boolean);if(!n.length){alert('Não há fotografias anexadas.');return}cp(`Descreva objetivamente cada imagem anexada, na ordem em que foram enviadas, que correspondem aos anexos nº ${n.join(', ')}. Responda uma linha por imagem, no formato "N: descrição" (N = número do anexo), sem inferir identidades e sem inventar detalhes. Para foto de documento, informe o tipo e o nome do titular se estiver legível; para uniformes ou equipamentos, descreva cor, inscrições e quem os utiliza, se visível.`)}
-async function aplDesc(){let c=0;for(const m of $('cpres').value.matchAll(/^\s*(?:anexo\s*)?(\d+)\s*[:\-–.)]\s*(.+)$/gim)){const a=ANX[+m[1]-1];if(a){a.desc=m[2].trim();await dbPut(a);c++}}$('cpres').value='';renderAnx();alert(c+' descrição(ões) aplicada(s).')}
-function impId(){
-  const t=$('cpidr').value,a=t.indexOf('['),b=t.lastIndexOf(']');
-  try{const arr=JSON.parse(t.slice(a,b+1));let n=0;
-    arr.forEach(o=>{if(!o||!o.nome)return;const p=newId();p.nome=String(o.nome);p.doc=String(o.doc||'');p.end=String(o.end||'');p.tel=String(o.tel||'');p.email=String(o.email||'');p.rg=String(o.rg||'');p.nasc=String(o.nasc||'');p.natural=String(o.natural||'');p.filiacao=String(o.filiacao||'');(o.qualidade||[]).forEach(q=>{const m=Q.find(z=>z.toLowerCase()==String(q).toLowerCase());if(m)p.q[m]=true});if(S.ident.length==1&&!S.ident[0].nome.trim())S.ident=[];S.ident.push(p);n++});
-    save();renderIdent();$('cpidr').value='';alert(n+' identificado(s) importado(s). Confira os dados.')}
-  catch{alert('Não consegui ler a resposta. Peça ao Copilot somente o JSON.')}
 }
 let mr,chunks,rs;
 async function gravar(){
@@ -698,7 +675,7 @@ async function lerDoc(files,targetId){
   try{
     st.textContent='Iniciando leitor…';const w=await ocrInit();
     for(const f of files){st.textContent='Lendo '+f.name+'…';txt+='\n'+(await w.recognize(await prepOcr(f))).data.text}
-  }catch(e){st.textContent='';alert('Leitor de documentos indisponível: '+e.message+'\nDigite os dados ou use o pedido do Copilot.');return}
+  }catch(e){st.textContent='';alert('Leitor de documentos indisponível: '+e.message+'\nDigite os dados manualmente.');return}
   st.textContent='';$('ocrtxt').value=txt.trim();
   const d=parseDoc(txt);
   let p=S.ident.find(z=>z.id==targetId);
