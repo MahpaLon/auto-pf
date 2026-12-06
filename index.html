@@ -135,6 +135,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <p id="gstv" class="note"></p><div id="sugv"></div>
 </section>
 <section data-s="v1"><h2>Pessoas</h2><p class="note">Registre quem acompanhou a vistoria e outras pessoas relacionadas. Marque ao menos uma como "Acompanhou a vistoria".</p><div id="pessl" data-dyn></div><button class="big" id="bpadd">+ Adicionar pessoa</button></section>
+<section data-s="v3"><h2>Enquadramento das infrações</h2><p class="note">Opcional. Depois de a equipe analisar os fatos, indique a infração (ou as infrações) de cada constatação. Se preferir, deixe em branco e defina ao abrir o ACI.</p><div id="enql" data-dyn></div></section>
 <section data-s="v2"><h2>Constatações</h2><p class="note">Registre cada irregularidade ou situação encontrada, com a infração, as pessoas, os anexos e eventual arrecadação.</p><datalist id="dinf"></datalist><div id="evl" data-dyn></div><button class="big" id="bevadd">+ Adicionar constatação</button></section>
 <section id="cfg" data-s="c">
 <h2>Configuração da unidade</h2>
@@ -157,8 +158,10 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.7.0',VDATA='05/12/2026';
+const VERSAO='0.7.2',VDATA='05/12/2026';
 const NOVIDADES=[
+ ['0.7.2','Infrações indicadas somente na etapa final (Enquadramento), podendo ser mais de uma por constatação.'],
+ ['0.7.1','Infração opcional nas constatações, escolhida em lista suspensa (ou definida depois, na ACI); pedido de enquadramento incluído no texto da ACI; botão para fechar o manual.'],
  ['0.7.0','Catálogo das infrações da IN DG/PF nº 340/2026 (arts. 178 a 189) na busca das constatações; versão do aplicativo visível.'],
  ['0.6.0','Relatório de Vistoria para os demais tipos: pessoas, constatações com anexos e arrecadação, testemunhas, assinatura Gov.br, caixa de pendências e manual.'],
  ['0.5.0','Menu de tipos de fiscalização.'],
@@ -193,7 +196,7 @@ const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',no
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
 if(!S.modelo)S.modelo='clandestina';
-if(!S.evid)S.evid=[];if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
+if(!S.evid)S.evid=[];S.evid.forEach(e=>{if(!e.infrs)e.infrs=e.infr?[e.infr]:[]});if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
 if(S.started===undefined)S.started=!!(S.atividade||S.local||S.fatos||S.ident.some(p=>p.nome));
 Q=MOD().q||QPAD;
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
@@ -270,8 +273,8 @@ function initPad(c){
   c.onpointerup=c.onpointercancel=()=>{if(!d)return;d=false;S.sig[k]=trim(c);save();c.parentNode.querySelector('.v').textContent='✓ assinado'};
 }
 
-const SECA=['0','1','2','3','4','5','6'],SECV=['v0','v1','v2','3','2','5','6'];
-const NAMEV=['Local e empresa','Pessoas','Constatações','Anexos gerais','Observações e entrevistas','Equipe','Assinar e gerar'];
+const SECA=['0','1','2','3','4','5','6'],SECV=['v0','v1','v2','3','2','5','v3','6'];
+const NAMEV=['Local e empresa','Pessoas','Constatações','Anexos gerais','Observações e entrevistas','Equipe','Enquadramento das infrações','Assinar e gerar'];
 const SEC=()=>AUTO()?SECA:SECV,STN=()=>AUTO()?STEPS:NAMEV;
 function show(n){
   const L=SEC(),last0=L.length-1;step=Math.max(0,Math.min(last0,n));const id=L[step],last=step==last0;
@@ -282,7 +285,7 @@ function show(n){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==id));
   $('stn').textContent=`${step+1}/${L.length} · ${STN()[step]}`;$('bar').firstChild.style.width=((step+1)/L.length*100)+'%';
   $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=last?'none':'block';$('prev').style.flex=last?'1':'';
-  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid}[id];if(R)R();
+  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid,v3:renderEnq}[id];if(R)R();
   if(id=='6')renderFin();
   scrollTo(0,0);
 }
@@ -323,7 +326,9 @@ document.addEventListener('click',e=>{
   else if(b.id=='bcopy')copyAci();
   else if(b.id=='bcam'){AREF=aref();$('fcam').click()}
   else if(b.id=='bpadd'){S.ident.push({...newId(),papel:'pessoa',acomp:!S.ident.some(p=>p.papel=='pessoa')});renderPessoas();scrollTo(0,document.body.scrollHeight)}
-  else if(b.id=='bevadd'){S.evid.push({id:uid(),tit:'',infr:'',desc:'',pessoas:S.ident.filter(p=>p.papel=='pessoa'&&p.acomp&&p.nome.trim()).map(p=>p.id),arrec:false,itens:[]});renderEvid().then(()=>scrollTo(0,document.body.scrollHeight))}
+  else if(b.id=='bevadd'){S.evid.push({id:uid(),tit:'',infrs:[],desc:'',pessoas:S.ident.filter(p=>p.papel=='pessoa'&&p.acomp&&p.nome.trim()).map(p=>p.id),arrec:false,itens:[]});renderEvid().then(()=>scrollTo(0,document.body.scrollHeight))}
+  else if(d.einf){const e=S.evid.find(z=>z.id==d.einf);if(e){(e.infrs=e.infrs||[]).push('');renderEnq()}}
+  else if(d.einfd){const[eid,j]=d.einfd.split('|'),e=S.evid.find(z=>z.id==eid);if(e){e.infrs.splice(+j,1);renderEnq()}}
   else if(d.delev){S.evid=S.evid.filter(e=>e.id!=d.delev);dbAll().then(async A=>{for(const a of A)if(a.ref==d.delev){a.ref='';await dbPut(a)}renderEvid()})}
   else if(d.eit){const e=S.evid.find(z=>z.id==d.eit);if(e){e.itens.push({desc:'',qtd:'1',det:'',sit:''});renderEvid()}}
   else if(d.eitd){const[eid,j]=d.eitd.split('|'),e=S.evid.find(z=>z.id==eid);if(e){e.itens.splice(+j,1);renderEvid()}}
@@ -454,7 +459,7 @@ async function render(mode='auto'){
     if(!S.evid.length)P('Não foram registradas constatações de irregularidade.');
     S.evid.forEach((e,k)=>{
       need(LH*5);P(`Constatação ${k+1}${e.tit?' – '+e.tit:''}`,{b:1,g:2});
-      if(e.infr)KV('Infração:',e.infr,20);if(e.desc)KV('Descrição:',e.desc,20);
+      const ii=(e.infrs||[]).filter(Boolean);if(ii.length)KV(ii.length>1?'Infrações indicadas (preliminar):':'Infração indicada (preliminar):',ii.join('; '),20);if(e.desc)KV('Descrição:',e.desc,20);
       const nps=e.pessoas.map(id=>(PS.find(p=>p.id==id)||{}).nome).filter(Boolean);if(nps.length)KV('Pessoas vinculadas:',nps.join('; '),20);
       const rf=refs(e.id);if(rf.length)KV('Anexos:',rf.map(v=>'Anexo '+v).join(', '),20);
       const it=(e.arrec?e.itens:[]).filter(t=>t.desc.trim());
@@ -553,7 +558,7 @@ async function gerar(){
 }
 async function copyAci(){const A=await dbAll();if(!AUTO())return copyAciV(A);
   const L=ids();
-  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas.\n\nAuto nº ${S.num}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
+  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas. Indique também o enquadramento (art. 188 para pessoa física ou art. 189 para pessoa jurídica da IN DG/PF nº 340/2026, conforme cada identificado).\n\nAuto nº ${S.num}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
   t+='\n\nAnexos:\n'+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum');
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
@@ -797,6 +802,24 @@ $('focr').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length
 /* ===== VISTORIA ===== */
 const toggleLnk=(v,on)=>{const[eid,pid]=v.split('|'),e=S.evid.find(z=>z.id==eid);if(!e)return;e.pessoas=e.pessoas.filter(x=>x!=pid);if(on)e.pessoas.push(pid)};
 let INF=[];
+const infFull=t=>typeof t=='string'?t:(t.r?t.r+' – ':'')+t.d+(t.p?' ['+t.p+']':'');
+function infSel(path,cur){
+  const lb='Infração';
+  if(!INF.length)return `<label>${lb}<input data-k="${path}" value="${esc(cur)}" placeholder="Escreva a infração"></label>`;
+  const g={};INF.forEach(t=>{const k=typeof t=='string'?'Lista':(t.r||'').split(',')[0]+' – '+(t.p||'');(g[k]=g[k]||[]).push(t)});
+  let found=!cur;
+  const og=Object.entries(g).map(([k,a])=>`<optgroup label="${esc(k)}">${a.map(t=>{const f=infFull(t),sel=f==cur;if(sel)found=true;const sh=typeof t=='string'?t:(/,/.test(t.r)?t.r.replace(/^Art\. \d+, /,'inc. '):t.r)+' – '+t.d;return `<option value="${esc(f)}" ${sel?'selected':''}>${esc(sh.length>95?sh.slice(0,92)+'…':sh)}</option>`}).join('')}</optgroup>`).join('');
+  return `<label>${lb}<select data-k="${path}"><option value="">Selecione…</option>${!found?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:''}${og}</select></label>`;
+}
+function renderEnq(){
+  const PS=S.ident.filter(p=>p.papel!='empresa'),el=$('enql');if(!el)return;
+  el.innerHTML=S.evid.map((e,i)=>{
+    const nps=e.pessoas.map(id=>(PS.find(p=>p.id==id)||{}).nome).filter(Boolean).join(', '),d=e.desc||'';
+    return `<fieldset><legend>Constatação ${i+1}${e.tit?' – '+esc(e.tit):''}</legend>
+    <p class="note">${esc(d.slice(0,220))}${d.length>220?'…':''}${nps?'<br><b>Pessoas:</b> '+esc(nps):''}</p>
+    ${(e.infrs||[]).map((x,j)=>`${infSel(`evid.${i}.infrs.${j}`,x)}<button class="del" data-einfd="${e.id}|${j}">Remover esta infração</button>`).join('')||'<p class="note">Nenhuma infração indicada (será definida na ACI).</p>'}
+    <button class="sec" data-einf="${e.id}" style="width:100%;margin-top:6px">+ Adicionar infração</button></fieldset>`}).join('')||'<p class="note">Nenhuma constatação registrada.</p>';
+}
 const fillDinf=()=>{const el=$('dinf');if(el)el.innerHTML=INF.map(t=>`<option value="${esc(typeof t=='string'?t:(t.r?t.r+' – ':'')+t.d+(t.p?' ['+t.p+']':''))}">`).join('')};
 (async()=>{try{const ls=localStorage.getItem('inf');if(ls)INF=JSON.parse(ls);else{const r=await fetch('infracoes.json');if(r.ok)INF=await r.json()}}catch{}fillDinf()})();
 $('finf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();let a;try{a=JSON.parse(t)}catch{a=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
@@ -852,8 +875,7 @@ async function renderEvid(){
     const an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref==e.id);
     return `<fieldset><legend>Constatação ${i+1}</legend>
     <label>Situação constatada (resumo)<input data-k="evid.${i}.tit" value="${esc(e.tit)}" placeholder="Ex.: Vigilante atuando sem registro ativo"></label>
-    <label>Infração (IN DG/PF nº 340/2026)<input list="dinf" data-k="evid.${i}.infr" value="${esc(e.infr)}" placeholder="Digite para buscar ou escreva livremente"></label>
-    <label>Descrição da evidência<textarea rows="4" data-k="evid.${i}.desc">${esc(e.desc)}</textarea></label>
+        <label>Descrição da evidência<textarea rows="4" data-k="evid.${i}.desc">${esc(e.desc)}</textarea></label>
     <label>Pessoas vinculadas</label><div class="chips">${PS.map(p=>`<label class="chip"><input type="checkbox" data-lnk="${e.id}|${p.id}" ${e.pessoas.includes(p.id)?'checked':''}>${esc(p.nome)}</label>`).join('')||'<span class="note">Cadastre as pessoas na etapa anterior.</span>'}</div>
     <button class="sec" data-evp="${e.id}" style="width:100%;margin-top:8px">+ Nova pessoa nesta constatação</button>
     <label>Anexos desta constatação</label>
@@ -880,7 +902,7 @@ function pend(){
     if(!PS.length)add('Nenhuma pessoa informada.',1);else if(!PS.some(p=>p.acomp))add('Marque ao menos uma pessoa que acompanhou a vistoria.',1);
     PS.forEach(p=>{if(!dig(p.doc))add(`${p.nome}: sem CPF.`,1);else if(!vd(p.doc))add(`${p.nome}: CPF inválido.`,1);if(!p.rel)add(`${p.nome}: informe a relação com a empresa.`,1)});
     if(!S.evid.length)add('Nenhuma constatação registrada. Se não houve irregularidade, confirme antes de gerar.',1);
-    S.evid.forEach((e,k)=>{if(!e.desc.trim())add(`Constatação ${k+1}: sem descrição.`,1);if(!e.infr.trim())add(`Constatação ${k+1}: sem infração indicada.`);if(!e.pessoas.length)add(`Constatação ${k+1}: sem pessoa vinculada.`,1);if(e.arrec&&!e.itens.some(t=>t.desc.trim()))add(`Constatação ${k+1}: arrecadação marcada sem material descrito.`,1)});
+    S.evid.forEach((e,k)=>{if(!e.desc.trim())add(`Constatação ${k+1}: sem descrição.`,1);if(!e.pessoas.length)add(`Constatação ${k+1}: sem pessoa vinculada.`,1);if(e.arrec&&!e.itens.some(t=>t.desc.trim()))add(`Constatação ${k+1}: arrecadação marcada sem material descrito.`,1)});
   }
   if(!S.pol.some(p=>p.nome.trim()))add('Equipe policial sem nomes.',1);
   if(S.test&&S.test.on&&S.test.list.filter(t=>t.nome.trim()).length<2)add('Recusa de assinatura: informe as duas testemunhas.',1);
@@ -897,12 +919,13 @@ function renderTest(){
 }
 function copyAciV(A){
   const em=S.ident.find(p=>p.papel=='empresa')||{},PS=S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim()),nm=id=>(PS.find(p=>p.id==id)||{}).nome;
-  const t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP, com resumo objetivo dos fatos, das constatações, dos anexos e das entrevistas. Observação da IN DG/PF nº 340/2026: em concurso material de infrações lavra-se um ACI para cada infração; em concurso formal, um único ACI para todas.\n\nRelatório de Vistoria nº ${S.num} – ${MOD().sub}\nEmpresa: ${em.nome||''} – CNPJ ${em.doc?fmt(em.doc):'não informado'} – ${em.end||''}\nLocal da vistoria: ${LOCN[S.vloc.tipo]||''}${S.vloc.nome?' – '+S.vloc.nome:''}${S.vloc.end?' – '+S.vloc.end:''}${S.vloc.lat?` (coord. ${S.vloc.lat}, ${S.vloc.lon})`:''}\n\nPessoas:\n`
+  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP, com resumo objetivo dos fatos, das constatações, dos anexos e das entrevistas. Proponha o enquadramento de cada constatação (artigo e inciso da IN DG/PF nº 340/2026, arts. 178 a 189, com a penalidade), justificando e indicando alternativas em caso de dúvida. Observação da IN: em concurso material de infrações lavra-se um ACI para cada infração; em concurso formal, um único ACI para todas.\n\nRelatório de Vistoria nº ${S.num} – ${MOD().sub}\nEmpresa: ${em.nome||''} – CNPJ ${em.doc?fmt(em.doc):'não informado'} – ${em.end||''}\nLocal da vistoria: ${LOCN[S.vloc.tipo]||''}${S.vloc.nome?' – '+S.vloc.nome:''}${S.vloc.end?' – '+S.vloc.end:''}${S.vloc.lat?` (coord. ${S.vloc.lat}, ${S.vloc.lon})`:''}\n\nPessoas:\n`
    +PS.map((p,i)=>`${i+1}. ${p.nome} – ${relText(p)}${p.acomp?' (acompanhou a vistoria)':''}${p.doc?' – '+fmt(p.doc):''}`).join('\n')
-   +`\n\nConstatações:\n`+(S.evid.map((e,k)=>`${k+1}. ${e.tit||''} | Infração: ${e.infr||'não indicada'} | ${e.desc} | Pessoas: ${e.pessoas.map(nm).filter(Boolean).join('; ')}${e.arrec&&e.itens.length?' | Arrecadação: '+e.itens.map(t=>`${t.qtd}× ${t.desc} (portador: ${nm(t.det)||'—'}; ${t.sit})`).join('; '):''}`).join('\n')||'nenhuma')
+   +`\n\nConstatações:\n`+(S.evid.map((e,k)=>`${k+1}. ${e.tit||''} | Infração indicada em campo (preliminar): ${(e.infrs||[]).filter(Boolean).join(' / ')||'a definir'} | ${e.desc} | Pessoas: ${e.pessoas.map(nm).filter(Boolean).join('; ')}${e.arrec&&e.itens.length?' | Arrecadação: '+e.itens.map(t=>`${t.qtd}× ${t.desc} (portador: ${nm(t.det)||'—'}; ${t.sit})`).join('; '):''}`).join('\n')||'nenhuma')
    +(S.fatos.trim()?`\n\nObservações gerais: ${S.fatos}`:'')
    +`\n\nAnexos:\n`+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.ref?' ['+refLabel(a.ref)+']':''}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum')
    +`\n\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
+  if(INF.length&&confirm('Incluir no texto a lista de infrações da IN 340/2026 (arts. 178 a 189)? Facilita o enquadramento pelo Copilot, mas deixa o texto longo.'))t+='\n\nInfrações da IN DG/PF nº 340/2026:\n'+INF.map(infFull).join('\n');
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
 function openCfg(){$('verl').innerHTML=`<b>Versão ${VERSAO}</b> (${VDATA})<details><summary>O que há de novo</summary><ul>${NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('')}</ul></details>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
@@ -910,7 +933,7 @@ function closeCfg(){saveCfg();if(S.started){$('nav').style.display='flex';show(s
 function openHome(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='home'));$('nav').style.display='none';renderHome();scrollTo(0,0)}
 function renderHome(){
   $('hver').textContent='Versão '+VERSAO+'.';$('hdraft').innerHTML=S.started?`<button class="big" id="hcont">▶ Continuar: ${esc(MOD().nome)} · nº ${S.num}</button>`:'';
-  $('htiles').innerHTML=MODELOS.map(m=>`<button class="tile" data-mod="${m.id}" ${m.off?'style="opacity:.6"':''}><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.off?' · em breve':''}</small></button>`).join('')+'<a href="manual.html" target="_blank" class="tile" style="display:block;text-decoration:none;color:inherit;border:1.5px solid var(--ln);border-radius:10px;padding:12px 14px;margin-top:6px"><b>📖 Manual básico</b><small style="display:block;opacity:.8">Instalação e uso</small></a>';
+  $('htiles').innerHTML=MODELOS.map(m=>`<button class="tile" data-mod="${m.id}" ${m.off?'style="opacity:.6"':''}><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.off?' · em breve':''}</small></button>`).join('')+'<a href="manual.html" class="tile" style="display:block;text-decoration:none;color:inherit;border:1.5px solid var(--ln);border-radius:10px;padding:12px 14px;margin-top:6px"><b>📖 Manual básico</b><small style="display:block;opacity:.8">Instalação e uso</small></a>';
 }
 function startModel(id){
   if((MODELOS.find(m=>m.id==id)||{}).off){alert('Aguardando o formulário desse tipo de fiscalização.');return}
@@ -919,7 +942,7 @@ function startModel(id){
 }
 $('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,260/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CFG.emb=c.toDataURL('image/png');saveCfg();$('embp').src=CFG.emb;$('embp').style.display='block';URL.revokeObjectURL(u)};im.src=u};
 $('cimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{CFG={...DEF,...JSON.parse(await f.text())};saveCfg();openCfg()}catch{alert('Arquivo de configuração inválido.')}};
-fill();show(0);if(!S.started)openHome();if(firstRun)openCfg();
+fill();show(0);if(!S.started||location.hash=='#menu'){openHome();history.replaceState(null,'',location.pathname)}if(firstRun)openCfg();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
