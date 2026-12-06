@@ -48,7 +48,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <header><span>Auto nº <b id="num"></b></span><span id="stn"></span><span style="display:flex;gap:6px"><button id="bhome" aria-label="Menu" style="min-height:34px;padding:0 10px;background:#ffffff26">☰</button><button id="bcfg" aria-label="Configurar unidade" style="min-height:34px;padding:0 10px;background:#ffffff26">⚙</button></span></header>
 <div id="bar"><i></i></div>
 <main>
-<section id="home" data-s="h"><h2>Fiscalização</h2><div id="hdraft"></div><p class="note">Escolha o tipo para iniciar um novo documento.</p><div id="htiles"></div></section>
+<section id="home" data-s="h"><h2>Fiscalização</h2><div id="hdraft"></div><p class="note">Escolha o tipo para iniciar um novo documento. <span id="hver"></span></p><div id="htiles"></div></section>
 <section data-s="0">
 <h2>Dados do fato</h2>
 <label>Atividade, evento ou serviço<input data-k="atividade" placeholder="Ex.: Segurança em evento de formatura"></label>
@@ -138,6 +138,7 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 <section data-s="v2"><h2>Constatações</h2><p class="note">Registre cada irregularidade ou situação encontrada, com a infração, as pessoas, os anexos e eventual arrecadação.</p><datalist id="dinf"></datalist><div id="evl" data-dyn></div><button class="big" id="bevadd">+ Adicionar constatação</button></section>
 <section id="cfg" data-s="c">
 <h2>Configuração da unidade</h2>
+<p class="note" id="verl"></p>
 <p class="note">Estes dados formam o cabeçalho de todos os autos. Ajuste uma vez em cada aparelho.</p>
 <fieldset><legend>Cabeçalho</legend>
 <label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3"></label>
@@ -156,6 +157,16 @@ button.tile{display:block;width:100%;text-align:left;background:var(--card);colo
 
 <script>
 const $=id=>document.getElementById(id);
+const VERSAO='0.7.0',VDATA='05/12/2026';
+const NOVIDADES=[
+ ['0.7.0','Catálogo das infrações da IN DG/PF nº 340/2026 (arts. 178 a 189) na busca das constatações; versão do aplicativo visível.'],
+ ['0.6.0','Relatório de Vistoria para os demais tipos: pessoas, constatações com anexos e arrecadação, testemunhas, assinatura Gov.br, caixa de pendências e manual.'],
+ ['0.5.0','Menu de tipos de fiscalização.'],
+ ['0.4.0','Leitor de documentos no próprio aparelho (nome, CPF/CNPJ, nascimento, filiação, endereço) e importação de gravações de outro celular.'],
+ ['0.3.0','Anexos com hash SHA-256, gravação de entrevistas, envio para transcrição, fotos 4 por página e PDFs divididos em até 1,5 MB.'],
+ ['0.2.0','Configuração da unidade e emblema, texto justificado e ressalva sobre falta de internet.'],
+ ['0.1.0','Auto de encerramento de atividade clandestina: GPS, identificados, fatos, arrecadação, assinatura na tela e PDF offline.']
+];
 const QPAD=['Prestador','Contratante','Organizador','Executor','Outros'];let Q=QPAD;
 const LOCN={sede:'Sede da empresa',posto:'Posto de serviço',apoio:'Ponto de apoio',conv:'Local conveniado',resid:'Residência vinculada a sócio ou administrador',evento:'Local do evento',filial:'Filial ou outra unidade',outro:'Outro local'};
 const REL=['Sócio ou proprietário','Administrador','Diretor ou gerente','Responsável legal','Responsável pelo local','Funcionário','Vigilante','Gestor de segurança','Instrutor','Aluno','Contratante ou tomador do serviço','Organizador do evento','Outra (digitar)'];
@@ -388,7 +399,7 @@ async function render(mode='auto'){
   function P(t,o={}){const w=W-2*M-(o.i||0),ls=(font(o.b,o.s),wrap(t,w));ls.forEach((l,j)=>{need(LH);font(o.b,o.s);x.textAlign='left';o.b?x.fillText(l,M+(o.i||0),y):dl(l,M+(o.i||0),w,ls.last.has(j));y+=LH});y+=o.g??10}
   function Hd(t){need(LH*4);y+=16;P(t,{b:1,s:31,g:12})}
   function KV(k,v,ind=0){font(1);const kw=x.measureText(k+' ').width+ind;font(0);const ls=wrap(v,W-2*M-kw);ls.forEach((l,j)=>{need(LH);if(!j){font(1);x.fillText(k,M+ind,y)}font(0);dl(l,M+kw,W-2*M-kw,ls.last.has(j));y+=LH});y+=4}
-  function foot(){const rub=S.gov?[]:signers().filter(s=>!s.recusou).map(s=>imgs[s.key]).filter(Boolean);pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';if(!S.gov)g.fillText('Rubricas:',M,H-135);const av=W-2*M-140,sp=Math.min(130,av/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i+1} de ${pages.length}`,W/2,H-62)})}
+  function foot(){const rub=S.gov?[]:signers().filter(s=>!s.recusou).map(s=>imgs[s.key]).filter(Boolean);pages.forEach((c,i)=>{const g=c.getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';if(!S.gov)g.fillText('Rubricas:',M,H-135);const av=W-2*M-140,sp=Math.min(130,av/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i+1} de ${pages.length}`,W/2,H-62);g.textAlign='right';g.font='17px Arial';g.fillStyle='#666';g.fillText('app v'+VERSAO,W-M,H-56);g.fillStyle='#000'})}
   const govTxt='Este documento será assinado eletronicamente por cada signatário por meio do Assinador Gov.br (assinatura eletrônica avançada), dispensadas assinaturas e rubricas manuscritas.';
   function sigPre(){const rc=signers().filter(s=>s.recusou).map(s=>s.who);if(S.test&&S.test.on)P('Em razão da recusa de assinatura por parte de '+(rc.join(', ')||'pessoa(s) identificada(s)')+', o presente documento foi assinado também por duas testemunhas, que presenciaram a ciência de seu conteúdo.');if(S.gov)P(govTxt)}
   function sigBlock(){
@@ -786,7 +797,7 @@ $('focr').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length
 /* ===== VISTORIA ===== */
 const toggleLnk=(v,on)=>{const[eid,pid]=v.split('|'),e=S.evid.find(z=>z.id==eid);if(!e)return;e.pessoas=e.pessoas.filter(x=>x!=pid);if(on)e.pessoas.push(pid)};
 let INF=[];
-const fillDinf=()=>{const el=$('dinf');if(el)el.innerHTML=INF.map(t=>`<option value="${esc(typeof t=='string'?t:(t.r?t.r+' – ':'')+t.d)}">`).join('')};
+const fillDinf=()=>{const el=$('dinf');if(el)el.innerHTML=INF.map(t=>`<option value="${esc(typeof t=='string'?t:(t.r?t.r+' – ':'')+t.d+(t.p?' ['+t.p+']':''))}">`).join('')};
 (async()=>{try{const ls=localStorage.getItem('inf');if(ls)INF=JSON.parse(ls);else{const r=await fetch('infracoes.json');if(r.ok)INF=await r.json()}}catch{}fillDinf()})();
 $('finf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text();let a;try{a=JSON.parse(t)}catch{a=t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
   if(!Array.isArray(a)||!a.length){$('infst').textContent='⚠ Arquivo vazio ou inválido.';return}INF=a;try{localStorage.setItem('inf',JSON.stringify(a))}catch{}fillDinf();$('infst').textContent='✓ '+a.length+' infrações carregadas.'};
@@ -894,11 +905,11 @@ function copyAciV(A){
    +`\n\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
-function openCfg(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
+function openCfg(){$('verl').innerHTML=`<b>Versão ${VERSAO}</b> (${VDATA})<details><summary>O que há de novo</summary><ul>${NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('')}</ul></details>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
 function closeCfg(){saveCfg();if(S.started){$('nav').style.display='flex';show(step)}else openHome()}
 function openHome(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='home'));$('nav').style.display='none';renderHome();scrollTo(0,0)}
 function renderHome(){
-  $('hdraft').innerHTML=S.started?`<button class="big" id="hcont">▶ Continuar: ${esc(MOD().nome)} · nº ${S.num}</button>`:'';
+  $('hver').textContent='Versão '+VERSAO+'.';$('hdraft').innerHTML=S.started?`<button class="big" id="hcont">▶ Continuar: ${esc(MOD().nome)} · nº ${S.num}</button>`:'';
   $('htiles').innerHTML=MODELOS.map(m=>`<button class="tile" data-mod="${m.id}" ${m.off?'style="opacity:.6"':''}><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.off?' · em breve':''}</small></button>`).join('')+'<a href="manual.html" target="_blank" class="tile" style="display:block;text-decoration:none;color:inherit;border:1.5px solid var(--ln);border-radius:10px;padding:12px 14px;margin-top:6px"><b>📖 Manual básico</b><small style="display:block;opacity:.8">Instalação e uso</small></a>';
 }
 function startModel(id){
