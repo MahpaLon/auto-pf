@@ -59,6 +59,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <label>Atividade, evento ou serviço<input data-k="atividade" placeholder="Ex.: Segurança em evento de formatura"></label>
 <label>Local da fiscalização<input data-k="local"></label>
 <label>Endereço<textarea data-k="end" rows="3"></textarea></label>
+<label>Cidade da fiscalização (usada na data)<input data-k="cid" placeholder="Em branco: usa a do endereço ou a cidade padrão"></label>
 <button class="big" id="bgps" style="margin-top:14px">📍 Usar minha localização (GPS)</button>
 <p id="gst" class="note"></p><div id="sug"></div>
 </section>
@@ -138,6 +139,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <div id="vlocx" data-dyn style="margin-top:8px"></div>
 <button class="big sec" id="bgpsv" style="margin-top:10px">📍 Registrar coordenadas do local (GPS)</button>
 <p id="gstv" class="note"></p><div id="sugv"></div>
+<label>Cidade da vistoria (usada na data)<input data-k="cid" placeholder="Em branco: usa a do endereço ou a cidade padrão"></label>
 </section>
 <section data-s="v1"><h2>Pessoas</h2><p class="note">Registre quem acompanhou a vistoria e outras pessoas relacionadas. Marque ao menos uma como "Acompanhou a vistoria".</p><div id="pessl" data-dyn></div><button class="big" id="bpadd">+ Adicionar pessoa</button></section>
 <section data-s="v3"><h2>Enquadramento das infrações</h2><p class="note">Opcional. Depois de a equipe analisar os fatos, indique a infração (ou as infrações) de cada constatação. Se preferir, deixe em branco e defina ao abrir o ACI.</p><div id="enql" data-dyn></div></section>
@@ -147,18 +149,19 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <input type="file" id="fproc" accept="application/pdf,image/*" multiple hidden>
 <p id="procst" class="note"></p>
 <details><summary class="note">Texto lido (para conferência)</summary><textarea id="proctxt" rows="8" readonly></textarea></details>
-<div id="pal" data-dyn></div></section>
+<div id="pal" data-dyn></div>
+<label>Cidade da vistoria (usada na data)<input data-k="cid" placeholder="Em branco: usa a do endereço ou a cidade padrão"></label></section>
 <section data-s="f1"><h2>Elementos de segurança obrigatórios (itens 1 a 9)</h2><p class="note">Verifique cada item com base no plano de segurança. A alteração ou retirada depende de aprovação da Polícia Federal.</p><div id="pbl" data-dyn></div></section>
 <section data-s="f2"><h2>Produtos controlados e outros itens (a a i)</h2><p class="note">Não influenciam na aprovação ou reprovação do plano. Havendo irregularidade, registre os elementos para a notificação ou o ACI da empresa de segurança.</p><div id="pcl" data-dyn></div></section>
 <section data-s="f3"><h2>Resultado e ciência</h2><div id="prl" data-dyn></div></section>
 <section id="cfg" data-s="c">
 <h2>Configuração da unidade</h2>
 <p class="note" id="verl"></p>
-<p class="note">Estes dados formam o cabeçalho de todos os autos. Ajuste uma vez em cada aparelho.</p>
+<p class="note">Estes dados formam o cabeçalho de todos os documentos. Ajuste uma vez em cada aparelho. Linhas em branco não aparecem no documento.</p>
 <fieldset><legend>Cabeçalho</legend>
-<label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3"></label>
-<label>Linha 4 (endereço)<input data-c="l4"></label><label>Linha 5 (contatos)<input data-c="l5"></label>
-<label>Sigla da unidade (vai após o número, ex.: 20261207103015-DPF/LDA/PR)<input data-c="sigla" placeholder="Ex.: DPF/LDA/PR" autocapitalize="characters"></label><label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
+<label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3" placeholder="Ex.: DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR"></label>
+<label>Linha 4 (endereço)<input data-c="l4" placeholder="Ex.: Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230"></label><label>Linha 5 (contatos)<input data-c="l5" placeholder="Ex.: Fone: (43) 3294-7200 - E-mail: cv.lda.pr@pf.gov.br"></label>
+<label>Sigla da unidade (vai após o número, ex.: 20261207103015-DPF/LDA/PR)<input data-c="sigla" placeholder="Ex.: DPF/LDA/PR" autocapitalize="characters"></label><label>Cidade (usada na data)<input data-c="cidade" placeholder="Ex.: Londrina"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
 <fieldset><legend>Infrações da IN 340/2026</legend><label>Importar lista (.json ou .txt, uma por linha)<input type="file" id="finf" accept=".json,.txt,.csv,text/plain,application/json"></label><p id="infst" class="note">Alimenta a busca de infrações nas constatações.</p></fieldset>
@@ -173,8 +176,10 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.8.1',VDATA='07/12/2026';
+const VERSAO='0.8.3',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.8.3','A data do documento usa a cidade do local da fiscalização (informada no campo próprio, obtida pelo GPS ou lida do endereço); se não houver, usa a cidade padrão da configuração.'],
+ ['0.8.2','Linhas 3, 4 e 5 do cabeçalho e cidade em branco por padrão (Londrina só como exemplo); linhas não configuradas não aparecem no documento, e o app avisa quando a unidade não foi configurada.'],
  ['0.8.1','Sigla da unidade (definida na configuração) após o número dos autos e relatórios, no formato AAAAMMDDHHMMSS-SIGLA.'],
  ['0.8.0','Menu com a clandestina em destaque e os grupos Fiscalizações de ofício e Fiscalizações de processos; relatório de vistoria de instituição financeira e cooperativa de crédito (itens 1 a 9, itens complementares, teste do alarme e Anexos A e B), com leitura do documento do GESP; questionários de escolas e de eventos; histórico de versões ao tocar no número da versão.'],
  ['0.7.2','Infrações indicadas somente na etapa final (Enquadramento), podendo ser mais de uma por constatação.'],
@@ -213,18 +218,18 @@ const MODELOS=[
 const MOD=()=>MODELOS.find(m=>m.id==S.modelo)||MODELOS[0];
 const AUTO=()=>MOD().tipo=='auto',VIST=()=>MOD().tipo=='vist',IFM=()=>MOD().tipo=='if';
 const STEPS=['Dados do fato','Identificados','Fatos e provas','Anexos','Arrecadação','Equipe','Assinar e gerar'];
-const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR',l4:'Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230',l5:'Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br',cidade:'Londrina',cargo:'APF',sigla:'',emb:''};
+const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'',l4:'',l5:'',cidade:'',cargo:'APF',sigla:'',emb:''};
 const firstRun=!localStorage.getItem('cfg');let CFG;try{CFG={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')}}catch{CFG={...DEF}}
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{alert('Sem espaço para salvar a configuração.')}};
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
 const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',rg:'',nasc:'',natural:'',filiacao:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
-const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
+const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,cid:'',qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
 if(!S.modelo)S.modelo='clandestina';
 if(!S.evid)S.evid=[];S.evid.forEach(e=>{if(!e.infrs)e.infrs=e.infr?[e.infr]:[]});if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
-if(!S.proc)S.proc=fresh().proc;
+if(!S.proc)S.proc=fresh().proc;if(S.cid===undefined)S.cid='';
 if(S.started===undefined)S.started=!!(S.atividade||S.local||S.fatos||S.ident.some(p=>p.nome));
 Q=MOD().q||QPAD;
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
@@ -411,7 +416,7 @@ function gps(){
     S.lat=p.coords.latitude.toFixed(6);S.lon=p.coords.longitude.toFixed(6);S.acc=Math.round(p.coords.accuracy);save();
     $('gst').textContent=`${S.lat}, ${S.lon} (±${S.acc} m)`;
     if(!navigator.onLine){$('sug').innerHTML='<p class="note">Sem internet: foram registradas só as coordenadas.</p>';return}
-    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${S.lat}&lon=${S.lon}`);sug=await r.json();
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${S.lat}&lon=${S.lon}`);sug=await r.json();setCid((sug.address||{}).city||(sug.address||{}).town||(sug.address||{}).village||(sug.address||{}).municipality||'');
       $('sug').innerHTML=`<fieldset><legend>Sugestão pelo GPS</legend><p class="note">${esc(sug.display_name||'sem resultado')}</p>${sug.name?`<button class="sec" data-usel="1" style="width:100%">Usar “${esc(sug.name)}” como local</button>`:''}<button class="sec" data-usea="1" style="width:100%">Usar como endereço</button></fieldset>`}catch{$('sug').innerHTML='<p class="note">Não foi possível buscar o endereço agora.</p>'}
   },e=>{$('gst').textContent='GPS indisponível: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
@@ -510,7 +515,7 @@ async function render(mode='auto'){
     else P('Resultado não informado.');
     if((rs.obsf||'').trim())KV('Observações finais:',rs.obsf);
     P(`Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.`);
-    const d1=new Date();P(`${CFG.cidade}, ${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:16});
+    const d1=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:16});
     sigBlock();
     np();Hd('ANEXO A – TESTE DO ALARME');const al=S.proc.alarm;
     AL.forEach(d=>{const v=ansOf(d,al);if(d.k=='obs'){if(v)KV('Observações:',v)}else KV((d.pl||d.r)+':',v||'—')});
@@ -561,7 +566,7 @@ async function render(mode='auto'){
     P('As partes deverão acessar o sistema pelo portal www.gov.br/pf, no menu Segurança Privada, para consultar o processo, acompanhar os atos, receber notificações e apresentar defesa e documentos. A falta de acesso ou de acompanhamento não impede o regular prosseguimento do processo.');
     P('O relatório e os arquivos relacionados serão disponibilizados em formato digital pelo meio eletrônico informado. A assinatura registra a ciência integral do conteúdo deste relatório e dos documentos relacionados, sem implicar concordância com os fatos nem renúncia ao direito de defesa.');
     P('Caso não haja conexão com a internet no momento da lavratura deste relatório, as pessoas e entidades identificadas receberão o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomaram ciência integral de todo o material no ato da lavratura.');
-    const d0=new Date();P(`${CFG.cidade}, ${String(d0.getDate()).padStart(2,'0')} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}.`,{g:16});
+    const d0=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d0.getDate()).padStart(2,'0')} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}.`,{g:16});
     need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
     sigBlock();foot();return pages;
   }
@@ -589,7 +594,7 @@ async function render(mode='auto'){
   P('O auto e os arquivos relacionados serão disponibilizados em formato digital pelo meio eletrônico informado. A assinatura registra a ciência do encerramento imediato, das orientações de acesso ao GESP e do recebimento ou da disponibilização dos documentos, sem implicar concordância com os fatos nem renúncia ao direito de defesa.');
   }else{Hd('5. CIÊNCIA');P('As pessoas identificadas tomaram ciência do conteúdo deste relatório de fiscalização, que será juntado ao procedimento administrativo correspondente.')}
   P(`Caso não haja conexão com a internet no momento da lavratura deste ${AUTO()?'auto':'relatório'}, as pessoas e entidades identificadas receberão o ${AUTO()?'auto':'relatório'} e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomaram ciência integral de todo o material no ato da lavratura.`);
-  const dt=new Date();P(`${CFG.cidade}, ${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
+  const dt=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(dt.getDate()).padStart(2,'0')} de ${MES[dt.getMonth()]} de ${dt.getFullYear()}.`,{g:16});
   need(LH*3);P('EQUIPE POLICIAL',{b:1,g:4});
   S.pol.filter(p=>p.nome.trim()).forEach(p=>KV('Nome:',`${p.nome} – Cargo: ${p.cargo||'—'}${p.mat?' – Matrícula: '+p.mat:''}`));
   sigPre();y+=12;need(LH*2);P('ASSINATURAS',{b:1,g:6});
@@ -945,7 +950,7 @@ function gpsV(){
     const v=S.vloc;v.lat=p.coords.latitude.toFixed(6);v.lon=p.coords.longitude.toFixed(6);v.acc=Math.round(p.coords.accuracy);save();
     $('gstv').textContent=`${v.lat}, ${v.lon} (±${v.acc} m)`;
     if(!navigator.onLine){$('sugv').innerHTML='<p class="note">Sem internet: foram registradas só as coordenadas.</p>';return}
-    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${v.lat}&lon=${v.lon}`);sug=await r.json();
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=pt-BR&lat=${v.lat}&lon=${v.lon}`);sug=await r.json();setCid((sug.address||{}).city||(sug.address||{}).town||(sug.address||{}).village||(sug.address||{}).municipality||'');
       $('sugv').innerHTML=`<fieldset><legend>Sugestão pelo GPS</legend><p class="note">${esc(sug.display_name||'sem resultado')}</p>${sug.name?`<button class="sec" data-uven="1" style="width:100%">Usar “${esc(sug.name)}” como identificação</button>`:''}<button class="sec" data-uvea="1" style="width:100%">Usar como endereço</button></fieldset>`}
     catch{$('sugv').innerHTML='<p class="note">Não foi possível buscar o endereço agora.</p>'}
   },e=>{$('gstv').textContent='GPS indisponível: '+e.message},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
@@ -978,8 +983,9 @@ async function renderEvid(){
     ${e.arrec?e.itens.map((t,j)=>`<fieldset><legend>Material ${j+1}</legend><label>Descrição<input data-k="evid.${i}.itens.${j}.desc" value="${esc(t.desc)}"></label><label>Quantidade<input inputmode="numeric" data-k="evid.${i}.itens.${j}.qtd" value="${esc(t.qtd)}"></label><label>Portador<select data-k="evid.${i}.itens.${j}.det"><option value="">Selecione</option>${PS.map(p=>`<option value="${p.id}" ${t.det==p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></label><label>Situação em que foi localizado<input data-k="evid.${i}.itens.${j}.sit" value="${esc(t.sit)}" placeholder="Ex.: em uso, no armário, no veículo"></label><button class="del" data-eitd="${e.id}|${j}">Remover material</button></fieldset>`).join('')+`<button class="sec" data-eit="${e.id}" style="width:100%">+ Adicionar material</button>`:''}
     <button class="del" data-delev="${e.id}">Remover constatação</button></fieldset>`}).join('')||'<div class="pend">Nenhuma constatação registrada. Toque em “Adicionar constatação” para cada irregularidade encontrada.</div>';
 }
+function cfgPend(L){if(!CFG.l3.trim())L.push({t:'Unidade não configurada: preencha o cabeçalho (linha 3) e a sigla em ⚙.',c:1});else if(!CFG.sigla.trim())L.push({t:'Sigla da unidade não configurada (⚙).'});return L}
 function pend(){
-  if(IFM())return pendP();
+  if(IFM())return cfgPend(pendP());
   const L=[],add=(t,c)=>L.push({t,c}),vd=v=>{const d=dig(v);return d.length==11?cpf(d):d.length==14?cnpj(d):false};
   if(AUTO()){
     if(!S.atividade.trim())add('Informe a atividade, evento ou serviço.',1);
@@ -1002,7 +1008,7 @@ function pend(){
   if(!S.pol.some(p=>p.nome.trim()))add('Equipe policial sem nomes.',1);
   if(S.test&&S.test.on&&S.test.list.filter(t=>t.nome.trim()).length<2)add('Recusa de assinatura: informe as duas testemunhas.',1);
   if(!S.gov)signers().filter(s=>!S.sig[s.key]&&!s.recusou).forEach(s=>add(`Sem assinatura: ${s.who}.`,1));
-  return L;
+  return cfgPend(L);
 }
 function renderFin(){
   const P0=pend();
@@ -1031,6 +1037,18 @@ const agoraStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${
 const NUM=()=>S.num+(CFG.sigla.trim()?'-'+CFG.sigla.trim():'');
 const numTxt=()=>MOD().proc?'Proc. '+(S.proc.hdr.proc||'—'):'nº '+NUM();
 const fbase=()=>MOD().proc?'Proc_'+(String(S.proc.hdr.proc||S.num).replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')):NUM().replace(/[^\w-]+/g,'_').replace(/_+$/,'');
+
+const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const ESTN=['acre','alagoas','amapá','amazonas','bahia','ceará','distrito federal','espírito santo','goiás','maranhão','mato grosso','mato grosso do sul','minas gerais','pará','paraíba','paraná','pernambuco','piauí','rio de janeiro','rio grande do norte','rio grande do sul','rondônia','roraima','santa catarina','são paulo','sergipe','tocantins'];
+const tcase=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)\s/g,m=>m.toLowerCase());
+function cityOf(t){
+  const tk=String(t||'').split(/[,\/\n]|\s-\s|\s–\s/).map(s=>s.replace(/CEP.*$/i,'').trim()).filter(Boolean);
+  for(let i=tk.length-1;i>0;i--){const u=tk[i].replace(/\.$/,'');if(UFS.includes(u.toUpperCase())||ESTN.includes(u.toLowerCase())){const c=tk[i-1].replace(/^.*\d\s*/,'').trim();if(/^[A-Za-zÀ-ÿ' .]{3,}$/.test(c)&&!/^(centro|zona|bairro|jardim|vila)\b/i.test(c))return tcase(c)}}
+  return '';
+}
+function setCid(c){if(!c||S.cid.trim())return;S.cid=c;save();document.querySelectorAll('input[data-k="cid"]').forEach(i=>i.value=c)}
+function locEnd(){if(AUTO())return S.end;if(IFM())return S.proc.hdr.end;const em=S.ident.find(p=>p.papel=='empresa')||{};return S.vloc.tipo=='sede'?em.end:(S.vloc.end||'')}
+function cidadeDoc(){return S.cid.trim()||cityOf(locEnd())||CFG.cidade.trim()}
 function setNum(){const m=MOD();$('numl').textContent=m.proc?'Proc.':m.tipo=='auto'?'Auto nº':'Relatório nº';$('num').textContent=m.proc?(S.proc.hdr.proc||'—'):NUM()}
 const OPTC=['Formação de Vigilantes','Reciclagem (curso, TV, EA, SPP)','Extensão (TV, EA, SPP, outra)'];
 const EXM=['Escola','Clínica','Não fez','Não lembra','Outros'],PAG=['Escola','Clínica','Não pagou','Empresa','Outros'],IND=['Escola','Clínica','Pesquisou','Empresa','Outros'];
