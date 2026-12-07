@@ -158,7 +158,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <fieldset><legend>Cabeçalho</legend>
 <label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3"></label>
 <label>Linha 4 (endereço)<input data-c="l4"></label><label>Linha 5 (contatos)<input data-c="l5"></label>
-<label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
+<label>Sigla da unidade (vai após o número, ex.: 20261207103015-DPF/LDA/PR)<input data-c="sigla" placeholder="Ex.: DPF/LDA/PR" autocapitalize="characters"></label><label>Cidade (usada na data)<input data-c="cidade"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
 <fieldset><legend>Infrações da IN 340/2026</legend><label>Importar lista (.json ou .txt, uma por linha)<input type="file" id="finf" accept=".json,.txt,.csv,text/plain,application/json"></label><p id="infst" class="note">Alimenta a busca de infrações nas constatações.</p></fieldset>
@@ -173,8 +173,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.8.0',VDATA='07/12/2026';
+const VERSAO='0.8.1',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.8.1','Sigla da unidade (definida na configuração) após o número dos autos e relatórios, no formato AAAAMMDDHHMMSS-SIGLA.'],
  ['0.8.0','Menu com a clandestina em destaque e os grupos Fiscalizações de ofício e Fiscalizações de processos; relatório de vistoria de instituição financeira e cooperativa de crédito (itens 1 a 9, itens complementares, teste do alarme e Anexos A e B), com leitura do documento do GESP; questionários de escolas e de eventos; histórico de versões ao tocar no número da versão.'],
  ['0.7.2','Infrações indicadas somente na etapa final (Enquadramento), podendo ser mais de uma por constatação.'],
  ['0.7.1','Infração opcional nas constatações, escolhida em lista suspensa (ou definida depois, na ACI); pedido de enquadramento incluído no texto da ACI; botão para fechar o manual.'],
@@ -212,7 +213,7 @@ const MODELOS=[
 const MOD=()=>MODELOS.find(m=>m.id==S.modelo)||MODELOS[0];
 const AUTO=()=>MOD().tipo=='auto',VIST=()=>MOD().tipo=='vist',IFM=()=>MOD().tipo=='if';
 const STEPS=['Dados do fato','Identificados','Fatos e provas','Anexos','Arrecadação','Equipe','Assinar e gerar'];
-const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR',l4:'Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230',l5:'Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br',cidade:'Londrina',cargo:'APF',emb:''};
+const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR',l4:'Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230',l5:'Fone: (43) 3294-7200 - (43) 98846-9333 E-mail: cv.lda.pr@pf.gov.br',cidade:'Londrina',cargo:'APF',sigla:'',emb:''};
 const firstRun=!localStorage.getItem('cfg');let CFG;try{CFG={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')}}catch{CFG={...DEF}}
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{alert('Sem espaço para salvar a configuração.')}};
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
@@ -330,7 +331,7 @@ function fill(){
 }
 
 document.addEventListener('input',e=>{
-  const el=e.target,k=el.dataset.k;if(el.dataset.lnk){toggleLnk(el.dataset.lnk,el.checked);save();return}if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();return}
+  const el=e.target,k=el.dataset.k;if(el.dataset.lnk){toggleLnk(el.dataset.lnk,el.checked);save();return}if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();if(el.dataset.c=='sigla')setNum();return}
   if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){if(f=='ent'){const old=a.ent;a.ent=el.value;setEnt(a,old);return}if(f=='ref'){a.ref=el.value;const{_t:_x,...c0}=a;dbPut(c0).then(()=>{renderAnx();refreshRefs()});return}a[f]=el.value;if(f=='quem'&&!a.ent)refreshDesc(a);clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
   if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
@@ -439,7 +440,7 @@ async function render(mode='auto'){
     y=60;if(emb&&!cm){const r=120/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,120);y+=135}x.font='22px "Times New Roman",serif';
     [CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean).slice(0,cm?3:5).forEach(t=>{x.fillText(t,W/2,y);y+=28});
     y+=24;font(1,31);x.fillText(MOD().titulo,W/2,y);y+=42;if(MOD().sub){font(0,26);x.fillText(MOD().sub,W/2,y);y+=36}
-    font(0,28);x.fillText((MOD().proc?'Processo GESP nº '+(S.proc.hdr.proc||'—'):'nº '+S.num)+(mode=='anexo'?' – ANEXOS':''),W/2,y);y+=60;x.textAlign='left';
+    font(0,28);x.fillText((MOD().proc?'Processo GESP nº '+(S.proc.hdr.proc||'—'):'nº '+NUM())+(mode=='anexo'?' – ANEXOS':''),W/2,y);y+=60;x.textAlign='left';
   }
   const wrap=(t,w)=>{const o=[];o.last=new Set();String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.last.add(o.length);o.push(l)});return o};
   const dl=(l,xx,w,last)=>{const ws=l.split(' ');if(last||ws.length<2){x.fillText(l,xx,y);return}const tw=ws.reduce((a,s)=>a+x.measureText(s).width,0),g=(w-tw)/(ws.length-1);if(g>x.measureText(' ').width*4){x.fillText(l,xx,y);return}let cx=xx;ws.forEach(s=>{x.fillText(s,cx,y);cx+=x.measureText(s).width+g})};
@@ -644,7 +645,7 @@ async function gerar(){
 }
 async function copyAci(){const A=await dbAll();if(IFM())return copyAciIF(A);if(!AUTO())return copyAciV(A);
   const L=ids();
-  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas. Indique também o enquadramento (art. 188 para pessoa física ou art. 189 para pessoa jurídica da IN DG/PF nº 340/2026, conforme cada identificado).\n\nAuto nº ${S.num}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
+  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas. Indique também o enquadramento (art. 188 para pessoa física ou art. 189 para pessoa jurídica da IN DG/PF nº 340/2026, conforme cada identificado).\n\nAuto nº ${NUM()}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
   t+='\n\nAnexos:\n'+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum');
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
@@ -721,7 +722,7 @@ async function gravar(){
 }
 async function shareAll(){
   const f=OUT.map(o=>new File([o.blob],o.name,{type:o.blob.type||'application/octet-stream'}));
-  try{if(navigator.canShare&&navigator.canShare({files:f}))await navigator.share({files:f,title:'Auto '+S.num});else alert('O aparelho não aceita compartilhar tantos arquivos de uma vez. Use os links individuais.')}catch{}
+  try{if(navigator.canShare&&navigator.canShare({files:f}))await navigator.share({files:f,title:(MOD().proc?'Relatório ':'Auto ')+(MOD().proc?S.proc.hdr.proc:NUM())});else alert('O aparelho não aceita compartilhar tantos arquivos de uma vez. Use os links individuais.')}catch{}
 }
 $('fcam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 $('ffil').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
@@ -1013,7 +1014,7 @@ function renderTest(){
 }
 function copyAciV(A){
   const em=S.ident.find(p=>p.papel=='empresa')||{},PS=pessoasV().filter(p=>p.nome.trim()),nm=id=>(PS.find(p=>p.id==id)||{}).nome;
-  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP, com resumo objetivo dos fatos, das constatações, dos anexos e das entrevistas. Proponha o enquadramento de cada constatação (artigo e inciso da IN DG/PF nº 340/2026, arts. 178 a 189, com a penalidade), justificando e indicando alternativas em caso de dúvida. Observação da IN: em concurso material de infrações lavra-se um ACI para cada infração; em concurso formal, um único ACI para todas.\n\nRelatório de Vistoria nº ${S.num} – ${MOD().nome}\nEmpresa: ${em.nome||''} – CNPJ ${em.doc?fmt(em.doc):'não informado'} – ${em.end||''}\nLocal da vistoria: ${LOCN[S.vloc.tipo]||''}${S.vloc.nome?' – '+S.vloc.nome:''}${S.vloc.end?' – '+S.vloc.end:''}${S.vloc.lat?` (coord. ${S.vloc.lat}, ${S.vloc.lon})`:''}\n\nPessoas:\n`
+  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP, com resumo objetivo dos fatos, das constatações, dos anexos e das entrevistas. Proponha o enquadramento de cada constatação (artigo e inciso da IN DG/PF nº 340/2026, arts. 178 a 189, com a penalidade), justificando e indicando alternativas em caso de dúvida. Observação da IN: em concurso material de infrações lavra-se um ACI para cada infração; em concurso formal, um único ACI para todas.\n\nRelatório de Vistoria nº ${NUM()} – ${MOD().nome}\nEmpresa: ${em.nome||''} – CNPJ ${em.doc?fmt(em.doc):'não informado'} – ${em.end||''}\nLocal da vistoria: ${LOCN[S.vloc.tipo]||''}${S.vloc.nome?' – '+S.vloc.nome:''}${S.vloc.end?' – '+S.vloc.end:''}${S.vloc.lat?` (coord. ${S.vloc.lat}, ${S.vloc.lon})`:''}\n\nPessoas:\n`
    +PS.map((p,i)=>`${i+1}. ${p.nome} – ${relText(p)}${p.acomp?' (acompanhou a vistoria)':''}${p.doc?' – '+fmt(p.doc):''}`).join('\n')
    +`\n\nConstatações:\n`+(S.evid.map((e,k)=>`${k+1}. ${e.tit||''} | Infração indicada em campo (preliminar): ${(e.infrs||[]).filter(Boolean).join(' / ')||'a definir'} | ${e.desc} | Pessoas: ${e.pessoas.map(nm).filter(Boolean).join('; ')}${e.arrec&&e.itens.length?' | Arrecadação: '+e.itens.map(t=>`${t.qtd}× ${t.desc} (portador: ${nm(t.det)||'—'}; ${t.sit})`).join('; '):''}`).join('\n')||'nenhuma')
    +(S.fatos.trim()?`\n\nObservações gerais: ${S.fatos}`:'')
@@ -1027,9 +1028,10 @@ function copyAciV(A){
 /* ===== PROCESSOS, INSTITUIÇÕES FINANCEIRAS E QUESTIONÁRIOS ===== */
 const hojeStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`};
 const agoraStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`};
-const numTxt=()=>MOD().proc?'Proc. '+(S.proc.hdr.proc||'—'):'nº '+S.num;
-const fbase=()=>MOD().proc?'Proc_'+(String(S.proc.hdr.proc||S.num).replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')):S.num;
-function setNum(){const m=MOD();$('numl').textContent=m.proc?'Proc.':m.tipo=='auto'?'Auto nº':'Relatório nº';$('num').textContent=m.proc?(S.proc.hdr.proc||'—'):S.num}
+const NUM=()=>S.num+(CFG.sigla.trim()?'-'+CFG.sigla.trim():'');
+const numTxt=()=>MOD().proc?'Proc. '+(S.proc.hdr.proc||'—'):'nº '+NUM();
+const fbase=()=>MOD().proc?'Proc_'+(String(S.proc.hdr.proc||S.num).replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,'')):NUM().replace(/[^\w-]+/g,'_').replace(/_+$/,'');
+function setNum(){const m=MOD();$('numl').textContent=m.proc?'Proc.':m.tipo=='auto'?'Auto nº':'Relatório nº';$('num').textContent=m.proc?(S.proc.hdr.proc||'—'):NUM()}
 const OPTC=['Formação de Vigilantes','Reciclagem (curso, TV, EA, SPP)','Extensão (TV, EA, SPP, outra)'];
 const EXM=['Escola','Clínica','Não fez','Não lembra','Outros'],PAG=['Escola','Clínica','Não pagou','Empresa','Outros'],IND=['Escola','Clínica','Pesquisou','Empresa','Outros'];
 const QDEF={
@@ -1233,7 +1235,7 @@ function pendP(){
 }
 function copyAciIF(A){
   const h=S.proc.hdr,nc=PI.filter(i=>(S.proc.itens[i.n]||{}).conf=='n'),cc=PC.filter(i=>(S.proc.comp[i.n]||{}).conf=='n');
-  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP. Separe as irregularidades da instituição financeira (arts. 184 a 187 da IN DG/PF nº 340/2026) das irregularidades da empresa de segurança (arts. 178 a 182), propondo o enquadramento de cada uma, com justificativa e alternativas em caso de dúvida.\n\nRelatório de Vistoria nº ${S.num} – ${MOD().sub}\nInstituição: ${h.razao} – CNPJ ${h.cnpj} – Agência/posto ${h.ag} – ${h.tipoif}\nEndereço: ${h.end}\nData da vistoria: ${h.data} às ${h.hora} (${h.modo||'modalidade não informada'})\n\nItens obrigatórios não conformes:\n`
+  let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI no GESP. Separe as irregularidades da instituição financeira (arts. 184 a 187 da IN DG/PF nº 340/2026) das irregularidades da empresa de segurança (arts. 178 a 182), propondo o enquadramento de cada uma, com justificativa e alternativas em caso de dúvida.\n\nRelatório de Vistoria nº ${NUM()} – ${MOD().sub}\nInstituição: ${h.razao} – CNPJ ${h.cnpj} – Agência/posto ${h.ag} – ${h.tipoif}\nEndereço: ${h.end}\nData da vistoria: ${h.data} às ${h.hora} (${h.modo||'modalidade não informada'})\n\nItens obrigatórios não conformes:\n`
    +(nc.map(i=>`${i.n}. ${i.t}: ${(S.proc.itens[i.n]||{}).obs||''}`).join('\n')||'nenhum')
    +`\nTeste do alarme: ${S.proc.alarm.d||'não informado'}${S.proc.alarm.obs?' – '+S.proc.alarm.obs:''}`
    +`\n\nItens complementares irregulares (empresa de segurança):\n`+(cc.map(i=>{const o=S.proc.comp[i.n]||{};return `${i.n.toUpperCase()}. ${i.t}: ${o.obs||''} ${(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v?d.r+': '+v:''}).filter(Boolean).join('; ')}`}).join('\n')||'nenhum')
