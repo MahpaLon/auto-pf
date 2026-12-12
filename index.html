@@ -179,8 +179,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.1',VDATA='07/12/2026';
+const VERSAO='0.9.2',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.2','Escolas: máquina de recarga e petrechos em local específico, com espoletas separadas da pólvora. Carro-forte: retirada a verificação das blindagens (feita no próprio processo), ar-condicionado e indicação do serviço na traseira.'],
  ['0.9.1','Relatórios de processo revisados conforme a IN DG/PF nº 340/2026: local de guarda com porta de aço e demais requisitos do art. 7º; vigilância ininterrupta com posto de controle de acesso; identificação da fachada; garagem conforme o serviço; CFTV com locais obrigatórios e resolução; escolas, monitoramento, orgânicas e carro-forte atualizados.'],
  ['0.9.0','Fiscalizações de processos com os modelos do GESP: segurança privada (também para patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores (com CFTV e prevenção à lavagem de dinheiro), monitoramento, serviço orgânico e carro-forte; verificação opcional dos arts. 168 a 171 também nas fiscalizações de ofício; PDF só com o que foi preenchido.'],
  ['0.8.3','A data do documento usa a cidade do local da fiscalização (informada no campo próprio, obtida pelo GPS ou lida do endereço); se não houver, usa a cidade padrão da configuração.'],
@@ -1396,7 +1397,7 @@ const FORMS={
   {t:'7 – Das salas de aula (art. 6º, IX)',q:[QQ('7.1','Possui, no mínimo, três salas de aula e uma sala para instrutores?'),QQ('7.2','As salas de aula têm tamanho compatível com o número de alunos, limitado a sessenta por sala?'),QQ('7.3','Cada sala de aula possui iluminação adequada, projetor multimídia (ou equivalente) com superfície adequada, lousa, climatização e cadeiras tipo universitária?'),QQ('7.4','A escola possui capacidade mínima para formação simultânea de cem profissionais por turno?')]},
   {t:'8 – Do estande de tiro (art. 6º, X)',q:[QQ('8.1','Possui estande de tiro próprio ou por convênio (no mesmo município ou limítrofe, na mesma circunscrição e em raio de até 50 km da sede)?'),QQ('8.2','Se o estande for próprio, atende às especificações de segurança?',{rot:['Distância mínima de dez metros da linha de tiro até o alvo.','Quatro ou mais boxes de proteção, com igual número de raias sinalizadas.','Para-balas que impeça ricochete.','Exaustão forçada próxima ao alvo e entrada de ar próxima ao atirador.','Proteção acústica, se recinto fechado em área urbana.','Caixa de areia ou local similar para o desmuniciamento.','Câmeras de alta definição gravando a linha de tiro e os alvos.']})]},
   {t:'9 – Do treinamento físico e de defesa pessoal (art. 6º, XI)',q:[QQ('9.1','Possui local adequado para treinamento físico e de defesa pessoal, próprio ou por convênio?')]},
-  {t:'10 – Da máquina de recarga (se houver)',q:[QQ('10.1','A máquina de recarga e os petrechos ficam em local específico, com pólvora e espoletas armazenadas separadamente?')]}],
+  {t:'10 – Da máquina de recarga e petrechos (se houver)',note:'O local pode ser o mesmo da guarda de armas e munições, desde que a pólvora e as espoletas fiquem separadas.',q:[QQ('10.1','Possui local específico para a guarda da máquina de recarga e dos petrechos?'),QQ('10.2','As espoletas ficam armazenadas em local separado da pólvora, sem contato entre si ou com qualquer outro produto?')]}],
  mon:[
   {t:'1 – Da identificação',note:'A exclusividade das instalações não é exigida das empresas de monitoramento (art. 6º, I, da IN DG/PF nº 340/2026).',q:[QQ('1.1','A fachada (ou a entrada, se instalada em condomínio) apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado, de forma legível e visível, com caracteres de, no mínimo, 10 cm?')]},
   {t:'2 – Do setor administrativo (art. 6º, V)',q:[QQ('2.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
@@ -1412,17 +1413,16 @@ const FORMS={
   GUARDA('4',', veículos especiais blindados (se houver)')],
  veh:[
   {t:'Itens obrigatórios (art. 78 da IN DG/PF nº 340/2026)',table:1,noNA:1,q:[
-   QQ('O1','Blindagens conforme os certificados de conformidade: cabine e compartimento da equipe com blindagem opaca nível III; cofre com blindagem opaca, no mínimo, nível II-A; para-brisa e visores com blindagem transparente nível III'),
-   QQ('O2','Identificação com o elemento distintivo da empresa e indicação do serviço autorizado na traseira, com caracteres de, no mínimo, 6,5 cm'),
-   QQ('O3','Sistema de comunicação em ligação permanente com a base da empresa'),
-   QQ('O4','Sistema de comunicação entre os vigilantes da equipe quando em deslocamento externo ao veículo'),
-   QQ('O5','Sistema de escotilha que permita disparos do interior do veículo, com no mínimo quatro seteiras'),
-   QQ('O6','Portas com blindagem nível III e fechaduras sem comando externo para os trincos'),
-   QQ('O7','Para-choques sem dispositivos externos que facilitem o atrelamento'),
-   QQ('O8','Compartimento do cofre com fechadura randômica, por acionamento remoto ou outro sistema admitido'),
-   QQ('O9','Sistema de ar-condicionado'),
-   QQ('O10','Divisória e porta entre o compartimento da guarnição e o cofre, quando o cofre não tiver blindagem opaca idêntica à do restante do veículo',{na:1}),
-   QQ('O11','Veículo em perfeito estado de conservação e funcionamento (vidros, carroceria, pneus, faróis, extintor etc.)')]},
+   QQ('O1','Identificação com o elemento distintivo da empresa e indicação do serviço autorizado na traseira, com caracteres de, no mínimo, 6,5 cm'),
+   QQ('O2','Sistema de comunicação em ligação permanente com a base da empresa'),
+   QQ('O3','Sistema de comunicação entre os vigilantes da equipe quando em deslocamento externo ao veículo'),
+   QQ('O4','Sistema de escotilha que permita disparos do interior do veículo, com no mínimo quatro seteiras'),
+   QQ('O5','Portas blindadas com fechaduras sem comando externo para os trincos'),
+   QQ('O6','Para-choques sem dispositivos externos que facilitem o atrelamento'),
+   QQ('O7','Compartimento do cofre com fechadura randômica, por acionamento remoto ou outro sistema admitido'),
+   QQ('O8','Sistema de ar-condicionado'),
+   QQ('O9','Divisória e porta entre o compartimento da guarnição e o cofre, quando o cofre não for dotado de blindagem opaca idêntica à do restante do veículo',{na:1}),
+   QQ('O10','Veículo em perfeito estado de conservação e funcionamento (vidros, carroceria, pneus, faróis, extintor etc.)')]},
   {t:'Itens opcionais (art. 80)',table:1,noNA:1,excl:1,note:'* A ausência destes itens não enseja a reprovação da vistoria.',q:[
    QQ('F1','Luzes intermitentes ou rotativas, de cor âmbar'),
    QQ('F2','Divisórias e portas internas (além da divisória obrigatória entre a guarnição e o cofre)'),
