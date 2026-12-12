@@ -179,8 +179,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.0',VDATA='07/12/2026';
+const VERSAO='0.9.1',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.1','Relatórios de processo revisados conforme a IN DG/PF nº 340/2026: local de guarda com porta de aço e demais requisitos do art. 7º; vigilância ininterrupta com posto de controle de acesso; identificação da fachada; garagem conforme o serviço; CFTV com locais obrigatórios e resolução; escolas, monitoramento, orgânicas e carro-forte atualizados.'],
  ['0.9.0','Fiscalizações de processos com os modelos do GESP: segurança privada (também para patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores (com CFTV e prevenção à lavagem de dinheiro), monitoramento, serviço orgânico e carro-forte; verificação opcional dos arts. 168 a 171 também nas fiscalizações de ofício; PDF só com o que foi preenchido.'],
  ['0.8.3','A data do documento usa a cidade do local da fiscalização (informada no campo próprio, obtida pelo GPS ou lida do endereço); se não houver, usa a cidade padrão da configuração.'],
  ['0.8.2','Linhas 3, 4 e 5 do cabeçalho e cidade em branco por padrão (Londrina só como exemplo); linhas não configuradas não aparecem no documento, e o app avisa quando a unidade não foi configurada.'],
@@ -1338,17 +1339,32 @@ async function qRec(id,btn){
 /* ===== FISCALIZAÇÕES DE PROCESSO (MODELOS GESP) E VERIFICAÇÃO DOS ARTS. 168 A 171 ===== */
 const PCK=()=>MOD().tipo=='pck';
 const QQ=(id,q,o={})=>({id,k:id.replace(/\./g,'_'),q,...o});
+const GUARDA=(n,extra='')=>({t:`${n} – Do local seguro de guarda de produtos controlados (art. 7º da IN DG/PF nº 340/2026)`,q:[
+  QQ(n+'.1',`O local é seguro, adequado e suficiente para a guarda de todas as armas e munições, armas de menor potencial ofensivo, coletes balísticos${extra} e demais produtos controlados, com acesso vedado a pessoas estranhas ao serviço?`),
+  QQ(n+'.2','Construção em alvenaria, sob laje, com um único acesso?'),
+  QQ(n+'.3','Porta de acesso de aço?'),
+  QQ(n+'.4','Porta dotada de fechadura especial?'),
+  QQ(n+'.5','Possui sistema de combate a incêndio nas proximidades da porta de acesso?'),
+  QQ(n+'.6','Possui circuito de câmeras específico para o local, funcionando ininterruptamente, com armazenamento de imagens por, no mínimo, sessenta dias?'),
+  QQ(n+'.7','Se houver guarda de mais de 200 produtos controlados, o local possui a capacidade volumétrica mínima exigida?',{rot:['De 201 a 1.000 produtos controlados: no mínimo 5 m³.','Mais de 1.000 produtos controlados: no mínimo 10 m³.']}),
+  QQ(n+'.8','Possui caixa de areia ou local similar para o desmuniciamento (art. 19, § 2º)?')]});
+const CFTV=(n,locais,ref)=>({t:`${n} – Do circuito interno e externo de imagens (${ref})`,q:[
+  QQ(n+'.1','Possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido (físico ou digital, com controle de acesso)?'),
+  QQ(n+'.2','As câmeras gravam todos os locais obrigatórios?',{rot:locais}),
+  QQ(n+'.3','Os equipamentos possuem resolução de 1280x720 ou superior e sistema WDR quando a câmera estiver voltada para uma fonte de luz?')]});
+const LOC_SP=['Área de acesso (entradas e saídas) – pessoa ocupando no mínimo 100% da altura da tela.','Área de circulação – no mínimo 25%.','Local de guarda de armas e demais produtos controlados – no mínimo 50%.','Garagem – no mínimo 25%.','Tesouraria, se houver – no mínimo 50%.','Sala do cofre ou sala-forte, se houver – no mínimo 25%.','Locais de posicionamento dos vigilantes – no mínimo 25%.'];
+const FACH=(n,cond)=>({t:`${n} – Da identificação`,q:[QQ(n+'.1',`A fachada${cond?' (ou a entrada, se instalada em condomínio)':''} apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado, de forma legível e visível, com caracteres de, no mínimo, 10 cm?`)]});
 const SP_BASE=[
- {t:'1 – Da exclusividade de acesso',q:[QQ('1.1','Constatou-se a separação das instalações físicas com outros estabelecimentos e/ou atividades?')]},
- {t:'2 – Da vigilância ininterrupta',q:[QQ('2.1','Existe vigilância patrimonial ou equipamentos elétricos, eletrônicos ou de filmagem, funcionando ininterruptamente?')]},
- {t:'3 – Do setor administrativo',q:[QQ('3.1','Constatou-se a existência de setor administrativo próprio?')]},
- {t:'4 – Do local de guarda de armas',q:[QQ('4.1','Construção de alvenaria, sob laje, com único acesso?'),QQ('4.2','Porta de ferro ou madeira reforçada, com grade de ferro?'),QQ('4.3','Fechaduras especiais?'),QQ('4.4','Constatou-se que a empresa possui extintor de incêndio nas proximidades da porta que permite acesso ao local destinado à guarda de armas e munições?')]},
- {t:'5 – Do setor operacional',q:[QQ('5.1','Possui setor operacional com sistema de telecomunicações em funcionamento e que atende às exigências normativas?')]},
- {t:'6 – Do sistema de telecomunicações',q:[QQ('6.1','Possui veículos com sistema de telecomunicações?')]},
- {t:'7 – Da garagem',q:[QQ('7.1','Constatou-se que a empresa especializada tem garagem ou estacionamento (contíguos) para ao menos um veículo usado na atividade armada?'),QQ('7.2','Constatou-se que a empresa especializada em transporte de valores tem garagem, para no mínimo dois veículos especiais?')]},
- {t:'8 – Do cofre-forte',q:[QQ('8.1','Constatou-se que a empresa especializada em transporte de valores possui cofre-forte com os dispositivos de segurança necessários?')]},
- {t:'9 – Do sistema de alarme',q:[QQ('9.1','Constatou-se que a empresa possui sistema de alarme que atende às exigências normativas?')]},
- {t:'10 – Do circuito interno e externo de imagens',q:[QQ('10.1','Possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido, físico ou digital (art. 6º, III, da IN DG/PF nº 340/2026)?')]}];
+ {t:'1 – Do uso e acesso exclusivos (art. 6º, I)',q:[QQ('1.1','As instalações físicas são de uso e acesso exclusivos, separadas de outros estabelecimentos, sem a realização de atividades estranhas às autorizadas?')]},
+ FACH('2'),
+ {t:'3 – Da vigilância patrimonial ininterrupta (art. 6º, IV, e art. 19, XV)',q:[QQ('3.1','Existe vigilância patrimonial ininterrupta, com, no mínimo, um posto para controle de acesso?')]},
+ {t:'4 – Do setor administrativo (art. 6º, V)',q:[QQ('4.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
+ GUARDA('5'),
+ {t:'6 – Do setor operacional (art. 6º, VI)',q:[QQ('6.1','Possui dependências destinadas ao setor operacional, com sistema de comunicação em funcionamento?')]},
+ {t:'7 – Do sistema de comunicação dos veículos (art. 19, XI e XIV)',q:[QQ('7.1','Os veículos possuem sistema de comunicação direta (rádio digital profissional, PoC ou outro), com homologação válida da ANATEL ou contrato com prestadora do serviço?')]},
+ {t:'8 – Da garagem (art. 6º, VII, e art. 19, XI e XIII)',q:[QQ('8.1','A garagem possui vagas para a quantidade mínima de veículos exigida para o serviço autorizado?',{rot:['Vigilância patrimonial: um veículo comum de quatro portas.','Escolta de numerário, bens ou valores: dois veículos comuns de quatro portas.','Segurança pessoal: um veículo comum de quatro portas.']})]},
+ {t:'9 – Do sistema de alarme (art. 6º, III, e art. 19, § 7º)',q:[QQ('9.1','Possui sistema de alarme em funcionamento?')]},
+ CFTV('10',LOC_SP,'art. 6º, III, e art. 19, §§ 7º e 8º')];
 const PLD=[
  {t:'PLD 1 – Do cadastro de contratantes (art. 2º da IN nº 196/2021-DG/PF)',excl:1,note:'Prevenção à lavagem de dinheiro. Itens 1 e 2: fiscalizar somente nas matrizes; item 3: nas matrizes e filiais. Estes itens não são considerados para aprovação ou reprovação do certificado de segurança; o descumprimento deve ser informado ao SPLD/DICOF/CGCSP/DPA/PF (via SEI) para análise e, se for o caso, lavratura de ACI.',q:[QQ('P1.1','Constatou-se, por amostragem, que a empresa possui cadastro dos contratantes contendo, no mínimo, as informações exigidas?',{rot:['Pessoa jurídica: razão social; CNPJ da matriz; endereço completo com CEP; atividade principal; identificação completa dos representantes e proprietários (nome, CPF, RG, endereço comercial, telefones e e-mail); nome fantasia; telefone e e-mail da empresa; capital social; se sócio ou proprietário é PEP.','Pessoa física: CPF e RG (ou passaporte, se estrangeiro sem CPF); endereço residencial e comercial completos com CEP (estrangeiro: também filiação, data de nascimento, país de origem e atividade); se é PEP; e-mail e telefone.']})]},
  {t:'PLD 2 – Do registro de operações (art. 3º da IN nº 196/2021-DG/PF)',excl:1,q:[QQ('P2.1','Constatou-se, por amostragem, que a empresa mantém o registro dos serviços prestados e das operações realizadas em nome de seus clientes, com o conteúdo mínimo exigido?',{rot:['Todas as propostas recebidas, ainda que recusadas.','Todos os serviços prestados.','Operações em nome dos clientes, com: identificação do proponente, contratante ou custodiante; valor e natureza do ativo (vedado malote sem valor ou de natureza não declarada); descrição das operações; destinatário, endereço de entrega e intermediários; forma e meio de pagamento; valor do serviço; responsável pelo recebimento, com protocolo; beneficiário final e seu endereço.']})]},
@@ -1358,34 +1374,61 @@ const PLD=[
   QQ('P3.3','Constatou-se, por meio de entrevistas aleatórias com empregados, que existem canais de comunicação dos setores com o responsável pela prevenção à lavagem de dinheiro e canais dedicados ao recebimento de denúncias anônimas?')]}];
 const FORMS={
  sp:SP_BASE,
- esc:SP_BASE.concat([{t:'11 – Das instalações da escola de formação (art. 6º, IX a XI, da IN DG/PF nº 340/2026)',q:[QQ('11.1','Possui três salas de aula e uma sala de instrutores?'),QQ('11.2','Possui estande de tiro, próprio ou por convênio?'),QQ('11.3','Possui local adequado para treinamento físico e de defesa pessoal, próprio ou por convênio?')]}]),
  tv:[
-  {t:'1 – Do uso e acesso exclusivos',q:[QQ('1.1','Constatou-se a separação das instalações físicas de outros estabelecimentos e atividades estranhas às atividades autorizadas?')]},
-  {t:'2 – Da vigilância patrimonial ininterrupta',q:[QQ('2.1','Existe vigilância patrimonial ininterrupta?')]},
-  {t:'3 – Do setor administrativo',q:[QQ('3.1','Constatou-se a existência de setor administrativo próprio?')]},
-  {t:'4 – Do local seguro de guarda de armas de fogo e munições',q:[QQ('4.1','Construção de alvenaria, sob laje, com único acesso?'),QQ('4.2','Porta de ferro ou madeira reforçada, com grade de ferro?'),QQ('4.3','Fechaduras especiais?'),QQ('4.4','Constatou-se que a empresa possui extintor de incêndio nas proximidades da porta que permite acesso ao local destinado à guarda de armas e munições?')]},
-  {t:'5 – Do local seguro de guarda de produtos controlados',q:[QQ('5.1','Construção de alvenaria, sob laje, com único acesso?')]},
-  {t:'6 – Do setor operacional',q:[QQ('6.1','Possui setor operacional com sistema de telecomunicações em funcionamento e que atende às exigências normativas?')]},
-  {t:'7 – Do sistema de telecomunicações',q:[QQ('7.1','Possui veículos com sistema de telecomunicações?')]},
-  {t:'8 – Da garagem',q:[QQ('8.1','Constatou-se que a empresa tem garagem para, no mínimo, dois veículos especiais blindados?')]},
-  {t:'9 – Do cofre-forte',q:[QQ('9.1','Constatou-se que a empresa possui cofre-forte com os dispositivos de segurança necessários?')]},
-  {t:'10 – Do sistema de alarme',q:[QQ('10.1','Constatou-se que a empresa possui sistema de alarme que atende às exigências normativas?')]},
-  {t:'11 – Do circuito interno e externo de imagens',q:[QQ('11.1','Constatou-se que a empresa possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real, em ambiente protegido, que atende às exigências normativas?')]}].concat(PLD),
+  {t:'1 – Do uso e acesso exclusivos (art. 6º, I)',q:[QQ('1.1','As instalações físicas são de uso e acesso exclusivos, separadas de outros estabelecimentos, sem a realização de atividades estranhas às autorizadas?')]},
+  FACH('2'),
+  {t:'3 – Da vigilância patrimonial ininterrupta (art. 6º, IV, e art. 19, XV)',q:[QQ('3.1','Existe vigilância patrimonial ininterrupta, com, no mínimo, um posto para controle de acesso?')]},
+  {t:'4 – Do setor administrativo (art. 6º, V)',q:[QQ('4.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
+  GUARDA('5',', veículos especiais blindados'),
+  {t:'6 – Do setor operacional (art. 6º, VI)',q:[QQ('6.1','Possui dependências destinadas ao setor operacional, com sistema de comunicação em funcionamento?')]},
+  {t:'7 – Do sistema de comunicação dos veículos (art. 19, XI e XIV)',q:[QQ('7.1','Os veículos possuem sistema de comunicação direta (rádio digital profissional, PoC ou outro), com homologação válida da ANATEL ou contrato com prestadora do serviço?')]},
+  {t:'8 – Da garagem (art. 6º, VII, e art. 19, XI e XIII)',q:[QQ('8.1','A garagem possui vagas suficientes para a quantidade de veículos especiais blindados de que a empresa tiver posse ou propriedade (no mínimo dois)?')]},
+  {t:'9 – Do cofre (art. 6º, VIII)',q:[QQ('9.1','Possui cofre com dispositivos de segurança?')]},
+  {t:'10 – Do sistema de alarme (art. 6º, III, e art. 19, § 7º)',q:[QQ('10.1','Possui sistema de alarme em funcionamento?')]},
+  CFTV('11',LOC_SP,'art. 6º, III, e art. 19, §§ 7º e 8º')].concat(PLD),
+ esc:[
+  {t:'1 – Do uso e acesso exclusivos (art. 6º, I)',q:[QQ('1.1','As instalações físicas são de uso e acesso exclusivos, separadas de outros estabelecimentos, sem a realização de atividades estranhas às autorizadas?'),QQ('1.2','As atividades são desenvolvidas no interior das instalações aprovadas (ressalvado o convênio para tiro, defesa pessoal e educação física)?')]},
+  {t:'2 – Da identificação',q:[QQ('2.1','A fachada apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado?')]},
+  {t:'3 – Do setor administrativo (art. 6º, V)',q:[QQ('3.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
+  GUARDA('4'),
+  {t:'5 – Do sistema de alarme',q:[QQ('5.1','Possui sistema de alarme em funcionamento?')]},
+  CFTV('6',['Área de acesso (entradas e saídas) – pessoa ocupando no mínimo 100% da altura da tela.','Área de circulação – no mínimo 25%.','Local de guarda de armas e demais produtos controlados – no mínimo 50%.','Estande de tiro, próprio ou por convênio – no mínimo 50%.','Locais de posicionamento dos vigilantes, se houver – no mínimo 25%.'],'escolas de formação, §§ 11 e 12'),
+  {t:'7 – Das salas de aula (art. 6º, IX)',q:[QQ('7.1','Possui, no mínimo, três salas de aula e uma sala para instrutores?'),QQ('7.2','As salas de aula têm tamanho compatível com o número de alunos, limitado a sessenta por sala?'),QQ('7.3','Cada sala de aula possui iluminação adequada, projetor multimídia (ou equivalente) com superfície adequada, lousa, climatização e cadeiras tipo universitária?'),QQ('7.4','A escola possui capacidade mínima para formação simultânea de cem profissionais por turno?')]},
+  {t:'8 – Do estande de tiro (art. 6º, X)',q:[QQ('8.1','Possui estande de tiro próprio ou por convênio (no mesmo município ou limítrofe, na mesma circunscrição e em raio de até 50 km da sede)?'),QQ('8.2','Se o estande for próprio, atende às especificações de segurança?',{rot:['Distância mínima de dez metros da linha de tiro até o alvo.','Quatro ou mais boxes de proteção, com igual número de raias sinalizadas.','Para-balas que impeça ricochete.','Exaustão forçada próxima ao alvo e entrada de ar próxima ao atirador.','Proteção acústica, se recinto fechado em área urbana.','Caixa de areia ou local similar para o desmuniciamento.','Câmeras de alta definição gravando a linha de tiro e os alvos.']})]},
+  {t:'9 – Do treinamento físico e de defesa pessoal (art. 6º, XI)',q:[QQ('9.1','Possui local adequado para treinamento físico e de defesa pessoal, próprio ou por convênio?')]},
+  {t:'10 – Da máquina de recarga (se houver)',q:[QQ('10.1','A máquina de recarga e os petrechos ficam em local específico, com pólvora e espoletas armazenadas separadamente?')]}],
  mon:[
-  {t:'1 – Da exclusividade de acesso',q:[QQ('1.1','Constatou-se a separação das instalações físicas com outros estabelecimentos?')]},
-  {t:'2 – Do setor administrativo',q:[QQ('2.1','Constatou-se a existência de setor administrativo próprio?')]},
-  {t:'3 – Da central de monitoramento',q:[QQ('3.1','Possui central, própria ou terceirizada, para monitoramento dos sistemas eletrônicos vinculados aos equipamentos instalados nos imóveis ou nos veículos sob contrato?')]},
-  {t:'4 – Do sistema de telecomunicações (se houver serviço de inspeção externa)',q:[QQ('4.1','Possui sistema que garanta comunicação direta com seus veículos, com certificado de homologação válido expedido pela ANATEL, ou contrato com prestadora do serviço?')]},
-  {t:'5 – Da garagem (se houver atendimento externo)',q:[QQ('5.1','Constatou-se que a empresa possui garagem com vagas para a quantidade mínima de veículos comuns exigida?')]},
-  {t:'6 – Do circuito interno e externo de imagens',q:[QQ('6.1','Possui circuito interno e externo de imagens, com gravação dos locais exigidos pela norma e com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido?')]},
-  {t:'7 – Do sistema de alarme',q:[QQ('7.1','Constatou-se que a empresa possui sistema de alarme?')]}],
+  {t:'1 – Da identificação',note:'A exclusividade das instalações não é exigida das empresas de monitoramento (art. 6º, I, da IN DG/PF nº 340/2026).',q:[QQ('1.1','A fachada (ou a entrada, se instalada em condomínio) apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado, de forma legível e visível, com caracteres de, no mínimo, 10 cm?')]},
+  {t:'2 – Do setor administrativo (art. 6º, V)',q:[QQ('2.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
+  {t:'3 – Da central de monitoramento (art. 6º, XII)',q:[QQ('3.1','Possui central para monitoramento dos sistemas eletrônicos vinculados aos equipamentos instalados nos imóveis ou nos veículos sob contrato?'),QQ('3.2','A central é dotada de alimentação elétrica ininterrupta, sistema redundante de comunicação de dados, sistema de registro e armazenamento de eventos e suporte técnico contínuo durante todo o funcionamento?'),QQ('3.3','Os sistemas de monitoramento remoto são auditáveis, com controle de acessos e armazenamento protegido dos dados e imagens por, no mínimo, sete dias, com cópias de segurança?')]},
+  {t:'4 – Do sistema de comunicação (se houver inspeção técnica externa)',q:[QQ('4.1','Os veículos possuem sistema de comunicação direta (rádio digital profissional, PoC ou outro), com homologação válida da ANATEL ou contrato com prestadora do serviço?')]},
+  {t:'5 – Da garagem (se houver inspeção técnica externa)',q:[QQ('5.1','A garagem possui vagas para a quantidade mínima de veículos comuns de quatro portas ou motocicletas exigida?')]},
+  {t:'6 – Do sistema de alarme',q:[QQ('6.1','Possui sistema de alarme em funcionamento?')]},
+  CFTV('7',['Área de acesso (entradas e saídas).','Área de circulação.','Garagem, se houver.'],'monitoramento, §§ 3º e 6º')],
  org:[
-  {t:'1 – Do setor operacional',q:[QQ('1.1','Possui setor operacional com sistema de telecomunicações em funcionamento e que atende às exigências normativas?')]},
-  {t:'2 – Do sistema de alarme',q:[QQ('2.1','Existe sistema de alarme ou outro meio de segurança eletrônico, conectado com a unidade local da Polícia Militar, Civil ou empresa de segurança privada?')]},
-  {t:'3 – Do local de guarda de armas',q:[QQ('3.1','Possui local seguro e adequado para a guarda de armas e munições?')]}],
+  {t:'1 – Do setor operacional (art. 41, IV, a)',note:'O setor operacional pode ser dispensado pelo delegado regional executivo, conforme as peculiaridades da empresa (art. 41, parágrafo único).',q:[QQ('1.1','Possui dependências destinadas ao setor operacional, dotado de sistema de comunicação?')]},
+  {t:'2 – Do sistema de alarme (art. 41, IV, b)',q:[QQ('2.1','Possui alarme ou outro meio de segurança eletrônica conectado com a unidade local da Polícia Militar ou Civil, empresa de vigilância patrimonial ou empresa de monitoramento de sistemas eletrônicos de segurança?')]},
+  {t:'3 – Do circuito interno e externo de imagens (art. 41, IV, c)',q:[QQ('3.1','Possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido (físico ou digital, com controle de acesso)?')]},
+  GUARDA('4',', veículos especiais blindados (se houver)')],
  veh:[
-  {t:'Itens obrigatórios',table:1,noNA:1,q:[QQ('O1','Identificação e padronização com nome e logotipo da empresa'),QQ('O2','Sistema de comunicação ininterrupta com a sede da empresa no Estado'),QQ('O3','Sistema de comunicação do veículo com vigilantes quando em deslocamento externo'),QQ('O4','Escotilhas com no mínimo 4 seteiras'),QQ('O5','Portas blindadas com fechaduras sem comando externo para os trincos'),QQ('O6','Para-choques que não contenham dispositivos externos que facilitem o atrelamento'),QQ('O7','Cofre dotado de fechadura randômica, por acionamento remoto ou outro aprovado pela CGCSP'),QQ('O8','Sistema de ar-condicionado ou climatizador'),QQ('O9','Veículo em perfeito estado de conservação e funcionamento (vidros, carroceria, pneus, faróis, extintor etc.)')]},
-  {t:'Itens opcionais',table:1,noNA:1,excl:1,note:'* A ausência destes itens não enseja a reprovação da vistoria.',q:[QQ('F1','Luz intermitente ou rotativa'),QQ('F2','Divisórias e portas internas, quando o cofre não for dotado de blindagem opaca idêntica à do restante do veículo'),QQ('F3','Escudos de proteção individual com blindagem nível III'),QQ('F4','Capacetes balísticos'),QQ('F5','Outros equipamentos de defesa, individual ou coletiva, da guarnição')]}]};
+  {t:'Itens obrigatórios (art. 78 da IN DG/PF nº 340/2026)',table:1,noNA:1,q:[
+   QQ('O1','Blindagens conforme os certificados de conformidade: cabine e compartimento da equipe com blindagem opaca nível III; cofre com blindagem opaca, no mínimo, nível II-A; para-brisa e visores com blindagem transparente nível III'),
+   QQ('O2','Identificação com o elemento distintivo da empresa e indicação do serviço autorizado na traseira, com caracteres de, no mínimo, 6,5 cm'),
+   QQ('O3','Sistema de comunicação em ligação permanente com a base da empresa'),
+   QQ('O4','Sistema de comunicação entre os vigilantes da equipe quando em deslocamento externo ao veículo'),
+   QQ('O5','Sistema de escotilha que permita disparos do interior do veículo, com no mínimo quatro seteiras'),
+   QQ('O6','Portas com blindagem nível III e fechaduras sem comando externo para os trincos'),
+   QQ('O7','Para-choques sem dispositivos externos que facilitem o atrelamento'),
+   QQ('O8','Compartimento do cofre com fechadura randômica, por acionamento remoto ou outro sistema admitido'),
+   QQ('O9','Sistema de ar-condicionado'),
+   QQ('O10','Divisória e porta entre o compartimento da guarnição e o cofre, quando o cofre não tiver blindagem opaca idêntica à do restante do veículo',{na:1}),
+   QQ('O11','Veículo em perfeito estado de conservação e funcionamento (vidros, carroceria, pneus, faróis, extintor etc.)')]},
+  {t:'Itens opcionais (art. 80)',table:1,noNA:1,excl:1,note:'* A ausência destes itens não enseja a reprovação da vistoria.',q:[
+   QQ('F1','Luzes intermitentes ou rotativas, de cor âmbar'),
+   QQ('F2','Divisórias e portas internas (além da divisória obrigatória entre a guarnição e o cofre)'),
+   QQ('F3','Escudos de proteção individual com blindagem nível III, de no mínimo 0,60 x 0,90 m, espessura máxima de 31 mm e peso máximo de 30 kg'),
+   QQ('F4','Capacetes balísticos'),
+   QQ('F5','Outros equipamentos de defesa, individual ou coletiva, da guarnição')]}]};
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const CKA={
  168:{s:'art. 168 da IN DG/PF nº 340/2026',t:'Empresas de serviços de segurança privada',i:['Proteção dos direitos humanos e respeito à vida, à integridade física e à dignidade da pessoa humana','Obrigações de prevenção à lavagem de dinheiro, ao financiamento do terrorismo e à proliferação de armas de destruição em massa (Lei nº 9.613/1998) – somente transporte de numerário, bens ou valores','Regularidade dos profissionais quanto à validade do curso e do documento de identificação profissional','Conformidade do uniforme com o modelo aprovado pela Polícia Federal','Estado de conservação das armas de fogo, armas de menor potencial ofensivo e respectivas munições','Quantidade mínima de munição exigida','Estado de conservação dos coletes balísticos','Adequação e segurança do local de guarda de armas e munições','Regularidade do controle de munições']},
@@ -1410,7 +1453,7 @@ function renderPK0(){
 async function renderK1(){
   ANX=await dbAll();const el=$('k1l');if(!el)return;const P0=S.pk;
   el.innerHTML=FRM().map(s=>`<fieldset><legend>${esc(s.t)}</legend>${s.note?`<p class="note">${esc(s.note)}</p>`:''}${s.q.map(q=>{
-    const v=P0.ans[q.k]||'',key='q'+q.k,an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref==key),op=[['s','SIM'],['n','NÃO']].concat(s.noNA?[]:[['na','NÃO SE APLICA']]);
+    const v=P0.ans[q.k]||'',key='q'+q.k,an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref==key),op=[['s','SIM'],['n','NÃO']].concat(s.noNA&&!q.na?[]:[['na','NÃO SE APLICA']]);
     return `<div class="fq" style="border-top:1px solid var(--ln);padding-top:10px"><div class="ql">${s.table?'':esc(q.id)+' '}${esc(q.q)}</div>
     ${q.rot?`<details><summary class="note">Itens a conferir</summary><ul style="padding-left:20px;font-size:14px">${q.rot.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}
     <div class="chips">${op.map(([k,t])=>`<label class="chip"><input type="radio" name="pk.ans.${q.k}" data-k="pk.ans.${q.k}" value="${k}" ${v==k?'checked':''}>${t}</label>`).join('')}</div>
