@@ -179,8 +179,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.3',VDATA='07/12/2026';
+const VERSAO='0.9.4',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.4','Local de guarda: porta de aço e fechadura especial reunidas em um único item, como no art. 7º, § 1º, da IN.'],
  ['0.9.3','Relatórios de processo restritos aos campos do relatório oficial: sem ressalva sobre internet, sem data final e sem referências a anexos. Os anexos e a verificação dos arts. 168 a 171 passam a sair só no PDF de anexos, como complemento da equipe.'],
  ['0.9.2','Escolas: máquina de recarga e petrechos em local específico, com espoletas separadas da pólvora. Carro-forte: retirada a verificação das blindagens (feita no próprio processo), ar-condicionado e indicação do serviço na traseira.'],
  ['0.9.1','Relatórios de processo revisados conforme a IN DG/PF nº 340/2026: local de guarda com porta de aço e demais requisitos do art. 7º; vigilância ininterrupta com posto de controle de acesso; identificação da fachada; garagem conforme o serviço; CFTV com locais obrigatórios e resolução; escolas, monitoramento, orgânicas e carro-forte atualizados.'],
@@ -1344,12 +1345,11 @@ const QQ=(id,q,o={})=>({id,k:id.replace(/\./g,'_'),q,...o});
 const GUARDA=(n,extra='')=>({t:`${n} – Do local seguro de guarda de produtos controlados (art. 7º da IN DG/PF nº 340/2026)`,q:[
   QQ(n+'.1',`O local é seguro, adequado e suficiente para a guarda de todas as armas e munições, armas de menor potencial ofensivo, coletes balísticos${extra} e demais produtos controlados, com acesso vedado a pessoas estranhas ao serviço?`),
   QQ(n+'.2','Construção em alvenaria, sob laje, com um único acesso?'),
-  QQ(n+'.3','Porta de acesso de aço?'),
-  QQ(n+'.4','Porta dotada de fechadura especial?'),
-  QQ(n+'.5','Possui sistema de combate a incêndio nas proximidades da porta de acesso?'),
-  QQ(n+'.6','Possui circuito de câmeras específico para o local, funcionando ininterruptamente, com armazenamento de imagens por, no mínimo, sessenta dias?'),
-  QQ(n+'.7','Se houver guarda de mais de 200 produtos controlados, o local possui a capacidade volumétrica mínima exigida?',{rot:['De 201 a 1.000 produtos controlados: no mínimo 5 m³.','Mais de 1.000 produtos controlados: no mínimo 10 m³.']}),
-  QQ(n+'.8','Possui caixa de areia ou local similar para o desmuniciamento (art. 19, § 2º)?')]});
+  QQ(n+'.3','Dotado de porta de aço com fechadura especial?'),
+  QQ(n+'.4','Possui sistema de combate a incêndio nas proximidades da porta de acesso?'),
+  QQ(n+'.5','Possui circuito de câmeras específico para o local, funcionando ininterruptamente, com armazenamento de imagens por, no mínimo, sessenta dias?'),
+  QQ(n+'.6','Se houver guarda de mais de 200 produtos controlados, o local possui a capacidade volumétrica mínima exigida?',{rot:['De 201 a 1.000 produtos controlados: no mínimo 5 m³.','Mais de 1.000 produtos controlados: no mínimo 10 m³.']}),
+  QQ(n+'.7','Possui caixa de areia ou local similar para o desmuniciamento (art. 19, § 2º)?')]});
 const CFTV=(n,locais,ref)=>({t:`${n} – Do circuito interno e externo de imagens (${ref})`,q:[
   QQ(n+'.1','Possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido (físico ou digital, com controle de acesso)?'),
   QQ(n+'.2','As câmeras gravam todos os locais obrigatórios?',{rot:locais}),
