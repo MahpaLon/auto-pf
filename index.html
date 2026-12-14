@@ -179,8 +179,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.2',VDATA='07/12/2026';
+const VERSAO='0.9.3',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.3','Relatórios de processo restritos aos campos do relatório oficial: sem ressalva sobre internet, sem data final e sem referências a anexos. Os anexos e a verificação dos arts. 168 a 171 passam a sair só no PDF de anexos, como complemento da equipe.'],
  ['0.9.2','Escolas: máquina de recarga e petrechos em local específico, com espoletas separadas da pólvora. Carro-forte: retirada a verificação das blindagens (feita no próprio processo), ar-condicionado e indicação do serviço na traseira.'],
  ['0.9.1','Relatórios de processo revisados conforme a IN DG/PF nº 340/2026: local de guarda com porta de aço e demais requisitos do art. 7º; vigilância ininterrupta com posto de controle de acesso; identificação da fachada; garagem conforme o serviço; CFTV com locais obrigatórios e resolução; escolas, monitoramento, orgânicas e carro-forte atualizados.'],
  ['0.9.0','Fiscalizações de processos com os modelos do GESP: segurança privada (também para patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores (com CFTV e prevenção à lavagem de dinheiro), monitoramento, serviço orgânico e carro-forte; verificação opcional dos arts. 168 a 171 também nas fiscalizações de ofício; PDF só com o que foi preenchido.'],
@@ -477,6 +478,7 @@ async function render(mode='auto'){
   np();
   if(mode=='anexo'){
     const A=await dbAll();
+    if(MOD().proc)P('Documento complementar, para uso da equipe de fiscalização. Não integra o relatório de vistoria juntado ao processo GESP.',{s:22,g:8});
     Hd('RELAÇÃO DE ARQUIVOS ANEXADOS');
     if(!A.length)P('Sem anexos.');
     A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
@@ -497,6 +499,7 @@ async function render(mode='auto'){
         font(0,22);cl.forEach((l,n)=>x.fillText(l,cx,top+ih+6+n*28));
       }
     }
+    if(MOD().proc)ckAnnex(A);
     foot();return pages;
   }
   function TB(cols,rows,ws){const lh=32;const draw=(cells,b)=>{font(b,24);const ls=cells.map((c,i)=>wrap(c,ws[i]-18));const hh=Math.max(...ls.map(l=>l.length))*lh+14;need(hh);let cx=M;x.strokeStyle='#000';x.lineWidth=1.5;cells.forEach((c,i)=>{x.strokeRect(cx,y,ws[i],hh);font(b,24);x.textAlign='left';ls[i].forEach((l,j)=>x.fillText(l,cx+9,y+8+j*lh));cx+=ws[i]});y+=hh};draw(cols,1);rows.forEach(r=>draw(r,0));y+=16}
@@ -505,7 +508,7 @@ async function render(mode='auto'){
     its.forEach(([t,n,o])=>{const rf=AN.map((z,i)=>z.ref=='k'+n?i+1:0).filter(Boolean);need(LH*3);P(`${ROM[n]} – ${t}`,{b:1,g:2});KV('Situação:',(o.v?'verificado':'não marcado como verificado')+((o.obs||'').trim()?' – '+o.obs.trim():'')+(rf.length?' (anexos '+rf.join(', ')+')':''),20);y+=6})}
   if(PCK()){
     const hd=S.proc.hdr,P0=S.pk,AN=await dbAll(),veh=MOD().form=='veh';
-    const refs=r=>AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
+    const refs=r=>[];
     if(hd.assunto)KV('Assunto:',hd.assunto);KV('Razão social:',hd.razao||'—');KV('CNPJ:',hd.cnpj||'não informado');
     if(!veh&&hd.end)KV('Endereço:',hd.end);if(!veh&&hd.tipoat)KV('Tipo de empresa/atividade:',hd.tipoat);if(hd.omp)KV('OMP nº:',hd.omp);
     KV('Data da vistoria:',(hd.data||'—')+(hd.hora?' – horário de início: '+hd.hora:''));
@@ -520,13 +523,11 @@ async function render(mode='auto'){
     Hd('RESULTADO');P(P0.res=='apr'?'APROVAÇÃO':P0.res=='rep'?'REPROVAÇÃO':'Resultado não informado.',{b:1});
     if((P0.obsf||'').trim())KV('Observações:',P0.obsf);
     if(!veh){Hd('NOTIFICAÇÃO');P('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal.');P('Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.')}
-    P('Caso não haja conexão com a internet no momento da vistoria, a empresa receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.');
-    const d2=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d2.getDate()).padStart(2,'0')} de ${MES[d2.getMonth()]} de ${d2.getFullYear()}.`,{g:16});
-    sigBlock();ckAnnex(AN);foot();return pages;
+    sigBlock();foot();return pages;
   }
   if(IFM()){
     const hd=S.proc.hdr,IT=S.proc.itens,CP=S.proc.comp,AN=await dbAll(),pr=MOD().proc;
-    const refs=r=>AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
+    const refs=r=>pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
     if(hd.proc&&!pr)KV('REF. PROC.:',hd.proc);if(hd.assunto)KV('Assunto:',hd.assunto);
     KV('Razão social:',hd.razao||'—');KV('CNPJ:',(hd.cnpj||'não informado')+(hd.ag?' – Nº agência/posto de atendimento: '+hd.ag:''));
     if(hd.tipoif)KV('Tipo de instituição:',hd.tipoif);KV('Endereço:',hd.end||'—');if(hd.dtreq)KV('Data do requerimento:',hd.dtreq);
@@ -549,7 +550,7 @@ async function render(mode='auto'){
     else if(rs.tipo=='nao'){P(`NÃO FRANQUEADO o acesso às instalações no prazo de 5 minutos${rs.h1?', após a identificação dos policiais às '+rs.h1:''}${rs.h2?', ou RETARDADO injustificadamente o atendimento após o acesso às instalações às '+rs.h2:''}${rs.h3?', com retirada sem realização da vistoria às '+rs.h3:''}.`);if(rs.func)KV('Funcionário que negou ou retardou o acesso/atendimento:',rs.func);if(rs.cftv)KV('O CFTV do estabelecimento registrou a tentativa de fiscalização?',rs.cftv)}
     else P('Resultado não informado.');
     if((rs.obsf||'').trim())KV('Observações finais:',rs.obsf);
-    P(`Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.`);
+    if(!pr)P(`Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.`);
     const d1=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:16});
     sigBlock();
     np();Hd('ANEXO A – TESTE DO ALARME');const al=S.proc.alarm;
@@ -677,7 +678,7 @@ async function gerar(){
     for(const q of [.8,.68,.58,.48,.38,.28]){blob=await toPdf(pages,q);if(blob.size<=LIM)break}
     OUT.push({name:`${AUTO()?'Auto':'Relatorio'}_${fbase()}.pdf`,blob});
     const A=await dbAll();
-    if(A.length){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
+    if(A.length||(MOD().proc&&S.ck.on&&Object.values(S.ck.it).some(o=>o&&(o.v||(o.obs||'').trim())))){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
     const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,rg:p.rg,nasc:p.nasc,natural:p.natural,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
     out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O documento passou de 1,5 MB.</p>':'')+(S.gov?'<p class="note"><b>Assinatura Gov.br:</b> abra o Assinador Gov.br, entre com a conta (nível prata ou ouro), envie o PDF e assine. As pessoas assinam em sequência, cada uma sobre o arquivo já assinado pela anterior. Sem internet agora, compartilhe o PDF e assine na primeira oportunidade.</p><a href="https://assinador.iti.br" target="_blank" rel="noopener">Abrir o Assinador Gov.br</a>':'');
