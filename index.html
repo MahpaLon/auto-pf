@@ -152,6 +152,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <div id="pal" data-dyn></div>
 <label>Cidade da vistoria (usada na data)<input data-k="cid" placeholder="Em branco: usa a do endereço ou a cidade padrão"></label></section>
 <section data-s="k1"><h2>Constatações</h2><div id="k1l" data-dyn></div></section>
+<section data-s="dc"><h2>Declarações dos sócios</h2><div id="dcl" data-dyn></div></section>
 <section data-s="k3"><h2>Resultado e ciência</h2><div id="k3l" data-dyn></div></section>
 <section data-s="ck"><h2>Verificação complementar</h2><div id="ckl" data-dyn></div></section>
 <section data-s="f1"><h2>Elementos de segurança obrigatórios (itens 1 a 9)</h2><p class="note">Verifique cada item com base no plano de segurança. A alteração ou retirada depende de aprovação da Polícia Federal.</p><div id="pbl" data-dyn></div></section>
@@ -179,8 +180,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.4',VDATA='07/12/2026';
+const VERSAO='0.9.5',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.5','Fiscalizações de processo: oitiva opcional de sócios e administradores (art. 22), com perguntas sugeridas, gravação, pedido pronto para o Copilot formatar o termo, assinatura do declarante e PDF próprio de Termos de Declarações com todos os ouvidos.'],
  ['0.9.4','Local de guarda: porta de aço e fechadura especial reunidas em um único item, como no art. 7º, § 1º, da IN.'],
  ['0.9.3','Relatórios de processo restritos aos campos do relatório oficial: sem ressalva sobre internet, sem data final e sem referências a anexos. Os anexos e a verificação dos arts. 168 a 171 passam a sair só no PDF de anexos, como complemento da equipe.'],
  ['0.9.2','Escolas: máquina de recarga e petrechos em local específico, com espoletas separadas da pólvora. Carro-forte: retirada a verificação das blindagens (feita no próprio processo), ar-condicionado e indicação do serviço na traseira.'],
@@ -233,12 +235,12 @@ const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{ale
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
 const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',rg:'',nasc:'',natural:'',filiacao:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
-const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,cid:'',pk:{ans:{},jus:{},res:'',obsf:'',veh:{}},ck:{on:false,it:{}},qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
+const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,cid:'',pk:{ans:{},jus:{},res:'',obsf:'',veh:{}},ck:{on:false,it:{}},dec:{on:'',local:''},qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
 if(!S.modelo)S.modelo='clandestina';
 if(!S.evid)S.evid=[];S.evid.forEach(e=>{if(!e.infrs)e.infrs=e.infr?[e.infr]:[]});if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
-if(!S.proc)S.proc=fresh().proc;if(!S.pk)S.pk=fresh().pk;if(!S.ck)S.ck=fresh().ck;if(S.cid===undefined)S.cid='';
+if(!S.proc)S.proc=fresh().proc;if(!S.pk)S.pk=fresh().pk;if(!S.ck)S.ck=fresh().ck;if(!S.dec)S.dec=fresh().dec;if(S.cid===undefined)S.cid='';
 if(S.started===undefined)S.started=!!(S.atividade||S.local||S.fatos||S.ident.some(p=>p.nome));
 Q=MOD().q||QPAD;
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
@@ -322,8 +324,8 @@ const SECA=['0','1','2','3','4','5','6'],SECV=['v0','v1','v2','3','2','5','v3','
 const NAMEV=['Local e empresa','Pessoas','Constatações','Anexos gerais','Observações e entrevistas','Equipe','Enquadramento das infrações','Assinar e gerar'];
 const SECF=['f0','f1','f2','3','f3','5','6'],NAMEF=['Dados da vistoria','Itens obrigatórios (1 a 9)','Itens complementares (a a i)','Anexos gerais','Resultado e ciência','Equipe','Assinar e gerar'];
 const ckN=()=>ARTM()?'Verificação (art. '+MOD().art+')':'';
-const SECK=()=>['f0','k1'].concat(ARTM()?['ck']:[]).concat(['3','k3','5','6']);
-const NAMEK=()=>[MOD().form=='veh'?'Dados do veículo':'Dados da vistoria',MOD().form=='veh'?'Itens verificados':'Constatações'].concat(ARTM()?[ckN()]:[]).concat(['Anexos','Resultado e ciência','Equipe','Assinar e gerar']);
+const SECK=()=>['f0','k1'].concat(DCM()?['dc']:[]).concat(ARTM()?['ck']:[]).concat(['3','k3','5','6']);
+const NAMEK=()=>[MOD().form=='veh'?'Dados do veículo':'Dados da vistoria',MOD().form=='veh'?'Itens verificados':'Constatações'].concat(DCM()?['Declarações dos sócios (art. 22)']:[]).concat(ARTM()?[ckN()]:[]).concat(['Anexos','Resultado e ciência','Equipe','Assinar e gerar']);
 const SECV2=()=>{const a=SECV.slice();if(ARTM())a.splice(5,0,'ck');return a},NAMEV2=()=>{const a=NAMEV.slice();if(ARTM())a.splice(5,0,ckN());return a};
 const SEC=()=>AUTO()?SECA:IFM()?SECF:PCK()?SECK():SECV2(),STN=()=>AUTO()?STEPS:IFM()?NAMEF:PCK()?NAMEK():NAMEV2();
 function show(n){
@@ -337,7 +339,7 @@ function show(n){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==id));
   $('stn').textContent=`${step+1}/${L.length} · ${STN()[step]}`;$('bar').firstChild.style.width=((step+1)/L.length*100)+'%';
   $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=last?'none':'block';$('prev').style.flex=last?'1':'';
-  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid,v3:renderEnq,f0:renderPA,f1:renderPB,f2:renderPC,f3:renderPR,k1:renderK1,k3:renderK3,ck:renderCK}[id];if(R)R();
+  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid,v3:renderEnq,f0:renderPA,f1:renderPB,f2:renderPC,f3:renderPR,k1:renderK1,k3:renderK3,ck:renderCK,dc:()=>dbAll().then(a=>{ANX=a;renderDC()})}[id];if(R)R();
   if(id=='2'&&MOD().quest)dbAll().then(a=>{ANX=a;renderQ()});
   if(id=='6')renderFin();
   scrollTo(0,0);
@@ -354,7 +356,7 @@ document.addEventListener('input',e=>{
   set(k,el.type=='checkbox'?el.checked:el.value);
   if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
-  if(/\.rel$/.test(k)&&VIST())renderPessoas();if(k=='qon')renderQ();if(/^proc\.itens\.\w+\.conf$/.test(k))renderPB();if(/^proc\.comp\.\w+\.conf$/.test(k))renderPC();if(k=='proc.res.tipo')renderPR();if(k=='ck.on')renderCK();if(/^ck\.it\.\d+\.v$/.test(k)){const lg=el.closest('fieldset').querySelector('legend');if(lg)lg.textContent=lg.textContent.replace(/ · ✓$/,'')+(el.checked?' · ✓':'')}if(k=='proc.hdr.proc')setNum();if(k=='vloc.tipo')renderVloc();if(/^evid\.\d+\.arrec$/.test(k))renderEvid();if(k=='gov'||k=='test.on'){renderFin();renderSig()}
+  if(/\.rel$/.test(k)&&VIST())renderPessoas();if(k=='qon')renderQ();if(/^proc\.itens\.\w+\.conf$/.test(k))renderPB();if(/^proc\.comp\.\w+\.conf$/.test(k))renderPC();if(k=='proc.res.tipo')renderPR();if(k=='ck.on')renderCK();if(k=='dec.on')renderDC();if(/^ident\.\d+\.sx$/.test(k))renderDC();if(/^ck\.it\.\d+\.v$/.test(k)){const lg=el.closest('fieldset').querySelector('legend');if(lg)lg.textContent=lg.textContent.replace(/ · ✓$/,'')+(el.checked?' · ✓':'')}if(k=='proc.hdr.proc')setNum();if(k=='vloc.tipo')renderVloc();if(/^evid\.\d+\.arrec$/.test(k))renderEvid();if(k=='gov'||k=='test.on'){renderFin();renderSig()}
   save();
 });
 document.addEventListener('change',e=>{
@@ -367,7 +369,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id=='next')show(step+1);else if(b.id=='prev')show(step-1);
   else if(b.id=='addid'){S.ident.push(newId());renderIdent();scrollTo(0,document.body.scrollHeight)}
-  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});if(VIST())renderPessoas();if(MOD().quest)renderQ()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
+  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});if(VIST())renderPessoas();if(MOD().quest)renderQ();if(PCK())renderDC()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
   else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
   else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
   else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:CFG.cargo});renderPol()}
@@ -412,6 +414,8 @@ document.addEventListener('click',e=>{
   else if(d.qadd){const df=(QDEF[MOD().quest]||{})[d.qadd]||{};S.ident.push({...newId(),papel:'entrevistado',qt:d.qadd,rel:df.quem||'Entrevistado',qa:{}});renderQ();scrollTo(0,document.body.scrollHeight)}
   else if('qm' in d){S.qmodo=d.qm;renderQ()}
   else if(d.qrec)qRec(d.qrec,b);
+  else if(d.dcadd){S.ident.push({...newId(),papel:'decl',qual:'Sócio(a)',sx:'m'});save();renderDC();scrollTo(0,document.body.scrollHeight)}
+  else if(d.dccp)dcPrompt(d.dccp);
   else if(d.ver)showVer();
   else if(d.vclose)$('vmod').hidden=true;
   else if(b.id=='bnew'){if(confirm('Apagar o rascunho atual e voltar ao menu?')){S=fresh();Q=QPAD;save();dbClr();fill();openHome()}}
@@ -457,7 +461,7 @@ async function render(mode='auto'){
     const c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
     y=60;if(emb&&!cm){const r=120/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,120);y+=135}x.font='22px "Times New Roman",serif';
     [CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean).slice(0,cm?3:5).forEach(t=>{x.fillText(t,W/2,y);y+=28});
-    y+=24;font(1,31);x.fillText(MOD().titulo,W/2,y);y+=42;if(MOD().sub){font(0,26);x.fillText(MOD().sub,W/2,y);y+=36}
+    y+=24;font(1,31);x.fillText(mode=='decl'?'TERMO DE DECLARAÇÕES':MOD().titulo,W/2,y);y+=42;{const sb=mode=='decl'?DCN:MOD().sub;if(sb){font(mode=='decl'?1:0,26);x.fillText(sb,W/2,y);y+=36}}
     font(0,28);x.fillText((MOD().proc?'Processo GESP nº '+(S.proc.hdr.proc||'—'):'nº '+NUM())+(mode=='anexo'?' – ANEXOS':''),W/2,y);y+=60;x.textAlign='left';
   }
   const wrap=(t,w)=>{const o=[];o.last=new Set();String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.last.add(o.length);o.push(l)});return o};
@@ -475,6 +479,23 @@ async function render(mode='auto'){
       const im=S.gov?null:imgs[s.key];
       if(s.recusou)x.fillText('Recusou-se a assinar',M+700,top+30);else if(S.gov)x.fillText('Assinatura eletrônica (Gov.br)',M+700,top+30);else if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
       x.fillRect(M+690,top+100,W-2*M-690,1.5);y+=118});
+  }
+  if(mode=='decl'){
+    const L=S.ident.filter(z=>z.papel=='decl'&&z.nome.trim()),d0=new Date(),PO=S.pol.map((pp,i)=>[pp,i]).filter(([pp])=>pp.nome.trim()),ranges=[];
+    const dd=String(d0.getDate()).padStart(2,'0'),dt=`${dd} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}`;
+    for(const p of L){
+      DCN=p.nome.toUpperCase();const st=pages.length;np();const f=p.sx=='f';
+      const q=[p.nac||(f?'brasileira':'brasileiro'),p.ec,p.prof,p.rg?'RG '+p.rg:'',p.doc?'CPF '+fmt(p.doc):'',p.filiacao?(f?'filha':'filho')+' de '+p.filiacao:'',p.nasc?(f?'nascida':'nascido')+' em '+p.nasc+(p.natural?' na cidade de '+p.natural:''):(p.natural?'natural de '+p.natural:''),p.end?'com endereço à '+p.end:'',p.tel?'telefone '+p.tel:''].filter(Boolean).join(', ');
+      P(`Aos ${dd} dias do mês de ${MES[d0.getMonth()]} de ${d0.getFullYear()}, ${(S.dec.local||'').trim()||dcLocalPadrao()}, perante os Policiais Federais abaixo assinados, foi ${f?'ouvida':'ouvido'} em declarações ${p.nome.toUpperCase()}, ${q}, que declarou: ${(p.termo||'').trim()||'[texto das declarações não preenchido]'}`);
+      y+=8;need(LH*2);font(0,FS);x.textAlign='right';x.fillText(`${cidadeDoc()?cidadeDoc()+', ':''}${dt}.`,W-M,y);x.textAlign='left';y+=LH*2;
+      const cw=(W-2*M)/2;
+      for(let k=0;k<PO.length;k+=2){need(200);const top=y;PO.slice(k,k+2).forEach(([pp,pi],j)=>{const cx=M+j*cw+cw/2,im=S.gov?null:imgs['p'+pi];if(im){const r=Math.min(320/im.width,80/im.height,1);x.drawImage(im,cx-im.width*r/2,top,im.width*r,im.height*r)}x.fillStyle='#000';x.fillRect(cx-180,top+86,360,1.5);font(0,23);x.textAlign='center';[pp.nome,CARGOS[(pp.cargo||'').toUpperCase()]||pp.cargo||'Policial Federal',pp.mat?'Matrícula '+pp.mat:''].filter(Boolean).forEach((t,n)=>x.fillText(t,cx,top+94+n*28));x.textAlign='left'});y=top+190}
+      need(130);{const top=y;font(0,FS);x.fillText('DECLARANTE:',M,top+50);const im=S.gov?null:imgs[p.id];if(S.gov)x.fillText('Assinatura eletrônica (Gov.br)',M+250,top+50);else if(im){const r=Math.min(480/im.width,85/im.height,1);x.drawImage(im,M+250,top,im.width*r,im.height*r)}x.fillRect(M+230,top+86,W-2*M-230,1.5);y=top+110}
+      if(S.gov){y+=10;P('Este termo será assinado eletronicamente pelo Assinador Gov.br, dispensadas assinaturas e rubricas manuscritas.',{s:22})}
+      ranges.push([st,pages.length,p.id]);
+    }
+    ranges.forEach(([a,b,pid])=>{const rub=S.gov?[]:[...PO.map(([pp,pi])=>imgs['p'+pi]),imgs[pid]].filter(Boolean);for(let i=a;i<b;i++){const g=pages[i].getContext('2d');g.fillStyle='#000';g.textBaseline='top';g.textAlign='left';g.font='italic 25px "Times New Roman",serif';if(!S.gov)g.fillText('Rubricas:',M,H-135);const sp=Math.min(130,(W-2*M-140)/Math.max(1,rub.length));rub.forEach((im,j)=>{const r=Math.min((sp-12)/im.width,60/im.height,1);g.drawImage(im,M+140+j*sp,H-150,im.width*r,im.height*r)});g.textAlign='center';g.font='24px Arial';g.fillText(`Página ${i-a+1} de ${b-a}`,W/2,H-62);g.textAlign='right';g.font='17px Arial';g.fillStyle='#666';g.fillText('app v'+VERSAO,W-M,H-56);g.fillStyle='#000'}});
+    return pages;
   }
   np();
   if(mode=='anexo'){
@@ -678,6 +699,7 @@ async function gerar(){
     let blob;const pages=await render('auto');
     for(const q of [.8,.68,.58,.48,.38,.28]){blob=await toPdf(pages,q);if(blob.size<=LIM)break}
     OUT.push({name:`${AUTO()?'Auto':'Relatorio'}_${fbase()}.pdf`,blob});
+    if(DCM()&&S.dec.on=='s'&&S.ident.some(z=>z.papel=='decl'&&z.nome.trim())){const dp=await render('decl');let b2;for(const q of [.8,.68,.58,.48,.38,.28]){b2=await toPdf(dp,q);if(b2.size<=LIM)break}OUT.push({name:`Termos_Declaracoes_${fbase()}.pdf`,blob:b2})}
     const A=await dbAll();
     if(A.length||(MOD().proc&&S.ck.on&&Object.values(S.ck.it).some(o=>o&&(o.v||(o.obs||'').trim())))){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
@@ -763,7 +785,7 @@ async function gravar(){
     const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
     await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
     const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
-    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
+    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();if(PCK())renderDC();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
 }
@@ -933,7 +955,7 @@ async function lerDoc(files,targetId){
   if(!p){p=newId();if(S.ident.length==1&&!S.ident[0].nome.trim()&&!S.ident[0].doc)S.ident=[];S.ident.push(p)}
   const R={nome:'nome',doc:'CPF/CNPJ',rg:'RG',nasc:'nascimento',natural:'local de nascimento',filiacao:'filiação',end:'endereço',tel:'telefone',email:'e-mail'},got=[];
   Object.keys(R).forEach(k=>{if(d[k]&&!p[k]){p[k]=d[k];got.push(R[k])}});
-  save();if(AUTO())renderIdent();else if(VIST()){renderEmpresa();renderPessoas();if(MOD().quest)renderQ()}
+  save();if(AUTO())renderIdent();else if(VIST()){renderEmpresa();renderPessoas();if(MOD().quest)renderQ()}else if(PCK())renderDC();
   try{const before=(await dbAll()).length;await addFiles(files);const A=await dbAll();A.slice(before).forEach(a=>{a.desc=`Documento de identificação de ${p.nome||'identificado'}.`;dbPut(a)})}catch{}
   alert(got.length?'Preenchido: '+got.join(', ')+'. Confira os dados antes de seguir. A foto foi incluída nos anexos.':'Não identifiquei dados legíveis. Tente com mais luz, documento reto e sem reflexo.');
 }
@@ -1494,6 +1516,7 @@ function pendK(){
   const nr=allQ().filter(q=>!q.sec.excl&&!P0.ans[q.k]).length;if(nr)add(`${nr} item(ns) sem resposta (não aparecerão no PDF).`);
   allQ().forEach(q=>{if(P0.ans[q.k]=='n'&&!q.sec.table&&!(P0.jus[q.k]||'').trim())add(`Item ${q.id}: resposta NÃO sem justificativa.`)});
   if(!P0.res)add('Informe o resultado (aprovação ou reprovação).',1);
+  if(DCM()&&S.dec.on=='s'){const DL=declL().map(z=>z[0]);if(!DL.length)add('Declarações: nenhum declarante incluído.',1);DL.forEach((d,n)=>{const nm=d.nome.trim()||'Declarante '+(n+1);if(!d.nome.trim())add(`Declarante ${n+1}: informe o nome.`,1);if(!dig(d.doc))add(`${nm}: sem CPF.`,1);if(!(d.termo||'').trim())add(`${nm}: texto do termo em branco.`,1);if(!S.gov&&!S.sig[d.id])add(`${nm}: sem assinatura no termo.`,1)})}
   const rp=S.ident.find(p=>p.papel=='rep')||{};if(!(rp.nome||'').trim())add('Informe o representante da empresa (ciente).',1);else if(!dig(rp.doc))add('Representante da empresa sem CPF.',1);
   if(!S.pol.some(p=>p.nome.trim()))add('Equipe policial sem nomes.',1);
   if(!S.gov)signers().filter(s=>!S.sig[s.key]).forEach(s=>add(`Sem assinatura: ${s.who}.`,1));
@@ -1510,6 +1533,72 @@ function parseVeh(t){
   m(/TRANSP\.?\s*N[ºo°]?\s*:?\s*(\d+)/i,'transp');m(/TRANSP\.?\s*N[^\n]*?VALIDADE\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i,'transpval');
   m(/VISTORIA ANTERIOR\s*N[ºo°]?\s*:?\s*(\d+)/i,'ant');m(/VISTORIA ANTERIOR[^\n]*?VALIDADE\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i,'antval');
   return o;
+}
+
+
+/* ===== DECLARAÇÕES DOS SÓCIOS (ART. 22) – FISCALIZAÇÕES DE PROCESSO ===== */
+let DCN='';
+const DCM=()=>PCK()&&MOD().form!='veh';
+const DQ=['Sócio(a)','Sócio(a) ingressante','Proprietário(a)','Administrador(a)','Representante de empresa estrangeira'];
+const CARGOS={APF:'Agente de Polícia Federal',EPF:'Escrivão de Polícia Federal',PPF:'Papiloscopista Policial Federal',DPF:'Delegado de Polícia Federal'};
+const DROT=[
+ ['Perguntas do art. 22 (sempre)',['Qual a atividade econômica exercida anteriormente? Desde quando e por quanto tempo?','Qual a origem dos recursos financeiros para a formação do capital social da empresa (vinculando-os às quotas integralizadas)?','Teve participação anterior ou atual em empresa de segurança privada cancelada, encerrada ou extinta, como sócio, diretor, administrador ou proprietário? Qual empresa, quando e em que função?','Quais as razões pelas quais a empresa anterior foi cancelada, encerrada ou extinta?','Possui dívida fiscal, tributária, trabalhista, previdenciária ou em cartório de protesto de títulos em seu nome? Quais e em que situação?','Já foi processado ou condenado criminalmente? Por qual motivo e em que situação está o processo?','Está impedido, por lei ou condenação criminal, de exercer a administração da sociedade?','Algum outro dado considerado útil a ser informado?']],
+ ['Se houver compra de quotas ou ingresso de sócio',['Qual o percentual e o valor das quotas adquiridas?','Qual a forma de pagamento? Foi à vista?','Há contrato de compra e venda assinado pelas partes?','Como comprova a origem dos recursos (IRPF, extratos bancários, outros)?','O capital foi integralizado? Como e quando?']],
+ ['Se os recursos vierem de empréstimo, doação ou de outra empresa',['De quem? Qual o valor e a relação com o declarante?','Há contrato ou comprovante? Quais as condições de pagamento?','Qual o objetivo do empréstimo ou da doação?']],
+ ['Se houver bens na integralização do capital',['Quais bens? Como comprova a posse ou a propriedade?','Qual a relação dos bens com a atividade da empresa?']],
+ ['Renda, outras empresas e administração',['Qual a renda mensal atual e de que fonte?','Participa de outras empresas? Quais, com que percentual e valor?','Quem irá administrar a empresa e acompanhar a atividade no dia a dia?']]];
+const declL=()=>S.ident.map((p,i)=>[p,i]).filter(([p])=>p.papel=='decl');
+function dcLocalPadrao(){const h=S.proc.hdr,c=cidadeDoc();return `na sede da empresa ${h.razao||'(razão social)'}${c?', na cidade de '+c:''}${h.end?', à '+h.end:''}`}
+function renderDC(){
+  const el=$('dcl');if(!el)return;const on=S.dec.on;
+  let h=`<p class="note">Art. 22 da IN DG/PF nº 340/2026: na abertura da empresa ou no ingresso de sócio, ouvir sócios, proprietários e administradores.</p>
+  <div class="fq"><div class="ql"><b>Ouvir sócios ou administradores em declarações?</b></div><div class="chips"><label class="chip"><input type="radio" name="dec.on" data-k="dec.on" value="s" ${on=='s'?'checked':''}>Sim</label><label class="chip"><input type="radio" name="dec.on" data-k="dec.on" value="n" ${on=='n'?'checked':''}>Não</label></div></div>`;
+  if(on!='s'){el.innerHTML=h;return}
+  if(!S.dec.local)S.dec.local=dcLocalPadrao();
+  h+=`<label>Local da oitiva (como constará no termo)<textarea rows="3" data-k="dec.local">${esc(S.dec.local)}</textarea></label>
+  <details class="note" style="margin:10px 0"><summary><b>Como fazer</b></summary><ol style="padding-left:20px"><li>Qualifique o declarante (o documento pode ser lido pela câmera).</li><li>Grave as declarações, usando as perguntas sugeridas como guia.</li><li>Envie o áudio para o gravador do celular e cole a transcrição.</li><li>Copie o pedido para o Copilot e cole a resposta em “Texto do termo”.</li><li>O declarante assina na tela. O termo sai em PDF próprio, com todos os ouvidos.</li></ol></details>`;
+  h+=declL().map(([p,i],n)=>{
+    const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')),f=p.sx=='f';
+    const T=(k,l,ex='')=>`<label>${l}<input data-k="ident.${i}.${k}" value="${esc(p[k]||'')}" ${ex}></label>`;
+    return `<fieldset><legend>Declarante ${n+1}${p.nome?' – '+esc(p.nome):''}</legend>
+    <button class="sec" data-ocr="${p.id}" style="width:100%">📷 Ler documento</button>
+    <label>Qualidade<select data-k="ident.${i}.qual">${DQ.map(q=>`<option ${p.qual==q?'selected':''}>${q}</option>`).join('')}</select></label>
+    <div class="fq"><div class="ql">Redação do termo</div><div class="chips"><label class="chip"><input type="radio" name="ident.${i}.sx" data-k="ident.${i}.sx" value="m" ${!f?'checked':''}>Masculino</label><label class="chip"><input type="radio" name="ident.${i}.sx" data-k="ident.${i}.sx" value="f" ${f?'checked':''}>Feminino</label></div></div>
+    ${T('nome','Nome completo')}${T('nac','Nacionalidade',`placeholder="${f?'brasileira':'brasileiro'}"`)}${T('ec','Estado civil')}${T('prof','Profissão')}${T('rg','RG (com órgão emissor)')}
+    <label>CPF (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
+    ${T('filiacao','Filiação (mãe e pai)')}${T('nasc','Data de nascimento','inputmode="numeric" placeholder="dd/mm/aaaa"')}${T('natural','Naturalidade (cidade/UF)')}${T('end','Endereço')}${T('tel','Telefone','type="tel"')}
+    <details style="margin-top:10px"><summary class="note"><b>Perguntas sugeridas</b></summary>${DROT.map(([g,qs])=>`<p class="note" style="margin:8px 0 2px"><b>${esc(g)}</b></p><ul style="padding-left:20px;margin:0;font-size:15px">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</details>
+    <button class="big" data-qrec="${p.id}" style="margin-top:10px">${mr&&RECID==p.id?'⏹ Parar gravação':'🎙 Gravar declarações'}</button>
+    ${au.map(a=>`<p class="note">${esc(a.name)}</p><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')||'<p class="note">Nenhuma gravação vinculada.</p>'}
+    <label>Transcrição (cole aqui)<textarea rows="5" data-k="ident.${i}.trans">${esc(p.trans||'')}</textarea></label>
+    <button class="sec" data-dccp="${p.id}" style="width:100%">📋 Copiar pedido para o Copilot</button>
+    <label>Texto do termo (resposta do Copilot – o que vem após “que declarou:”)<textarea rows="7" data-k="ident.${i}.termo" placeholder="QUE, ...; QUE, ...">${esc(p.termo||'')}</textarea></label>
+    ${S.gov?'<p class="note">Assinatura do declarante pelo Gov.br.</p>':`<div class="ql" style="margin-top:10px">Assinatura do declarante</div><canvas class="pad" data-sig="${p.id}" width="700" height="260"></canvas><span class="v">${S.sig[p.id]?'✓ assinado':''}</span><button class="sec" data-clr="${p.id}">Limpar</button>`}
+    <button class="del" data-delid="${p.id}">Remover declarante</button></fieldset>`}).join('');
+  h+=`<button class="big" data-dcadd="1">+ Adicionar declarante</button>`;
+  el.innerHTML=h;el.querySelectorAll('.pad').forEach(initPad);
+}
+function dcPrompt(id){
+  const p=S.ident.find(z=>z.id==id);if(!p)return;
+  if(!(p.trans||'').trim()){alert('Cole primeiro a transcrição das declarações.');return}
+  const f=p.sx=='f',h=S.proc.hdr;
+  const t=`Formate as declarações abaixo como o corpo de um TERMO DE DECLARAÇÕES da Polícia Federal (oitiva de sócio ou administrador, art. 22 da IN DG/PF nº 340/2026).
+Regras:
+- Texto corrido, em terceira pessoa, com cada informação iniciada por "QUE," e separada por ponto e vírgula, terminando com ponto final.
+- Linguagem formal e objetiva; corrija vícios da fala sem alterar o sentido.
+- Não invente informações; preserve exatamente nomes, valores, percentuais, datas e empresas citados.
+- Contemple, quando tratados: atividade econômica anterior; origem dos recursos do capital social, vinculando-os às quotas; participação anterior ou atual em empresa de segurança privada cancelada, encerrada ou extinta, e as razões; dívidas fiscais, tributárias, trabalhistas, previdenciárias ou protestos; processos ou condenações criminais; impedimento para administrar a sociedade; outros esclarecimentos.
+- Registre as negativas de forma expressa (ex.: "QUE, não possui dívida fiscal...").
+- Use o gênero ${f?'feminino (a declarante)':'masculino (o declarante)'}.
+- Não inclua título, qualificação, local, data nem assinaturas: responda somente com o texto que vem após "que declarou:".
+
+Declarante: ${p.nome||'(nome)'} – ${p.qual||'Sócio(a)'}
+Empresa: ${h.razao||''}${h.cnpj?' – CNPJ '+h.cnpj:''}
+Processo: ${h.proc||''}
+
+Transcrição:
+${p.trans.trim()}`;
+  (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot e traga a resposta para “Texto do termo”.')).catch(()=>prompt('Copie o texto:',t));
 }
 
 function showVer(){$('vtit').textContent=`Versão ${VERSAO} (${VDATA})`;$('vlist').innerHTML=NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('');$('vmod').hidden=false}
