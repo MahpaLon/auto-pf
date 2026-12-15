@@ -180,8 +180,10 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='0.9.5',VDATA='07/12/2026';
+const VERSAO='0.9.7',VDATA='07/12/2026';
 const NOVIDADES=[
+ ['0.9.7','Atividade clandestina: Termo de Entrevista por entrevistado (qualificação do modelo oficial, transcrição, pedido ao Copilot no estilo “QUE,”, cientificação e assinatura), incluído no PDF de anexos; o auto mantém o resumo. Instituição financeira: entrevistas opcionais (vigilantes, supervisor, gerente, funcionários) com roteiro sugerido e gravação, no passo dos itens complementares.'],
+ ['0.9.6','Entrevistas na atividade clandestina e nas fiscalizações de ofício: ao marcar a pessoa como entrevistada, o cartão mostra a vinculação ao fato, o botão de gravar e um roteiro sugerido de perguntas conforme o papel da pessoa (executor, prestador, contratante, organizador, vigilante, gestor etc.).'],
  ['0.9.5','Fiscalizações de processo: oitiva opcional de sócios e administradores (art. 22), com perguntas sugeridas, gravação, pedido pronto para o Copilot formatar o termo, assinatura do declarante e PDF próprio de Termos de Declarações com todos os ouvidos.'],
  ['0.9.4','Local de guarda: porta de aço e fechadura especial reunidas em um único item, como no art. 7º, § 1º, da IN.'],
  ['0.9.3','Relatórios de processo restritos aos campos do relatório oficial: sem ressalva sobre internet, sem data final e sem referências a anexos. Os anexos e a verificação dos arts. 168 a 171 passam a sair só no PDF de anexos, como complemento da equipe.'],
@@ -275,9 +277,6 @@ function renderIdent(){
   const cad=JSON.parse(localStorage.getItem('cad')||'{}');
   $('cadn').innerHTML=Object.values(cad).map(c=>`<option value="${esc(c.nome)}">`).join('');
 }
-function renderEnt(){
-  const l=entrev();$('entl').innerHTML=l.length?l.map(p=>`<div class="row"><input type="checkbox" id="e${p.id}" data-k="ident.${S.ident.indexOf(p)}.ent" ${p.ent?'checked':''}><label for="e${p.id}">${esc(nameOf(p.id))}</label></div>`).join(''):'<p class="note">Informe os identificados primeiro.</p>';
-}
 function renderItens(){
   $('itl').innerHTML=!S.arrec?'<p class="note">Sem arrecadação, o auto registrará que nada foi arrecadado por não terem sido localizados materiais utilizados na atividade clandestina.</p>':
   S.itens.map((t,i)=>`<fieldset><legend>Item ${i+1}</legend>
@@ -339,7 +338,7 @@ function show(n){
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.dataset.s==id));
   $('stn').textContent=`${step+1}/${L.length} · ${STN()[step]}`;$('bar').firstChild.style.width=((step+1)/L.length*100)+'%';
   $('prev').style.visibility=step?'visible':'hidden';$('next').style.display=last?'none':'block';$('prev').style.flex=last?'1':'';
-  const R={'1':renderIdent,'2':renderEnt,'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid,v3:renderEnq,f0:renderPA,f1:renderPB,f2:renderPC,f3:renderPR,k1:renderK1,k3:renderK3,ck:renderCK,dc:()=>dbAll().then(a=>{ANX=a;renderDC()})}[id];if(R)R();
+  const R={'1':renderIdent,'2':()=>dbAll().then(a=>{ANX=a;renderEnt()}),'3':renderAnx,'4':renderItens,'5':renderPol,'6':renderSig,v0:renderV0,v1:renderPessoas,v2:renderEvid,v3:renderEnq,f0:renderPA,f1:renderPB,f2:renderPC,f3:renderPR,k1:renderK1,k3:renderK3,ck:renderCK,dc:()=>dbAll().then(a=>{ANX=a;renderDC()})}[id];if(R)R();
   if(id=='2'&&MOD().quest)dbAll().then(a=>{ANX=a;renderQ()});
   if(id=='6')renderFin();
   scrollTo(0,0);
@@ -351,12 +350,12 @@ function fill(){
 }
 
 document.addEventListener('input',e=>{
-  const el=e.target,k=el.dataset.k;if(el.dataset.lnk){toggleLnk(el.dataset.lnk,el.checked);save();return}if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();if(el.dataset.c=='sigla')setNum();return}
+  const el=e.target,k=el.dataset.k;if(el.dataset.lnk){toggleLnk(el.dataset.lnk,el.checked);save();if(SEC()[step]=='2')renderEnt();return}if(el.dataset.c){CFG[el.dataset.c]=el.value;saveCfg();if(el.dataset.c=='sigla')setNum();return}
   if(el.dataset.a){const[aid,f]=el.dataset.a.split('.'),a=ANX.find(z=>z.id==aid);if(a){if(f=='ent'){const old=a.ent;a.ent=el.value;setEnt(a,old);return}if(f=='ref'){a.ref=el.value;const{_t:_x,...c0}=a;dbPut(c0).then(()=>{renderAnx();refreshRefs()});return}a[f]=el.value;if(f=='quem'&&!a.ent)refreshDesc(a);clearTimeout(a._t);a._t=setTimeout(()=>{const{_t,...c}=a;dbPut(c)},400)}return}if(!k)return;
   set(k,el.type=='checkbox'?el.checked:el.value);
   if('doc' in el.dataset){const s=el.parentNode.querySelector('.v'),t=vdoc(el.value);s.textContent=t;s.className='v '+(t.startsWith('⚠')?'w':'')}
   if(k=='arrec')renderItens();
-  if(/\.rel$/.test(k)&&VIST())renderPessoas();if(k=='qon')renderQ();if(/^proc\.itens\.\w+\.conf$/.test(k))renderPB();if(/^proc\.comp\.\w+\.conf$/.test(k))renderPC();if(k=='proc.res.tipo')renderPR();if(k=='ck.on')renderCK();if(k=='dec.on')renderDC();if(/^ident\.\d+\.sx$/.test(k))renderDC();if(/^ck\.it\.\d+\.v$/.test(k)){const lg=el.closest('fieldset').querySelector('legend');if(lg)lg.textContent=lg.textContent.replace(/ · ✓$/,'')+(el.checked?' · ✓':'')}if(k=='proc.hdr.proc')setNum();if(k=='vloc.tipo')renderVloc();if(/^evid\.\d+\.arrec$/.test(k))renderEvid();if(k=='gov'||k=='test.on'){renderFin();renderSig()}
+  if(/\.rel$/.test(k)&&VIST())renderPessoas();if(k=='qon')renderQ();if(/^ident\.\d+\.(ent|rel|te|trec|arma|q\.[^.]+)$/.test(k)&&SEC()[step]=='2')renderEnt();if(IFM()&&(k=='proc.ient'||/^ident\.\d+\.rel$/.test(k)))renderPC();if(/^proc\.itens\.\w+\.conf$/.test(k))renderPB();if(/^proc\.comp\.\w+\.conf$/.test(k))renderPC();if(k=='proc.res.tipo')renderPR();if(k=='ck.on')renderCK();if(k=='dec.on')renderDC();if(/^ident\.\d+\.sx$/.test(k))renderDC();if(/^ck\.it\.\d+\.v$/.test(k)){const lg=el.closest('fieldset').querySelector('legend');if(lg)lg.textContent=lg.textContent.replace(/ · ✓$/,'')+(el.checked?' · ✓':'')}if(k=='proc.hdr.proc')setNum();if(k=='vloc.tipo')renderVloc();if(/^evid\.\d+\.arrec$/.test(k))renderEvid();if(k=='gov'||k=='test.on'){renderFin();renderSig()}
   save();
 });
 document.addEventListener('change',e=>{
@@ -369,7 +368,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id=='next')show(step+1);else if(b.id=='prev')show(step-1);
   else if(b.id=='addid'){S.ident.push(newId());renderIdent();scrollTo(0,document.body.scrollHeight)}
-  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});if(VIST())renderPessoas();if(MOD().quest)renderQ();if(PCK())renderDC()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
+  else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});if(VIST())renderPessoas();if(MOD().quest)renderQ();if(PCK())renderDC();if(IFM())renderPC()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
   else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
   else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
   else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:CFG.cargo});renderPol()}
@@ -416,6 +415,8 @@ document.addEventListener('click',e=>{
   else if(d.qrec)qRec(d.qrec,b);
   else if(d.dcadd){S.ident.push({...newId(),papel:'decl',qual:'Sócio(a)',sx:'m'});save();renderDC();scrollTo(0,document.body.scrollHeight)}
   else if(d.dccp)dcPrompt(d.dccp);
+  else if(d.tecp)teCopy(d.tecp);
+  else if(d.ifadd){S.ident.push({...newId(),papel:'entIF'});save();renderPC()}
   else if(d.ver)showVer();
   else if(d.vclose)$('vmod').hidden=true;
   else if(b.id=='bnew'){if(confirm('Apagar o rascunho atual e voltar ao menu?')){S=fresh();Q=QPAD;save();dbClr();fill();openHome()}}
@@ -453,7 +454,7 @@ const W=1240,H=1754,M=90,FS=27,LH=38,FOOT=170;
 const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 async function render(mode='auto'){
-  const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
+  let TTL='';const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
   const emb=CFG.emb?await loadImg(CFG.emb):null;
   const pages=[];let x,y;
   const font=(b,s=FS)=>x.font=`${b?'bold ':''}${s}px Arial, Helvetica, sans-serif`;
@@ -461,7 +462,7 @@ async function render(mode='auto'){
     const c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
     y=60;if(emb&&!cm){const r=120/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,120);y+=135}x.font='22px "Times New Roman",serif';
     [CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean).slice(0,cm?3:5).forEach(t=>{x.fillText(t,W/2,y);y+=28});
-    y+=24;font(1,31);x.fillText(mode=='decl'?'TERMO DE DECLARAÇÕES':MOD().titulo,W/2,y);y+=42;{const sb=mode=='decl'?DCN:MOD().sub;if(sb){font(mode=='decl'?1:0,26);x.fillText(sb,W/2,y);y+=36}}
+    y+=24;font(1,31);x.fillText(TTL||(mode=='decl'?'TERMO DE DECLARAÇÕES':MOD().titulo),W/2,y);y+=42;{const sb=(TTL||mode=='decl')?DCN:MOD().sub;if(sb){font((TTL||mode=='decl')?1:0,26);x.fillText(sb,W/2,y);y+=36}}
     font(0,28);x.fillText((MOD().proc?'Processo GESP nº '+(S.proc.hdr.proc||'—'):'nº '+NUM())+(mode=='anexo'?' – ANEXOS':''),W/2,y);y+=60;x.textAlign='left';
   }
   const wrap=(t,w)=>{const o=[];o.last=new Set();String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt});o.last.add(o.length);o.push(l)});return o};
@@ -479,6 +480,27 @@ async function render(mode='auto'){
       const im=S.gov?null:imgs[s.key];
       if(s.recusou)x.fillText('Recusou-se a assinar',M+700,top+30);else if(S.gov)x.fillText('Assinatura eletrônica (Gov.br)',M+700,top+30);else if(im){const r=Math.min(430/im.width,95/im.height,1);x.drawImage(im,M+700,top,im.width*r,im.height*r)}
       x.fillRect(M+690,top+100,W-2*M-690,1.5);y+=118});
+  }
+  function teAnnex(){
+    const L=ids().filter(p=>p.ent&&p.te);if(!L.length)return;
+    const d0=new Date(),dt=`${String(d0.getDate()).padStart(2,'0')} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}`,PO=S.pol.map((pp,i)=>[pp,i]).filter(([pp])=>pp.nome.trim()),cw=(W-2*M)/2;
+    L.forEach(p=>{
+      TTL='TERMO DE ENTREVISTA';DCN=p.nome.toUpperCase();np();const f=p.sx=='f',n=ids().indexOf(p)+1;
+      P(`Entrevista vinculada ao Auto nº ${NUM()} (Identificado ${n}), realizada durante a fiscalização mediante gravação consentida, perante os policiais federais abaixo assinados.`,{s:24,g:8});
+      KV('Nome:',p.nome);if(p.rg)KV('RG:',p.rg);KV('CPF:',p.doc?fmt(p.doc):'não informado');
+      if(p.nasc||p.natural)KV('Data e local de nascimento:',[p.nasc,p.natural].filter(Boolean).join(', em '));if(p.filiacao)KV('Filiação:',p.filiacao);
+      if(p.end)KV('Endereço:',p.end);if(p.tel||p.email)KV('Telefone / e-mail:',[p.tel,p.email].filter(Boolean).join(' / '));
+      if(p.prof)KV('Profissão:',p.prof);if(p.cnv||p.cnvval)KV('Se vigilante – CNV:',[p.cnv,p.cnvval?'validade '+p.cnvval:''].filter(Boolean).join(' – '));
+      if(p.emp)KV('Empresa contratante:',p.emp);if(p.empend)KV('Endereço da empresa:',p.empend);
+      if(p.ctps)KV('Registro em CTPS:',(p.ctps=='s'?'Sim':'Não')+(p.func?' – função: '+p.func:''));else if(p.func)KV('Função:',p.func);
+      {const es=p.estab||S.local,ee=p.estabend||S.end;if(es||ee)KV('Trabalhando no estabelecimento:',[es,ee?'situado na '+ee:''].filter(Boolean).join(', '))}
+      if(p.arma)KV('Porta arma:',p.arma=='s'?['Sim',p.armatipo?'tipo: '+p.armatipo:'',p.armaprop?'propriedade de: '+p.armaprop:''].filter(Boolean).join(' – '):'Não');
+      y+=8;P('DECLARA QUE:',{b:1,g:4});P((p.termo||'').trim()||'[texto da entrevista não preenchido]');
+      if(tcOf(p))P(`${f?'A entrevistada fica cientificada':'O entrevistado fica cientificado'} neste ato de que não poderá prestar serviço de vigilância até que faça o curso de formação e seja ${f?'contratada':'contratado'} por empresa autorizada pela Polícia Federal.`);
+      const C=[{im:p.trec?null:imgs['te'+p.id],rec:p.trec,l:[p.nome,f?'Entrevistada':'Entrevistado',p.doc?'CPF '+fmt(p.doc):'']},...PO.map(([pp,pi])=>({im:imgs['p'+pi],l:[pp.nome,CARGOS[(pp.cargo||'').toUpperCase()]||pp.cargo||'Policial Federal',pp.mat?'Matrícula '+pp.mat:'']}))],c3=(W-2*M)/3;
+      y+=8;need(LH*2+200);font(0,FS);x.textAlign='right';x.fillText(`${cidadeDoc()?cidadeDoc()+', ':''}${dt}.`,W-M,y);x.textAlign='left';y+=LH*1.5;
+      for(let k=0;k<C.length;k+=3){need(200);const top=y;C.slice(k,k+3).forEach((c,j)=>{const cx=M+j*c3+c3/2;if(c.rec){font(0,22);x.textAlign='center';x.fillText('Recusou-se a assinar',cx,top+50)}else if(c.im){const r=Math.min(300/c.im.width,80/c.im.height,1);x.drawImage(c.im,cx-c.im.width*r/2,top,c.im.width*r,c.im.height*r)}x.fillStyle='#000';x.fillRect(cx-170,top+86,340,1.5);font(0,22);x.textAlign='center';c.l.filter(Boolean).forEach((t,n)=>x.fillText(wrap(t,330)[0]||'',cx,top+94+n*27));x.textAlign='left'});y=top+190}
+    });TTL='';
   }
   if(mode=='decl'){
     const L=S.ident.filter(z=>z.papel=='decl'&&z.nome.trim()),d0=new Date(),PO=S.pol.map((pp,i)=>[pp,i]).filter(([pp])=>pp.nome.trim()),ranges=[];
@@ -522,6 +544,7 @@ async function render(mode='auto'){
       }
     }
     if(MOD().proc)ckAnnex(A);
+    if(AUTO())teAnnex();
     foot();return pages;
   }
   function TB(cols,rows,ws){const lh=32;const draw=(cells,b)=>{font(b,24);const ls=cells.map((c,i)=>wrap(c,ws[i]-18));const hh=Math.max(...ls.map(l=>l.length))*lh+14;need(hh);let cx=M;x.strokeStyle='#000';x.lineWidth=1.5;cells.forEach((c,i)=>{x.strokeRect(cx,y,ws[i],hh);font(b,24);x.textAlign='left';ls[i].forEach((l,j)=>x.fillText(l,cx+9,y+8+j*lh));cx+=ws[i]});y+=hh};draw(cols,1);rows.forEach(r=>draw(r,0));y+=16}
@@ -638,7 +661,7 @@ async function render(mode='auto'){
   Hd('4. TERMO DE ENTREVISTA GRAVADA');
   const en=L.map((p,i)=>p.ent?`Identificado ${i+1}`:'').filter(Boolean);
   if(en.length){P('Pessoas entrevistadas: '+en.join(', ')+'.');
-  P('As pessoas acima indicadas foram entrevistadas durante a fiscalização, mediante gravação consentida. A gravação destina-se ao registro das informações prestadas e à instrução do procedimento administrativo. Seu conteúdo será transcrito de forma resumida, disponibilizado digitalmente aos interessados e juntado aos autos dos processos decorrentes dos respectivos Autos de Constatação de Infração, no sistema GESP da Polícia Federal. A assinatura constante da seção final de Notificação e Ciência abrange a ciência e o consentimento quanto à gravação e à destinação informada, dispensada assinatura específica neste registro.')}
+  P('As pessoas acima indicadas foram entrevistadas durante a fiscalização, mediante gravação consentida. A gravação destina-se ao registro das informações prestadas e à instrução do procedimento administrativo. Seu conteúdo será transcrito de forma resumida, disponibilizado digitalmente aos interessados e juntado aos autos dos processos decorrentes dos respectivos Autos de Constatação de Infração, no sistema GESP da Polícia Federal. A assinatura constante da seção final de Notificação e Ciência abrange a ciência e o consentimento quanto à gravação e à destinação informada, dispensada assinatura específica neste registro.');const tl=L.map((p,i)=>p.ent&&p.te?`Identificado ${i+1}`:'').filter(Boolean);if(tl.length)P('O'+(tl.length>1?'s termos':' termo')+' de entrevista de '+tl.join(', ')+(tl.length>1?' integram':' integra')+' o documento de anexos deste auto.')}
   else P('Não foram realizadas entrevistas gravadas.');
   if(AUTO()){
   Hd('5. ARRECADAÇÃO DE MATERIAIS');
@@ -701,7 +724,7 @@ async function gerar(){
     OUT.push({name:`${AUTO()?'Auto':'Relatorio'}_${fbase()}.pdf`,blob});
     if(DCM()&&S.dec.on=='s'&&S.ident.some(z=>z.papel=='decl'&&z.nome.trim())){const dp=await render('decl');let b2;for(const q of [.8,.68,.58,.48,.38,.28]){b2=await toPdf(dp,q);if(b2.size<=LIM)break}OUT.push({name:`Termos_Declaracoes_${fbase()}.pdf`,blob:b2})}
     const A=await dbAll();
-    if(A.length||(MOD().proc&&S.ck.on&&Object.values(S.ck.it).some(o=>o&&(o.v||(o.obs||'').trim())))){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
+    if(A.length||(AUTO()&&ids().some(p=>p.ent&&p.te))||(MOD().proc&&S.ck.on&&Object.values(S.ck.it).some(o=>o&&(o.v||(o.obs||'').trim())))){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
     const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,rg:p.rg,nasc:p.nasc,natural:p.natural,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
     out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O documento passou de 1,5 MB.</p>':'')+(S.gov?'<p class="note"><b>Assinatura Gov.br:</b> abra o Assinador Gov.br, entre com a conta (nível prata ou ouro), envie o PDF e assine. As pessoas assinam em sequência, cada uma sobre o arquivo já assinado pela anterior. Sem internet agora, compartilhe o PDF e assine na primeira oportunidade.</p><a href="https://assinador.iti.br" target="_blank" rel="noopener">Abrir o Assinador Gov.br</a>':'');
@@ -785,7 +808,7 @@ async function gravar(){
     const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
     await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
     const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
-    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();if(PCK())renderDC();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
+    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();else renderEnt();if(IFM())renderPC();if(PCK())renderDC();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
 }
@@ -1058,6 +1081,7 @@ function pend(){
     if(!ids().length)add('Nenhum identificado informado.',1);
     ids().forEach((p,i)=>{if(!dig(p.doc))add(`Identificado ${i+1} (${p.nome}): sem CPF/CNPJ.`,1);else if(!vd(p.doc))add(`Identificado ${i+1} (${p.nome}): CPF/CNPJ inválido.`,1);if(!Q.some(q=>p.q[q]))add(`Identificado ${i+1} (${p.nome}): sem qualidade marcada.`)});
     if(!S.fatos.trim())add('Descrição dos fatos em branco.',1);
+    ids().filter(p=>p.ent&&p.te).forEach(p=>{if(!(p.termo||'').trim())add(`${p.nome}: texto do termo de entrevista em branco.`,1);if(!p.trec&&!S.sig['te'+p.id])add(`${p.nome}: termo de entrevista sem assinatura.`)});
   }else{
     const em=S.ident.find(p=>p.papel=='empresa')||{},PS=pessoasV().filter(p=>p.nome.trim());
     if(!(em.nome||'').trim())add('Informe o nome da empresa fiscalizada.',1);
@@ -1231,7 +1255,7 @@ function itemCard(it,grp){
 async function renderPB(){const el=$('pbl');if(!el)return;ANX=await dbAll();
   el.innerHTML=(S.proc.plano.x?`<details><summary class="note">Outros dados do plano lidos do arquivo original</summary><textarea rows="5" data-k="proc.plano.x">${esc(S.proc.plano.x)}</textarea></details>`:'')+PI.map(i=>itemCard(i,'itens')).join('')}
 async function renderPC(){const el=$('pcl');if(!el)return;ANX=await dbAll();const v=S.proc.vig;
-  el.innerHTML=PC.map(i=>itemCard(i,'comp')).join('')+`<fieldset><legend>Irregularidades por vigilante</legend><p class="note">Em vez de repetir o vigilante em cada item, liste aqui os itens não cumpridos.</p>${v.map((r,j)=>`<label>Nome do vigilante<input data-k="proc.vig.${j}.nome" value="${esc(r.nome)}"></label><label>CPF<input inputmode="numeric" data-k="proc.vig.${j}.cpf" data-doc value="${esc(r.cpf)}"><span class="v">${r.cpf?vdoc(r.cpf):''}</span></label><label>Item<select data-k="proc.vig.${j}.item"><option value="">—</option>${PC.map(i=>`<option value="${i.n}" ${r.item==i.n?'selected':''}>${i.n.toUpperCase()} – ${esc(i.t)}</option>`).join('')}</select></label><label>Irregularidade<input data-k="proc.vig.${j}.irr" value="${esc(r.irr)}"></label><button class="del" data-pvdel="${j}">Remover vigilante</button>`).join('<hr>')}<button class="sec" data-pvadd="1" style="width:100%">+ Adicionar vigilante</button></fieldset><label>Observações gerais dos itens complementares<textarea rows="4" data-k="proc.res.obsc">${esc(S.proc.res.obsc||'')}</textarea></label>`}
+  el.innerHTML=PC.map(i=>itemCard(i,'comp')).join('')+`<fieldset><legend>Irregularidades por vigilante</legend><p class="note">Em vez de repetir o vigilante em cada item, liste aqui os itens não cumpridos.</p>${v.map((r,j)=>`<label>Nome do vigilante<input data-k="proc.vig.${j}.nome" value="${esc(r.nome)}"></label><label>CPF<input inputmode="numeric" data-k="proc.vig.${j}.cpf" data-doc value="${esc(r.cpf)}"><span class="v">${r.cpf?vdoc(r.cpf):''}</span></label><label>Item<select data-k="proc.vig.${j}.item"><option value="">—</option>${PC.map(i=>`<option value="${i.n}" ${r.item==i.n?'selected':''}>${i.n.toUpperCase()} – ${esc(i.t)}</option>`).join('')}</select></label><label>Irregularidade<input data-k="proc.vig.${j}.irr" value="${esc(r.irr)}"></label><button class="del" data-pvdel="${j}">Remover vigilante</button>`).join('<hr>')}<button class="sec" data-pvadd="1" style="width:100%">+ Adicionar vigilante</button></fieldset><label>Observações gerais dos itens complementares<textarea rows="4" data-k="proc.res.obsc">${esc(S.proc.res.obsc||'')}</textarea></label>`+ifEntHTML()}
 function renderPR(){
   const el=$('prl');if(!el)return;const r=S.proc.res,IT=S.proc.itens;
   const ns=PI.filter(i=>(IT[i.n]||{}).conf=='n').length,nc=PI.filter(i=>['c','na'].includes((IT[i.n]||{}).conf)).length;
@@ -1599,6 +1623,179 @@ Processo: ${h.proc||''}
 Transcrição:
 ${p.trans.trim()}`;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot e traga a resposta para “Texto do termo”.')).catch(()=>prompt('Copie o texto:',t));
+}
+
+
+/* ===== ROTEIROS SUGERIDOS DE ENTREVISTA (CLANDESTINA E FISCALIZAÇÕES DE OFÍCIO) ===== */
+const RT_AVISO_A='“Esta entrevista está sendo gravada para registrar as informações prestadas durante a fiscalização e instruir o procedimento administrativo decorrente do Auto de Encerramento. O conteúdo será transcrito de forma resumida, disponibilizado digitalmente aos interessados e juntado aos processos correspondentes no sistema GESP da Polícia Federal. O consentimento com a gravação será confirmado verbalmente e também pela assinatura na seção final de Notificação e Ciência do auto.”';
+const RT_AVISO_V='“Esta entrevista está sendo gravada para registrar as informações prestadas durante a fiscalização e instruir o procedimento administrativo correspondente. O conteúdo será transcrito de forma resumida e juntado ao processo no sistema GESP da Polícia Federal.”';
+const RT_ABRE=()=>[
+ 'Registrar em voz alta: número do '+(AUTO()?'auto':'relatório')+' ('+NUM()+'), local, data e horário, policiais presentes, nome completo e CPF do entrevistado e a qualidade em que é ouvido.',
+ 'Ler o aviso: '+(AUTO()?RT_AVISO_A:RT_AVISO_V),
+ 'Perguntar: “O senhor ou a senhora compreendeu as informações e consente com a gravação desta entrevista?” Em caso de recusa, interromper a gravação.'];
+const RT_ID=['Nome completo, CPF (ou CNPJ), endereço, telefone e e-mail.','Profissão ou função exercida.','Relação com o local, o evento ou o serviço fiscalizado.','Para quem trabalha ou presta serviços (nome da pessoa física ou jurídica).'];
+const RT_FIM=['“Há alguma informação adicional que o senhor ou a senhora considere relevante sobre a contratação, a organização ou a execução da atividade?”','Registrar em voz alta: horário de encerramento, eventual recusa em responder, documentos apresentados ou prometidos, divergências relevantes e eventual falha na gravação.'];
+const RT_ATIV=['Pedir, sem sugerir a resposta: “Descreva exatamente o que o senhor ou a senhora faz durante o serviço.”','Se necessário, esclarecer se faz: controle de entrada e saída de pessoas ou veículos; rondas internas ou externas; observação por câmeras; abordagem ou revista de pessoas e objetos; retirada ou impedimento de entrada de pessoas; separação de brigas; prevenção ou repressão de furtos e outros delitos; acompanhamento de pessoas ou valores; comunicação de ocorrências por rádio, telefone ou aplicativo.','Qual procedimento adota quando alguém é suspeito de ter retirado mercadoria ou outro bem? Usa autoridade ou força física? Quantas vezes já fez isso, em que datas e a quem comunicou?'];
+const RT_EQUIP=['Usa uniforme, camiseta com a inscrição “segurança”, colete, crachá ou outra identificação? Quem forneceu?','Usa rádio, detector de metais, tonfa, cassetete, algemas, cão ou outro equipamento? Quem forneceu e onde ficam guardados?','Porta ou usa arma de fogo? Tipo, número, proprietário, registro e porte (conferir os documentos). Onde a arma fica guardada?','Recebeu treinamento ou orientação para usar os equipamentos? De quem?'];
+const RT_FORM=['Possui curso de formação de vigilante? Quando fez a formação ou a última reciclagem?','Possui CNV? Está válida?','É policial, guarda municipal ou integrante de outra força? Lotação e contato da unidade.','Tem outro vínculo ou trabalha como segurança em outros locais?'];
+const RT={
+ cl_exec:{n:'Quem executa a segurança (vigia, “segurança”, vigilante)',g:[
+  ['Execução da atividade',['O que estava fazendo no momento da fiscalização? Trabalha como vigia ou vigilante no local?','Desde quando trabalha no local? Quem o contratou?','Dias, horários e divisão de turnos ou escala (ex.: 12x36).','Quantas pessoas fazem a mesma atividade com o senhor? Quem dá as orientações, distribui as tarefas e supervisiona?','Quanto ganha, quem paga (nome e local), de que forma e com que periodicidade?','Tem registro em carteira deste trabalho? Com qual função?','Existe contrato, recibo, escala, grupo de mensagens ou outro registro da contratação? Pode mostrar?']],
+  ['Características da atividade',RT_ATIV],['Uniforme, armas e equipamentos',RT_EQUIP],['Formação e vínculo profissional',RT_FORM],
+  ['Ao final',['Cientificar que não poderá prestar serviço de vigilância até concluir o curso de formação e ser contratado por empresa autorizada pela Polícia Federal.']]]},
+ cl_prest:{n:'Prestador do serviço (responsável pela empresa ou pelo serviço clandestino)',g:[
+  ['A empresa e os sócios',['Desde quando é proprietário ou responsável? Razão social, nome fantasia e CNPJ.','Tem sócios? Quem são e qual a relação com eles?','Já trabalhou como vigia ou vigilante? Onde e em que período?']],
+  ['Serviços oferecidos',['Quais atividades a empresa realiza (portaria, segurança desarmada, eventos, rondas, escolta, monitoramento)?','Como divulga os serviços (site, redes sociais, cartões)? Explicar fotos ou postagens com pessoas identificadas como “segurança”, com cassetete, algemas ou armas.','Para quem presta serviço hoje? Listar contratantes, locais e eventos atendidos, com endereço.','Já usou ou usa segurança armada? De quem são as armas?']],
+  ['Pessoal e organização',['Quantas pessoas trabalham na atividade? Como são selecionadas? Exige curso de vigilante ou CNV?','Têm registro em carteira? Com qual função?','Quem organiza escalas e substituições, fornece uniformes e equipamentos e supervisiona os postos?']],
+  ['Contratação e pagamento',['Como os serviços são contratados? Existe contrato, proposta, nota fiscal ou recibo? Pode apresentar?','Quanto cobra, como recebe e como paga as pessoas que executam o serviço?']],
+  ['Conhecimento da norma e antecedentes',['Conhecia a exigência de autorização da Polícia Federal, mesmo para segurança desarmada? O que acreditava antes?','Já foi autuado, notificado ou teve atividade encerrada pela Polícia Federal?','Pretende regularizar a situação perante a Polícia Federal?','Responde ou já respondeu a processo criminal?']],
+  ['Ao final',['Informar o encerramento imediato da atividade e o prazo de 10 dias para defesa, e que a insistência na prática pode gerar responsabilização penal.']]]},
+ cl_cont:{n:'Contratante ou tomador do serviço',g:[
+  ['A contratação',['Quem ofereceu o serviço? Quem negociou e autorizou a contratação?','Desde quando o serviço é prestado e por qual período foi contratado?','Por que contratou segurança? Houve furtos, brigas ou outras ocorrências?','Existe contrato, proposta, recibo, nota fiscal ou mensagens? Pode fornecer cópia?']],
+  ['Execução do serviço',['Quantas pessoas trabalham, em que locais, dias e horários?','O que fazem: controle de acesso, rondas, abordagens, revistas, retirada de pessoas, câmeras?','Quem seleciona e disponibiliza as pessoas, organiza escalas e substituições, fornece uniformes e equipamentos e fiscaliza o serviço?','Usam arma de fogo ou outros equipamentos? De quem são?']],
+  ['Pagamento',['Quem paga, qual o valor e de que forma (por pessoa, por plantão, mensal)?','O pagamento é feito à empresa ou diretamente às pessoas?']],
+  ['Autorização',['Verificou se o prestador tem autorização da Polícia Federal? Como?','Sabe de outros locais ou eventos atendidos pelo mesmo prestador?']],
+  ['Ao final',['Informar a necessidade de contratar empresa autorizada (consulta no site da Polícia Federal) e que poderá responder por desobediência (art. 330 do Código Penal) se contribuir para a continuidade do serviço irregular.']]]},
+ cl_org:{n:'Organizador do evento',g:[
+  ['O evento',['Quem é o responsável pelo evento? Natureza, data, horários e público estimado.','O evento é recorrente? Onde e com que frequência acontece?']],
+  ['Segurança do evento',['Quem contratou a segurança, como e quando? Quem ofereceu o serviço?','Quantos seguranças, em quais funções (revista na entrada, controle de acesso, palco, camarim, contenção) e quem coordena no local?','Usam uniforme, equipamentos ou armas? Quem forneceu?','Há também vigilantes de empresa autorizada? Qual empresa?']],
+  ['Pagamento e documentos',['Valor, forma de pagamento e a quem foi pago.','Existe contrato, proposta, recibo, nota fiscal ou mensagens? Pode apresentar?','Verificou a autorização da Polícia Federal da empresa contratada?','O mesmo prestador atende outros eventos? Quais?']],
+  ['Ao final',['Informar a necessidade de contratar empresa autorizada e a possível responsabilização por desobediência se contribuir para a continuidade do serviço irregular.']]]},
+ cl_outro:{n:'Outra pessoa (testemunha, funcionário, representante do local)',g:[
+  ['O que sabe',['Qual sua relação com o local, o evento ou o serviço?','Quem faz a segurança no local? Desde quando e quantas pessoas?','O que essas pessoas fazem? Já viu abordagens, revistas, retirada de pessoas ou uso de força?','Usam uniforme, equipamentos ou armas?','Sabe quem contratou, quem coordena e quem paga?','Presenciou alguma ocorrência envolvendo os seguranças? Quando?']]]},
+ v_gest:{n:'Sócio, administrador ou responsável pela empresa',g:[
+  ['Atividade e estrutura',['Quais atividades a empresa exerce hoje e em quais locais?','Quantos vigilantes e postos possui atualmente? Os postos foram comunicados no GESP?','Quem supervisiona os postos e como é a comunicação com a base?']],
+  ['Pessoal',['Como controla os prazos de reciclagem e de CNV dos vigilantes?','Há pessoas trabalhando na segurança sem serem vigilantes (porteiros, vigias, “apoio”)? Em quais funções?']],
+  ['Armas, munições e coletes',['Onde ficam guardados? Quem controla a entrega e a devolução nos postos?','Houve perda, furto ou extravio recente? Foi comunicado?']]]},
+ v_gestor:{n:'Gestor ou supervisor de segurança',g:[
+  ['Operação',['Quais postos supervisiona? Com que frequência os visita?','Quantos vigilantes por posto e por turno? Como são feitas as escalas e as coberturas de folga?','Os vigilantes dos postos portam armas? Como é feita a cautela e a devolução?','Como os postos se comunicam com a base?','Há pessoas não vigilantes atuando em funções de segurança?']]]},
+ v_vig:{n:'Vigilante',g:[
+  ['Vínculo e posto',['Por qual empresa é contratado? Tem registro em carteira como vigilante?','Em qual posto trabalha, desde quando, em que horário e escala?','Quem é o seu supervisor? Como se comunica com a base?']],
+  ['Habilitação',['Quando fez a formação e a última reciclagem? Tem curso de extensão? Qual?','A CNV está válida? Está com ela?']],
+  ['Uniforme, armas e equipamentos',['O uniforme e o colete foram fornecidos pela empresa? Validade do colete?','Porta arma no posto? De quem é, como recebe e onde a devolve ao fim do turno?','Usa outros equipamentos (tonfa, rádio, algemas)? Recebeu treinamento?']],
+  ['Atividades',['Descreva o que faz durante o serviço.','Trabalha também como segurança em outros locais ou para outra empresa?']]]},
+ v_func:{n:'Funcionário',g:[
+  ['Função e conhecimento da segurança',['Qual sua função e desde quando trabalha no local?','Quem faz a segurança do local? São vigilantes de empresa autorizada?','Algum funcionário exerce tarefas de segurança (rondas, abordagens, revistas, controle de acesso)?','Quem supervisiona o serviço de segurança?']]]},
+ v_cont:{n:'Contratante ou responsável pelo local',g:[
+  ['Contratação',['Qual empresa presta a segurança? Desde quando? Pode apresentar o contrato?','Quantos vigilantes, em quais postos e horários? São armados?','Verificou a autorização da empresa na Polícia Federal?']],
+  ['Outros serviços',['Há outras pessoas fazendo segurança no local, contratadas diretamente ou por outra empresa (vigias, porteiros, “seguranças”)?','Quem fiscaliza o serviço contratado?']]]},
+ v_org:{n:'Organizador do evento',g:[
+  ['Evento e segurança',['Natureza, data, horários e público estimado do evento.','Qual empresa faz a segurança? Contrato e comunicação prévia à Polícia Federal.','Quantos vigilantes, em quais funções e quem coordena no local?','Há pessoas sem vínculo com a empresa autorizada atuando na segurança? Quem as contratou?']]]},
+ v_outro:{n:'Outra pessoa',g:[
+  ['O que sabe',['Qual sua relação com a empresa ou o local fiscalizado?','O que sabe sobre a execução da segurança no local?','Presenciou alguma situação irregular? Quando e quem estava envolvido?']]]}
+};
+const RT_EXTRA={
+ organica:{v_gest:['Serviço orgânico',['A segurança atende somente o próprio estabelecimento ou condomínio? Presta serviço a terceiros?','Os vigilantes são empregados da própria empresa ou condomínio?']],v_vig:['Serviço orgânico',['É empregado da própria empresa ou condomínio? Faz segurança para terceiros?']]},
+ monitoramento:{v_gest:['Monitoramento',['Quantos clientes e pontos monitorados? Onde fica a central?','Em caso de alarme, quem vai ao local? Com que veículo? Há vigilantes armados nesse deslocamento?']],v_func:['Monitoramento',['Quais são suas tarefas na central? Quem atende as ocorrências no local?','Há deslocamento de pessoal para verificar alarmes? Quem vai e em que condições?']]},
+ evento:{v_vig:['Evento',['Qual sua função no evento (revista, acesso, palco)? Quem coordena a equipe aqui?','Há pessoas sem curso de vigilante atuando na segurança do evento?']]}
+};
+const RT_RELMAP={'Sócio ou proprietário':'v_gest','Administrador':'v_gest','Diretor ou gerente':'v_gest','Responsável legal':'v_gest','Gestor de segurança':'v_gestor','Vigilante':'v_vig','Funcionário':'v_func','Instrutor':'v_func','Responsável pelo local':'v_cont','Contratante ou tomador do serviço':'v_cont','Organizador do evento':'v_org'};
+const RT_QMAP={Executor:'cl_exec',Prestador:'cl_prest',Contratante:'cl_cont',Organizador:'cl_org',Outros:'cl_outro'};
+function rtKeys(p){
+  if(p.papel=='entIF')return p.rel?[RT_IFMAP[p.rel]||'v_outro']:[];
+  if(AUTO()){const k=Object.keys(RT_QMAP).filter(q=>p.q&&p.q[q]).map(q=>RT_QMAP[q]);return k}
+  return p.rel?[RT_RELMAP[p.rel]||'v_outro']:[];
+}
+function rtHTML(p){
+  const ks=rtKeys(p),mid=MOD().id;
+  if(!ks.length)return `<p class="note">${AUTO()?'Marque acima a vinculação da pessoa ao fato para ver o roteiro sugerido.':'Escolha acima a relação da pessoa para ver o roteiro sugerido.'}</p>`;
+  const G=[['Abertura da gravação',RT_ABRE()],['Identificação',RT_ID]];
+  ks.forEach(k=>{const r=RT[k];r.g.forEach(([t,q])=>G.push([(ks.length>1?r.n.split(' (')[0]+' – ':'')+t,q]));const x=(RT_EXTRA[mid]||{})[k];if(x)G.push(x)});
+  if(!AUTO()&&p.papel!='entIF'){const ev=S.evid.map((e,n)=>[e,n]).filter(([e])=>e.pessoas.includes(p.id));if(ev.length)G.push(['Sobre as constatações vinculadas',ev.flatMap(([e,n])=>[`Constatação ${n+1}${e.tit?' – '+e.tit:''}: peça que explique a situação e se há documento que a esclareça.`])])}
+  G.push(['Encerramento',RT_FIM]);
+  return `<details style="margin-top:10px"><summary class="note"><b>📋 Roteiro sugerido${ks.length==1?' – '+esc(RT[ks[0]].n.split(' (')[0]):''}</b> (toque para abrir)</summary><p class="note">Adapte as perguntas à pessoa e ao que foi visto no local. Evite perguntas que sugiram a resposta.</p>${G.map(([g,qs])=>`<details style="margin:6px 0 0 8px"><summary class="note"><b>${esc(g)}</b> (${qs.length})</summary><ul style="padding-left:20px;margin:4px 0;font-size:15px">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}</details>`;
+}
+function renderEnt(){
+  const el=$('entl');if(!el)return;const l=entrev();
+  if(!l.length){el.innerHTML='<p class="note">Informe os '+(AUTO()?'identificados':'pessoas')+' primeiro.</p>';return}
+  el.innerHTML='<p class="note">Marque quem será entrevistado. O cartão mostra a vinculação, o botão de gravar e o roteiro sugerido.</p>'+l.map(p=>{
+    const i=S.ident.indexOf(p),chk=`<div class="row"><input type="checkbox" id="e${p.id}" data-k="ident.${i}.ent" ${p.ent?'checked':''}><label for="e${p.id}">${esc(nameOf(p.id))}</label></div>`;
+    if(!p.ent)return chk;
+    const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')).length;
+    const vinc=AUTO()?`<label>Vinculação ao fato</label><div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q&&p.q[q]?'checked':''}>${q}</label>`).join('')}</div>`
+      :`<label>Relação com a empresa ou o local<select data-k="ident.${i}.rel"><option value="">Selecione…</option>${REL.map(r=>`<option ${p.rel==r?'selected':''}>${r}</option>`).join('')}</select></label>${S.evid.length?`<label>Vinculada às constatações</label><div class="chips">${S.evid.map((e,k)=>`<label class="chip"><input type="checkbox" data-lnk="${e.id}|${p.id}" ${e.pessoas.includes(p.id)?'checked':''}>Constatação ${k+1}</label>`).join('')}</div>`:''}`;
+    return `<fieldset>${chk}${vinc}${rtHTML(p)}<button class="big" data-qrec="${p.id}" style="margin-top:10px">${mr&&RECID==p.id?'⏹ Parar gravação':'🎙 Gravar entrevista'}</button><p class="note">${au?au+' gravação(ões) vinculada(s). Transcrição e envio ao gravador ficam no cartão da gravação, em Anexos.':'Nenhuma gravação vinculada ainda.'}</p>${AUTO()?`<div class="row" style="margin-top:8px"><input type="checkbox" id="te${p.id}" data-k="ident.${i}.te" ${p.te?'checked':''}><label for="te${p.id}"><b>Lavrar Termo de Entrevista</b> (vai para o PDF de anexos)</label></div>${p.te?teHTML(p,i):''}`:''}</fieldset>`;
+  }).join('');
+  el.querySelectorAll('.pad').forEach(initPad);
+}
+
+
+/* ===== TERMO DE ENTREVISTA (CLANDESTINA) E ENTREVISTAS NA INSTITUIÇÃO FINANCEIRA ===== */
+const tcOf=p=>p.tcient===undefined?!!(p.q&&p.q.Executor):!!p.tcient;
+function teHTML(p,i){
+  const T=(k,l,ph='')=>`<label>${l}<input data-k="ident.${i}.${k}" value="${esc(p[k]||'')}"${ph?` placeholder="${esc(ph)}"`:''}></label>`;
+  const R=(k,l,o)=>`<div class="fq"><div class="ql">${l}</div><div class="chips">${o.map(([v,t])=>`<label class="chip"><input type="radio" name="ident.${i}.${k}" data-k="ident.${i}.${k}" value="${v}" ${p[k]==v?'checked':''}>${t}</label>`).join('')}</div></div>`;
+  const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')),sk='te'+p.id;
+  return `<p class="note">Nome, RG, CPF, nascimento, filiação, endereço e contatos vêm do passo Identificados.</p>
+  ${R('sx','Redação',[['m','Masculina'],['f','Feminina']])}
+  <details style="margin-top:8px"><summary class="note"><b>Dados do termo</b> (profissão, empresa, CTPS, arma)</summary>
+  ${T('prof','Profissão')}${T('cnv','Se vigilante: CNV')}${T('cnvval','Validade da CNV')}
+  ${T('emp','Empresa contratante')}${T('empend','Endereço da empresa')}
+  ${R('ctps','Registro em CTPS?',[['s','Sim'],['n','Não']])}${T('func','Função')}
+  ${T('estab','Trabalhando no estabelecimento',S.local)}${T('estabend','Situado na',S.end)}
+  ${R('arma','Porta arma?',[['s','Sim'],['n','Não']])}${p.arma=='s'?T('armatipo','Tipo da arma')+T('armaprop','Propriedade de'):''}</details>
+  ${au.map(a=>`<p class="note">${esc(a.name)}</p><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')}
+  <label>Transcrição (cole aqui)<textarea rows="5" data-k="ident.${i}.trans">${esc(p.trans||'')}</textarea></label>
+  <button class="sec" data-tecp="${p.id}" style="width:100%">📋 Copiar pedido para o Copilot</button>
+  <label>Texto do termo (após “DECLARA QUE:”)<textarea rows="8" data-k="ident.${i}.termo" placeholder="QUE, …; QUE, …">${esc(p.termo||'')}</textarea></label>
+  <div class="row"><input type="checkbox" id="tc${p.id}" data-k="ident.${i}.tcient" ${tcOf(p)?'checked':''}><label for="tc${p.id}">Incluir a cientificação de que não poderá prestar serviço de vigilância sem curso e sem empresa autorizada</label></div>
+  <div class="row"><input type="checkbox" id="tr${p.id}" data-k="ident.${i}.trec" ${p.trec?'checked':''}><label for="tr${p.id}">Recusou-se a assinar o termo</label></div>
+  ${p.trec?'':`<div class="ql" style="margin-top:10px">Assinatura do entrevistado no termo</div><canvas class="pad" data-sig="${sk}" width="700" height="260"></canvas><span class="v">${S.sig[sk]?'✓ assinado':''}</span><button class="sec" data-clr="${sk}">Limpar</button>`}`;
+}
+function teCopy(id){
+  const p=S.ident.find(z=>z.id==id);if(!p)return;
+  if(!(p.trans||'').trim()){alert('Cole primeiro a transcrição da entrevista.');return}
+  const f=p.sx=='f',vq=Q.filter(q=>p.q&&p.q[q]).join(', ')||'não informada';
+  const t=`Formate a entrevista abaixo como o texto de um TERMO DE ENTREVISTA da Polícia Federal, em fiscalização de atividade de segurança privada não autorizada (clandestina).
+Regras:
+- Texto corrido, em terceira pessoa, com cada informação iniciada por "QUE," e separada por ponto e vírgula, terminando com ponto final.
+- Linguagem formal e objetiva; corrija vícios da fala sem alterar o sentido.
+- Não invente informações; preserve exatamente nomes, valores, datas, horários, empresas e locais citados.
+- Siga, quando tratados, a ordem: trabalha como vigia ou vigilante no local; quem contratou; desde quando; horário; escala; quanto ganha; quem paga (nome e local); registro em CTPS; curso de vigilante, formação ou última reciclagem; CNV e validade; quantos trabalham juntos; atividades realizadas; se tem por função prevenir ou reprimir delitos; se aborda ou revista pessoas; se separa brigas ou retira/impede a entrada de pessoas; situações em que usa autoridade ou força; procedimento com suspeitos de furto, quantas vezes e a quem comunicou; equipamentos; arma de fogo (tipo, número, propriedade, registro e porte); se é policial. Para prestador, contratante ou organizador: oferta e contratação do serviço, pessoas e locais atendidos, pagamentos, documentos, conhecimento da exigência de autorização da Polícia Federal.
+- Registre as negativas de forma expressa (ex.: "QUE, não porta arma de fogo").
+- Use o gênero ${f?'feminino (a entrevistada)':'masculino (o entrevistado)'}.
+- Não inclua título, qualificação, local, data, cientificação nem assinaturas: responda somente com o texto que vem após "DECLARA QUE:".
+
+Entrevistado: ${p.nome||'(nome)'} – vinculação: ${vq}
+Atividade fiscalizada: ${S.atividade||''}${S.local?' – '+S.local:''}
+Auto nº: ${NUM()}
+
+Transcrição:
+${p.trans.trim()}`;
+  (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot e traga a resposta para “Texto do termo”.')).catch(()=>prompt('Copie o texto:',t));
+}
+const RTIF=['Vigilante','Supervisor ou responsável pela empresa de segurança','Gerente ou responsável pela dependência','Funcionário da instituição','Outra pessoa'];
+const RT_IFMAP={'Vigilante':'if_vig','Supervisor ou responsável pela empresa de segurança':'if_sup','Gerente ou responsável pela dependência':'if_ger','Funcionário da instituição':'if_func'};
+Object.assign(RT,{
+ if_vig:{n:'Vigilante do posto',g:[
+  ['Vínculo e posto',['Por qual empresa é contratado? Desde quando trabalha nesta dependência?','Qual o horário e a escala? Quantos vigilantes trabalham com o senhor em cada turno?','Quem é o seu supervisor? Com que frequência ele vem ao posto?']],
+  ['Habilitação',['Quando fez a formação e a última reciclagem? Tem curso de extensão ou habilitação para arma de menor potencial ofensivo?','Está portando a CNV? Está válida?']],
+  ['Arma, munição, colete e uniforme',['A arma e a munição são da empresa? Como recebe e como devolve? Onde ficam fora do expediente?','O colete é seu, de uso individual? Sabe a validade? Usa durante todo o turno?','O uniforme foi fornecido pela empresa? Está completo, com crachá?']],
+  ['Procedimentos',['Qual o seu procedimento na abertura e no fechamento da dependência?','Sabe acionar o alarme? Já participou de algum teste ou ocorrência?','Alguém de fora da empresa faz tarefas de segurança aqui?']]]},
+ if_sup:{n:'Supervisor ou responsável pela empresa de segurança',g:[
+  ['Efetivo',['Quantos vigilantes estão contratados para esta dependência e em quais horários?','Como são cobertas as folgas, faltas e o horário de almoço?']],
+  ['Material',['Quais armas, munições e coletes estão destinados a este posto? Há relação atualizada?','Onde o material fica guardado fora do expediente e quem controla a cautela?']],
+  ['Pessoal',['Como controla a reciclagem e a validade da CNV dos vigilantes deste posto?','Houve substituição recente de vigilantes? Foi comunicada?']]]},
+ if_ger:{n:'Gerente ou responsável pela dependência',g:[
+  ['Serviço de vigilância',['Qual empresa presta a vigilância? Quantos vigilantes estão previstos no contrato e quantos atuam de fato?','O posto fica descoberto em algum momento (abertura, fechamento, almoço)?','A instituição recebe relação dos vigilantes e do material do posto?']],
+  ['Plano de segurança',['Conhece o plano de segurança aprovado? Os dispositivos (alarme, CFTV, portas) estão funcionando?','Houve ocorrências recentes (assaltos, tentativas, falhas da vigilância)? Foram comunicadas?']]]},
+ if_func:{n:'Funcionário da instituição',g:[
+  ['O que sabe',['Os vigilantes ficam no posto durante todo o expediente?','Já notou falta de vigilante, troca frequente ou pessoas sem uniforme fazendo a segurança?','Sabe como acionar o alarme? Ele foi testado recentemente?']]]}
+});
+function ifEntHTML(){
+  let h=`<h2 style="margin-top:18px">Entrevistas (opcional)</h2><div class="row"><input type="checkbox" id="ient" data-k="proc.ient" ${S.proc.ient?'checked':''}><label for="ient">Entrevistar vigilantes ou outras pessoas</label></div>`;
+  if(!S.proc.ient)return h+'<p class="note">Use quando precisar ouvir vigilantes, o supervisor da empresa de segurança ou funcionários da instituição. As gravações ficam nos anexos e não entram no relatório.</p>';
+  const L=S.ident.map((p,i)=>[p,i]).filter(([p])=>p.papel=='entIF');
+  h+=L.map(([p,i],n)=>{const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')).length;
+    return `<fieldset><legend>Entrevistado ${n+1}${p.nome?' – '+esc(p.nome):''}</legend>
+    <label>Nome completo<input data-k="ident.${i}.nome" value="${esc(p.nome)}"></label>
+    <label>CPF<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v">${p.doc?vdoc(p.doc):''}</span></label>
+    <label>Relação<select data-k="ident.${i}.rel"><option value="">Selecione…</option>${RTIF.map(r=>`<option ${p.rel==r?'selected':''}>${r}</option>`).join('')}</select></label>
+    ${rtHTML(p)}
+    <button class="big" data-qrec="${p.id}" style="margin-top:10px">${mr&&RECID==p.id?'⏹ Parar gravação':'🎙 Gravar entrevista'}</button>
+    <p class="note">${au?au+' gravação(ões) vinculada(s). Transcrição e envio ao gravador ficam no cartão da gravação, em Anexos.':'Nenhuma gravação vinculada ainda.'}</p>
+    <button class="del" data-delid="${p.id}">Remover entrevistado</button></fieldset>`}).join('');
+  return h+'<button class="sec" data-ifadd="1" style="width:100%">+ Adicionar entrevistado</button>';
 }
 
 function showVer(){$('vtit').textContent=`Versão ${VERSAO} (${VDATA})`;$('vlist').innerHTML=NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('');$('vmod').hidden=false}
