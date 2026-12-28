@@ -18,7 +18,7 @@ header b{font-variant-numeric:tabular-nums}
 main{padding:12px;max-width:640px;margin:auto}
 section{display:none}section.on{display:block}
 h2{font-size:21px;margin:8px 0 12px}
-fieldset{background:var(--card);border:1px solid var(--ln);border-radius:10px;margin:0 0 14px;padding:10px 12px 12px}
+fieldset{background:var(--card);border:1px solid var(--ln);border-radius:10px;margin:0 0 14px;padding:10px 12px 12px;min-width:0}
 legend{font-weight:700;padding:0 6px}
 label{display:block;font-size:15px;margin:10px 0 0;font-weight:600}
 input,textarea,select{width:100%;min-height:52px;font:inherit;font-weight:400;padding:10px 12px;margin-top:4px;border:1.5px solid var(--ln);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -33,7 +33,7 @@ button.on{background:#b42318}
 .chip{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ln);border-radius:20px;padding:8px 12px;margin:0;font-size:16px;font-weight:500}
 .row{display:flex;align-items:center;gap:10px;margin:8px 0}.row label{margin:0;font-weight:500}
 .v{font-size:14px;color:var(--ok);display:block;min-height:18px}.v.w{color:var(--warn)}
-.note{font-size:15px;opacity:.85}
+.note{font-size:15px;opacity:.85;overflow-wrap:anywhere}
 .pad{width:100%;height:150px;border:1.5px dashed var(--ln);border-radius:8px;background:#fff;touch-action:none;display:block}
 fieldset .sec{min-height:44px;margin-top:6px}
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln)}
@@ -185,8 +185,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.9.9',VDATA='28/12/2026';
+const VERSAO='0.9.10',VDATA='28/12/2026';
 const NOVIDADES=[
+ ['0.9.10','Correção: a tela não fica mais desalinhada depois da transcrição automática (o código longo do texto agora quebra a linha).'],
  ['0.9.9','Transcrição automática das entrevistas no próprio celular (opcional, instalada em ⚙, funciona sem internet): começa sozinha ao parar a gravação e o texto gerado não pode ser editado. O Gravador do celular continua como alternativa, agora só por “Colar do Gravador”, em campo separado.'],
  ['0.9.8','Menu: “Sugestões de melhoria”, abaixo do manual, abre o formulário de sugestões (Microsoft Forms da PF). Textos de ciência e aviso de gravação esclarecem o caráter complementar da gravação, sem finalidade de prova criminal.'],
  ['0.9.7','Atividade clandestina: Termo de Entrevista por entrevistado (qualificação do modelo oficial, transcrição, pedido ao Copilot no estilo “QUE,”, cientificação e assinatura), incluído no PDF de anexos; o auto mantém o resumo. Instituição financeira: entrevistas opcionais (vigilantes, supervisor, gerente, funcionários) com roteiro sugerido e gravação, no passo dos itens complementares.'],
@@ -540,7 +541,7 @@ async function render(mode='auto'){
     if(MOD().proc)P('Documento complementar, para uso da equipe de fiscalização. Não integra o relatório de vistoria juntado ao processo GESP.',{s:22,g:8});
     Hd('RELAÇÃO DE ARQUIVOS ANEXADOS');
     if(!A.length)P('Sem anexos.');
-    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.transAuto!=null)KV('Transcrição automática:',a.transAuto+(a.transAutoInfo?' ['+a.transAutoInfo+']':''),20);if(a.trans)KV(a.transAuto!=null?'Transcrição pelo Gravador:':'Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
+    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.transAuto!=null)KV('Transcrição automática:',a.transAuto+(a.transAutoInfo?' ['+a.transAutoInfo.replace(/([0-9a-f]{32})(?=[0-9a-f])/g,'$1 ')+']':''),20);if(a.trans)KV(a.transAuto!=null?'Transcrição pelo Gravador:':'Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
     P('O hash SHA-256 foi calculado pelo aplicativo sobre o arquivo original, no momento do anexamento, e permite verificar a sua integridade. Nas fotografias, a imagem reproduzida nas páginas seguintes foi redimensionada para reduzir o tamanho do arquivo.');
     const IM=A.map((a,i)=>[a,i]).filter(([a])=>a.tipo=='img');
     for(let k=0;k<IM.length;k+=4){
