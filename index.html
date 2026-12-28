@@ -170,6 +170,10 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
 <fieldset><legend>Infrações da IN 340/2026</legend><label>Importar lista (.json ou .txt, uma por linha)<input type="file" id="finf" accept=".json,.txt,.csv,text/plain,application/json"></label><p id="infst" class="note">Alimenta a busca de infrações nas constatações.</p></fieldset>
 <fieldset><legend>Leitor de documentos</legend><button class="sec" id="ocrw" style="width:100%">Instalar leitor de documentos</button><p id="ocrws" class="note">Baixa cerca de 15 MB. Use Wi-Fi, uma vez por aparelho.</p></fieldset>
+<fieldset id="trfs"><legend>Transcrição das entrevistas</legend><p class="note">Escolha como transformar as gravações em texto. A transcrição automática roda só neste celular, funciona sem internet depois de instalada e o texto gerado não pode ser editado. O Gravador do celular (copiar e colar) continua disponível como alternativa.</p>
+<label>Forma de transcrição<select id="trmode"><option value="gravador">Gravador do celular (copiar e colar)</option><option value="auto">Transcrição automática no aparelho</option></select></label>
+<label>Pacote<select id="trmodel"><option value="base">Rápido (cerca de 80 MB)</option><option value="small">Mais preciso (cerca de 250 MB)</option></select></label>
+<button class="sec" id="trw" style="width:100%">Instalar transcrição automática</button><button class="sec" id="trx" style="width:100%;display:none">Remover transcrição automática</button><p id="trws" class="note"></p></fieldset>
 <fieldset><legend>Levar para outro aparelho</legend><button class="sec" id="cexp" style="width:100%">Exportar configuração</button>
 <label>Importar configuração<input type="file" accept=".json,application/json" id="cimp"></label></fieldset>
 <button class="big" id="cok">Salvar e continuar</button>
@@ -181,8 +185,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.9.8',VDATA='07/12/2026';
+const VERSAO='0.9.9',VDATA='28/12/2026';
 const NOVIDADES=[
+ ['0.9.9','Transcrição automática das entrevistas no próprio celular (opcional, instalada em ⚙, funciona sem internet): começa sozinha ao parar a gravação e o texto gerado não pode ser editado. O Gravador do celular continua como alternativa, agora só por “Colar do Gravador”, em campo separado.'],
  ['0.9.8','Menu: “Sugestões de melhoria”, abaixo do manual, abre o formulário de sugestões (Microsoft Forms da PF). Textos de ciência e aviso de gravação esclarecem o caráter complementar da gravação, sem finalidade de prova criminal.'],
  ['0.9.7','Atividade clandestina: Termo de Entrevista por entrevistado (qualificação do modelo oficial, transcrição, pedido ao Copilot no estilo “QUE,”, cientificação e assinatura), incluído no PDF de anexos; o auto mantém o resumo. Instituição financeira: entrevistas opcionais (vigilantes, supervisor, gerente, funcionários) com roteiro sugerido e gravação, no passo dos itens complementares.'],
  ['0.9.6','Entrevistas na atividade clandestina e nas fiscalizações de ofício: ao marcar a pessoa como entrevistada, o cartão mostra a vinculação ao fato, o botão de gravar e um roteiro sugerido de perguntas conforme o papel da pessoa (executor, prestador, contratante, organizador, vigilante, gestor etc.).'],
@@ -404,6 +409,14 @@ document.addEventListener('click',e=>{
   else if(d.adel){dbDel(d.adel).then(renderAnx)}
   else if(d.adl)dlAudio(d.adl);
   else if(d.ash)shareAudio(d.ash);
+  else if(d.trrun)trQueue(d.trrun);
+  else if(d.trcopy)trCopy(d.trcopy);
+  else if(d.trpaste)trPasteA(d.trpaste);
+  else if(d.trclr)trClearA(d.trclr);
+  else if(d.tpp!==undefined)trPasteP(+d.tpp);
+  else if(d.tpc!==undefined)trClearP(+d.tpc);
+  else if(b.id=='trw')trInstall();
+  else if(b.id=='trx')trRemove();
   else if(b.id=='bcfg')openCfg();
   else if(b.id=='cok')closeCfg();
   else if(b.id=='embx'){CFG.emb='';saveCfg();openCfg()}
@@ -527,7 +540,7 @@ async function render(mode='auto'){
     if(MOD().proc)P('Documento complementar, para uso da equipe de fiscalização. Não integra o relatório de vistoria juntado ao processo GESP.',{s:22,g:8});
     Hd('RELAÇÃO DE ARQUIVOS ANEXADOS');
     if(!A.length)P('Sem anexos.');
-    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.trans)KV('Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
+    A.forEach((a,i)=>{need(LH*6);P(`Anexo ${i+1} – ${TIPO[a.tipo]}`,{b:1,g:2});KV('Arquivo:',`${a.name} (${kb(a.size)})`,20);KV('Data/hora do arquivo:',fdt(a.date),20);if(a.ref)KV('Vinculado a:',refLabel(a.ref),20);if(a.ent||a.quem)KV('Pessoa:',a.ent?nameOf(a.ent):a.quem,20);if(a.hashOk===true)KV('Integridade:','hash conferido com o informado pelo aparelho gravador.',20);if(a.hashOk===false)KV('Integridade:','ATENÇÃO: o hash não confere com o informado pelo aparelho gravador.',20);if(a.desc)KV('Descrição:',a.desc,20);if(a.resumo)KV('Resumo:',a.resumo,20);if(a.transAuto!=null)KV('Transcrição automática:',a.transAuto+(a.transAutoInfo?' ['+a.transAutoInfo+']':''),20);if(a.trans)KV(a.transAuto!=null?'Transcrição pelo Gravador:':'Transcrição:',a.trans,20);KV('SHA-256:',String(a.hash).replace(/(.{32})/g,'$1 ').trim(),20);y+=10});
     P('O hash SHA-256 foi calculado pelo aplicativo sobre o arquivo original, no momento do anexamento, e permite verificar a sua integridade. Nas fotografias, a imagem reproduzida nas páginas seguintes foi redimensionada para reduzir o tamanho do arquivo.');
     const IM=A.map((a,i)=>[a,i]).filter(([a])=>a.tipo=='img');
     for(let k=0;k<IM.length;k+=4){
@@ -735,7 +748,7 @@ async function gerar(){
 async function copyAci(){const A=await dbAll();if(IFM())return copyAciIF(A);if(!AUTO())return copyAciV(A);
   const L=ids();
   let t=`Com base nos dados abaixo, redija o texto padrão de abertura de ACI, com resumo objetivo dos fatos, dos identificados, dos anexos e das entrevistas. Indique também o enquadramento (art. 188 para pessoa física ou art. 189 para pessoa jurídica da IN DG/PF nº 340/2026, conforme cada identificado).\n\nAuto nº ${NUM()}\nAtividade: ${S.atividade}\nLocal: ${S.local} – ${S.end}${S.lat?` (coord. ${S.lat}, ${S.lon})`:''}\n\nIdentificados:\n`+L.map((p,i)=>`${i+1}. ${p.nome} – ${Q.filter(q=>p.q[q]).join('/')||'qualidade não informada'}${p.doc?' – '+fmt(p.doc):''}${p.ent?' – entrevistado (gravação)':''}`).join('\n')+`\n\nFatos: ${S.fatos}\nElementos de comprovação: ${S.fot} ${S.docs}\nArrecadação: ${S.arrec&&S.itens.length?S.itens.map(t=>`${t.qtd}× ${t.desc} (${nameOf(t.det)}; ${t.loc})`).join('; '):'nada arrecadado'}\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
-  t+='\n\nAnexos:\n'+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum');
+  t+='\n\nAnexos:\n'+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.desc?': '+a.desc:''}${(a.resumo||a.trans||a.transAuto)?' | Resumo da entrevista: '+(a.resumo||a.trans||a.transAuto).slice(0,2000):''}`).join('\n')||'nenhum');
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
 }
 
@@ -796,7 +809,7 @@ async function renderAnx(){
   <p class="note">${esc(a.name)} · ${kb(a.size)}<br>SHA-256: ${esc(String(a.hash).slice(0,16))}…${a.quem&&!a.ent?'<br>Entrevistado: '+esc(a.quem):''}${a.ref?'<br>Vinculado a: '+esc(refLabel(a.ref)):''}${a.hashOk===true?'<br>✓ Hash confere com o do aparelho gravador':a.hashOk===false?'<br>⚠ Hash NÃO confere com o do aparelho gravador':''}</p>
   ${a.tipo=='audio'||a.tipo=='video'?`<audio controls style="width:100%;margin-top:6px" src="${URL.createObjectURL(a.blob)}"></audio><label>Entrevistado nesta gravação<select data-a="${a.id}.ent">${entrev().map(p=>`<option value="${p.id}" ${a.ent==p.id?'selected':''}>${esc(nameOf(p.id))}</option>`).join('')}<option value="" ${a.ent?'':'selected'}>(outra pessoa: digite o nome)</option></select></label><label>Nome, se outra pessoa<input data-a="${a.id}.quem" value="${esc(a.ent?'':(a.quem||''))}"></label>`:''}
   <label>Descrição<textarea rows="2" data-a="${a.id}.desc">${esc(a.desc)}</textarea></label>
-  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans)}</textarea></label><label>Resumo (opcional)<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
+  ${a.tipo=='audio'||a.tipo=='video'?`<button class="sec" data-ashr="${a.id}" style="width:100%">Enviar gravação original (para outro celular)</button><button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button><div data-trb="${a.id}">${trBlock(a)}</div><label>Resumo (opcional)<textarea rows="4" data-a="${a.id}.resumo">${esc(a.resumo||'')}</textarea></label>`:''}
   ${!AUTO()?`<label>Vincular a<select data-a="${a.id}.ref">${refOpts(a.ref||'')}</select></label>`:''}<button class="del" data-adel="${a.id}">Remover anexo</button></fieldset>`).join('')||'<p class="note">Nenhum anexo ainda.</p>';
 }
 let mr,chunks,rs;
@@ -810,7 +823,8 @@ async function gravar(){
     const who=$('recent').value,pr=S.ident.find(z=>z.id==who),nomeE=pr?pr.nome:$('recnome').value.trim(),safe=String(nomeE).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_').slice(0,30)||'x';
     await addFiles([new File([new Blob(chunks,{type})],`Entrevista_${safe}_${stamp()}.${ext}`,{type,lastModified:Date.now()})]);
     const A=await dbAll(),last=A[A.length-1];if(last){last.ent=who;last.quem=nomeE;last.desc='Entrevista gravada'+(nomeE?' com '+nomeE:'')+'.';await dbPut(last)}
-    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();else renderEnt();if(IFM())renderPC();if(PCK())renderDC();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.';
+    const pi=S.ident.find(p=>p.id==who);if(pi){pi.ent=true;save()}await renderAnx();RECID='';if(MOD().quest)renderQ();else renderEnt();if(IFM())renderPC();if(PCK())renderDC();if(last)showLast(ANX.find(z=>z.id==last.id));$('anst').textContent='Gravação salva'+(nomeE?' e vinculada a '+nomeE:'')+'. Para trocar o entrevistado, use o campo "Entrevistado" no cartão da gravação.'+(last&&trOn()?' A transcrição automática começou.':'');
+    if(last&&trOn())trQueue(last.id);else trAsk();
   };
   mr.start();$('brec').textContent='⏹ Parar gravação';$('brec').classList.add('on');
 }
@@ -849,10 +863,117 @@ async function dlAudio(id){
 function showLast(a){
   const el=$('lastrec');if(!a||!el){if(el)el.innerHTML='';return}
   el.innerHTML=`<fieldset><legend>Última gravação</legend><audio controls style="width:100%" src="${URL.createObjectURL(a.blob)}"></audio><p class="note">${esc(a.name)}${a.quem?'<br>Entrevistado: '+esc(a.quem):''}</p>
-  <button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>
   <button class="sec" data-adl="${a.id}" style="width:100%">⬇ Baixar o áudio</button>
-  <label>Transcrição (cole aqui)<textarea rows="5" data-a="${a.id}.trans">${esc(a.trans||'')}</textarea></label></fieldset>`;
+  <div data-trb="${a.id}">${trBlock(a)}</div></fieldset>`;
 }
+
+/* ===== TRANSCRIÇÃO AUTOMÁTICA (no aparelho, sem internet depois de instalada) ===== */
+const TRMOD={base:'Rápido',small:'Mais preciso'},TRST={};let TRW=null,TRWAIT=null;
+const trOn=()=>localStorage.getItem('trMode')=='auto'&&!!localStorage.getItem('trOn');
+const trModel=()=>localStorage.getItem('trOn')||localStorage.getItem('trModel')||'base';
+function trWorker(){
+  if(TRW)return TRW;
+  TRW=new Worker('transcricao-worker.js',{type:'module'});
+  TRW.onmessage=async e=>{
+    const d=e.data;
+    if(d.t=='dl'){const s=$('trws');if(s&&TRWAIT)s.textContent=`Baixando o pacote: ${d.pct}%`;Object.keys(TRST).forEach(id=>{TRST[id]=`Preparando a transcrição: ${d.pct}%`;trStatus(id)})}
+    else if(d.t=='ready'||d.t=='loaderr'){if(TRWAIT){TRWAIT(d);TRWAIT=null}}
+    else if(d.t=='prog'){TRST[d.id]=`Transcrevendo… trecho ${d.i} de ${d.total}`;trStatus(d.id)}
+    else if(d.t=='done'){
+      const a=(await dbAll()).find(z=>z.id==d.id);delete TRST[d.id];if(!a)return;
+      if(a.transAuto==null){
+        const tx=d.text||'(nenhuma fala reconhecida)';
+        const h=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tx)));
+        a.transAuto=tx;a.transAutoInfo=`Gerada automaticamente neste aparelho em ${fdt(Date.now())}, a partir do arquivo de SHA-256 ${String(a.hash).slice(0,16)}…, sem edição (modelo Whisper, pacote ${TRMOD[trModel()]||trModel()}). SHA-256 do texto: ${h}.`;
+        await dbPut(a);
+      }
+      const o=ANX.find(z=>z.id==d.id);if(o){o.transAuto=a.transAuto;o.transAutoInfo=a.transAutoInfo}
+      ANX=await dbAll();trStatus(d.id);trRefresh(d.id);
+    }
+    else if(d.t=='err'){TRST[d.id]='⚠ Não foi possível transcrever ('+d.msg+'). Use o Gravador do celular abaixo.';trStatus(d.id)}
+  };
+  TRW.onerror=e=>{const m='⚠ A transcrição automática parou ('+(e.message||'erro')+'). Use o Gravador do celular.';Object.keys(TRST).forEach(id=>{TRST[id]=m;trStatus(id)});if(TRWAIT){TRWAIT({t:'loaderr',msg:e.message||'erro'});TRWAIT=null}TRW=null};
+  return TRW;
+}
+async function pcm16(blob){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close();
+  const n=Math.ceil(buf.duration*16000),off=new OfflineAudioContext(1,n,16000),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+  const pcm=(await off.startRendering()).getChannelData(0).slice();
+  let pk=0;for(let i=0;i<pcm.length;i++){const v=Math.abs(pcm[i]);if(v>pk)pk=v}
+  if(pk>0&&pk<0.5){const g=Math.min(0.9/pk,20);for(let i=0;i<pcm.length;i++)pcm[i]*=g}
+  return pcm;
+}
+async function trQueue(id){
+  const a=ANX.find(z=>z.id==id)||(await dbAll()).find(z=>z.id==id);if(!a||a.transAuto!=null||TRST[id])return;
+  TRST[id]='Na fila para transcrição…';trStatus(id);
+  try{const pcm=await pcm16(a.blob);trWorker().postMessage({t:'run',id,model:trModel(),audio:pcm},[pcm.buffer])}
+  catch(e){TRST[id]='⚠ Não foi possível ler o áudio ('+e.message+'). Use o Gravador do celular abaixo.';trStatus(id)}
+}
+function trStatus(id){document.querySelectorAll(`[data-trs="${id}"]`).forEach(el=>el.textContent=TRST[id]||'');document.querySelectorAll(`[data-trrun="${id}"]`).forEach(b=>b.disabled=!!TRST[id]&&!/^⚠/.test(TRST[id]))}
+function trBlock(a){
+  let h='';
+  if(a.transAuto!=null)h+=`<label>Transcrição automática (gerada no aparelho, sem edição)<textarea rows="6" readonly>${esc(a.transAuto)}</textarea></label><p class="note">${esc(a.transAutoInfo||'')}</p><button class="sec" data-trcopy="${a.id}" style="width:100%">Copiar transcrição automática</button>`;
+  else if(trOn())h+=`<button class="sec" data-trrun="${a.id}" style="width:100%" ${TRST[a.id]&&!/^⚠/.test(TRST[a.id])?'disabled':''}>📝 Transcrever automaticamente</button>`;
+  if(a.transAuto==null)h+=`<p class="note" data-trs="${a.id}">${esc(TRST[a.id]||'')}</p>`;
+  const g=`<button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>
+  <label>Transcrição pelo Gravador (só colar)<textarea rows="5" readonly data-trg="${a.id}">${esc(a.trans||'')}</textarea></label>${a.transFonte?`<p class="note">${esc(a.transFonte)}</p>`:''}
+  <button class="sec" data-trpaste="${a.id}" style="width:100%">📋 Colar do Gravador</button>${a.trans?`<button class="sec" data-trclr="${a.id}" style="width:100%">Limpar transcrição do Gravador</button>`:''}`;
+  h+=a.transAuto!=null||trOn()?`<details style="margin-top:8px" ${a.trans?'open':''}><summary class="note"><b>Usar o Gravador do celular</b> (se a transcrição automática falhar)</summary>${g}</details>`:g;
+  return h;
+}
+const trAutoOf=p=>ANX.filter(a=>a.ent==p.id&&a.transAuto).map(a=>a.transAuto).join('\n\n');
+function trPessoa(p,i){
+  const au=trAutoOf(p);let h='';
+  if(au)h+=`<label>Transcrição automática das gravações (sem edição)<textarea rows="6" readonly>${esc(au)}</textarea></label>`;
+  else if(trOn())h+='<p class="note">A transcrição automática aparece aqui quando terminar. O andamento fica no cartão da gravação, em Anexos.</p>';
+  h+=`<label>Transcrição pelo Gravador (${au?'alternativa, ':''}só colar)<textarea rows="5" readonly data-k="ident.${i}.trans">${esc(p.trans||'')}</textarea></label>
+  <button class="sec" data-tpp="${i}" style="width:100%">📋 Colar do Gravador</button>${p.trans?`<button class="sec" data-tpc="${i}" style="width:100%">Limpar transcrição do Gravador</button>`:''}`;
+  if(au&&p.trans)h+='<p class="note">O pedido ao Copilot usa a transcrição do Gravador, que foi colada como alternativa.</p>';
+  return `<div data-trp="${p.id}">${h}</div>`;
+}
+const trText=p=>(p.trans||'').trim()||trAutoOf(p);
+function trRefresh(id){
+  const a=ANX.find(z=>z.id==id);if(!a)return;
+  document.querySelectorAll(`[data-trb="${id}"]`).forEach(el=>el.innerHTML=trBlock(a));
+  const i=S.ident.findIndex(p=>p.id==a.ent);if(i>=0)document.querySelectorAll(`[data-trp="${a.ent}"]`).forEach(el=>el.outerHTML=trPessoa(S.ident[i],i));
+}
+async function clipRead(){try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;return t.trim()}catch{alert('Nada para colar. No Gravador, copie a transcrição e toque de novo em “Colar do Gravador”. Se o Chrome perguntar, permita o acesso à área de transferência.');return null}}
+async function trPasteA(id){const t=await clipRead();if(t==null)return;const a=ANX.find(z=>z.id==id);if(!a)return;a.trans=t;a.transFonte='Colada do Gravador do celular em '+fdt(Date.now())+'.';const{_t,...c}=a;await dbPut(c);trRefresh(id)}
+async function trClearA(id){if(!confirm('Apagar a transcrição colada do Gravador?'))return;const a=ANX.find(z=>z.id==id);if(!a)return;a.trans='';a.transFonte='';const{_t,...c}=a;await dbPut(c);trRefresh(id)}
+async function trPasteP(i){const t=await clipRead();if(t==null)return;const p=S.ident[i];if(!p)return;p.trans=t;save();document.querySelectorAll(`[data-trp="${p.id}"]`).forEach(el=>el.outerHTML=trPessoa(p,i))}
+function trClearP(i){const p=S.ident[i];if(!p||!confirm('Apagar a transcrição colada do Gravador?'))return;p.trans='';save();document.querySelectorAll(`[data-trp="${p.id}"]`).forEach(el=>el.outerHTML=trPessoa(p,i))}
+function trCopy(id){const a=ANX.find(z=>z.id==id);if(!a)return;(navigator.clipboard?.writeText(a.transAuto)||Promise.reject()).then(()=>alert('Transcrição copiada.')).catch(()=>alert('Não foi possível copiar.'))}
+function trCfgUI(){
+  const on=localStorage.getItem('trOn');$('trmode').value=localStorage.getItem('trMode')=='auto'?'auto':'gravador';$('trmodel').value=on||localStorage.getItem('trModel')||'base';
+  $('trx').style.display=on?'':'none';$('trw').textContent=on?'Reinstalar transcrição automática':'Instalar transcrição automática';
+  $('trws').textContent=on?(trOn()?`✓ Transcrição automática pronta (pacote ${TRMOD[on]}), inclusive sem internet.`:`Pacote ${TRMOD[on]} instalado, mas a forma escolhida é o Gravador.`):(localStorage.getItem('trMode')=='auto'?'Toque em “Instalar transcrição automática” (use Wi-Fi). Até lá, use o Gravador do celular.':'Ainda não instalada. As gravações seguem para o Gravador do celular (copiar e colar).');
+}
+async function trInstall(){
+  const s=$('trws'),m=$('trmodel').value;
+  if(!navigator.serviceWorker||!navigator.serviceWorker.controller){s.textContent='⚠ Feche o app por completo, abra de novo e tente outra vez.';return}
+  if(!navigator.onLine){s.textContent='⚠ Sem internet agora. Instale com Wi-Fi.';return}
+  if(!confirm(`Baixar o pacote de transcrição ${TRMOD[m]} (cerca de ${m=='small'?'250':'80'} MB)? Use Wi-Fi. É uma vez por aparelho.`))return;
+  $('trw').disabled=true;s.textContent='Baixando o pacote…';
+  try{
+    if(TRW&&localStorage.getItem('trOn')&&localStorage.getItem('trOn')!=m){TRW.terminate();TRW=null}
+    localStorage.setItem('trModel',m);
+    const r=await new Promise(ok=>{TRWAIT=ok;trWorker().postMessage({t:'load',model:m})});
+    if(r.t!='ready')throw new Error(r.msg||'falha ao preparar');
+    localStorage.setItem('trOn',m);localStorage.setItem('trMode','auto');trCfgUI();
+  }catch(e){s.textContent='⚠ Não foi possível instalar: '+e.message+'. Tente de novo com Wi-Fi.'}
+  $('trw').disabled=false;
+}
+async function trRemove(){
+  if(!confirm('Remover o pacote de transcrição automática deste aparelho? As transcrições já feitas continuam nos anexos.'))return;
+  if(TRW){TRW.terminate();TRW=null}
+  await caches.delete('auto-pf-asr');localStorage.removeItem('trOn');localStorage.setItem('trMode','gravador');trCfgUI();
+}
+function trAsk(){
+  if(localStorage.getItem('trMode'))return;
+  if(confirm('Novo: transcrição automática das entrevistas no próprio celular, sem internet depois de instalada.\n\nOK: ver a opção e instalar o pacote (use Wi-Fi).\nCancelar: continuar com o Gravador do celular (copiar e colar).\n\nVocê pode mudar depois em ⚙ › Transcrição das entrevistas.')){openCfg();setTimeout(()=>$('trfs').scrollIntoView({behavior:'smooth'}),50)}
+  else localStorage.setItem('trMode','gravador');
+}
+
 
 async function shareRec(id){
   const a=ANX.find(z=>z.id==id);if(!a)return;
@@ -1116,7 +1237,7 @@ function copyAciV(A){
    +`\n\nConstatações:\n`+(S.evid.map((e,k)=>`${k+1}. ${e.tit||''} | Infração indicada em campo (preliminar): ${(e.infrs||[]).filter(Boolean).join(' / ')||'a definir'} | ${e.desc} | Pessoas: ${e.pessoas.map(nm).filter(Boolean).join('; ')}${e.arrec&&e.itens.length?' | Arrecadação: '+e.itens.map(t=>`${t.qtd}× ${t.desc} (portador: ${nm(t.det)||'—'}; ${t.sit})`).join('; '):''}`).join('\n')||'nenhuma')
    +(S.fatos.trim()?`\n\nObservações gerais: ${S.fatos}`:'')
    +(MOD().quest&&S.qon&&entrevQ().length?`\n\nEntrevistas:\n`+entrevQ().map(([p])=>`${p.rel} – ${p.nome}: `+((QDEF[MOD().quest]||{})[p.qt]||{f:[]}).f.map(d=>{const v=ansOf(d,p.qa);return v?d.r+': '+v:''}).filter(Boolean).join('; ')).join('\n'):'')
-   +`\n\nAnexos:\n`+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.ref?' ['+refLabel(a.ref)+']':''}${a.desc?': '+a.desc:''}${(a.resumo||a.trans)?' | Resumo da entrevista: '+(a.resumo||a.trans).slice(0,2000):''}`).join('\n')||'nenhum')
+   +`\n\nAnexos:\n`+(A.map((a,i)=>`${i+1}. ${TIPO[a.tipo]} – ${a.name}${a.ref?' ['+refLabel(a.ref)+']':''}${a.desc?': '+a.desc:''}${(a.resumo||a.trans||a.transAuto)?' | Resumo da entrevista: '+(a.resumo||a.trans||a.transAuto).slice(0,2000):''}`).join('\n')||'nenhum')
    +`\n\nEquipe: ${S.pol.filter(p=>p.nome).map(p=>`${p.nome} (${p.cargo}, mat. ${p.mat})`).join('; ')}`;
   if(INF.length&&confirm('Incluir no texto a lista de infrações da IN 340/2026 (arts. 178 a 189)? Facilita o enquadramento pelo Copilot, mas deixa o texto longo.'))t+='\n\nInfrações da IN DG/PF nº 340/2026:\n'+INF.map(infFull).join('\n');
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot.')).catch(()=>prompt('Copie o texto:',t));
@@ -1582,7 +1703,7 @@ function renderDC(){
   if(on!='s'){el.innerHTML=h;return}
   if(!S.dec.local)S.dec.local=dcLocalPadrao();
   h+=`<label>Local da oitiva (como constará no termo)<textarea rows="3" data-k="dec.local">${esc(S.dec.local)}</textarea></label>
-  <details class="note" style="margin:10px 0"><summary><b>Como fazer</b></summary><ol style="padding-left:20px"><li>Qualifique o declarante (o documento pode ser lido pela câmera).</li><li>Grave as declarações, usando as perguntas sugeridas como guia.</li><li>Envie o áudio para o gravador do celular e cole a transcrição.</li><li>Copie o pedido para o Copilot e cole a resposta em “Texto do termo”.</li><li>O declarante assina na tela. O termo sai em PDF próprio, com todos os ouvidos.</li></ol></details>`;
+  <details class="note" style="margin:10px 0"><summary><b>Como fazer</b></summary><ol style="padding-left:20px"><li>Qualifique o declarante (o documento pode ser lido pela câmera).</li><li>Grave as declarações, usando as perguntas sugeridas como guia.</li><li>Com a transcrição automática instalada, o texto aparece sozinho ao parar a gravação. Sem ela, ou se falhar, envie o áudio para o gravador do celular e toque em “Colar do Gravador”.</li><li>Copie o pedido para o Copilot e cole a resposta em “Texto do termo”.</li><li>O declarante assina na tela. O termo sai em PDF próprio, com todos os ouvidos.</li></ol></details>`;
   h+=declL().map(([p,i],n)=>{
     const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')),f=p.sx=='f';
     const T=(k,l,ex='')=>`<label>${l}<input data-k="ident.${i}.${k}" value="${esc(p[k]||'')}" ${ex}></label>`;
@@ -1595,8 +1716,8 @@ function renderDC(){
     ${T('filiacao','Filiação (mãe e pai)')}${T('nasc','Data de nascimento','inputmode="numeric" placeholder="dd/mm/aaaa"')}${T('natural','Naturalidade (cidade/UF)')}${T('end','Endereço')}${T('tel','Telefone','type="tel"')}
     <details style="margin-top:10px"><summary class="note"><b>Perguntas sugeridas</b></summary>${DROT.map(([g,qs])=>`<p class="note" style="margin:8px 0 2px"><b>${esc(g)}</b></p><ul style="padding-left:20px;margin:0;font-size:15px">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</details>
     <button class="big" data-qrec="${p.id}" style="margin-top:10px">${mr&&RECID==p.id?'⏹ Parar gravação':'🎙 Gravar declarações'}</button>
-    ${au.map(a=>`<p class="note">${esc(a.name)}</p><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')||'<p class="note">Nenhuma gravação vinculada.</p>'}
-    <label>Transcrição (cole aqui)<textarea rows="5" data-k="ident.${i}.trans">${esc(p.trans||'')}</textarea></label>
+    ${au.map(a=>`<p class="note">${esc(a.name)}</p>${a.transAuto==null?`<p class="note" data-trs="${a.id}">${esc(TRST[a.id]||'')}</p>`:''}<button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')||'<p class="note">Nenhuma gravação vinculada.</p>'}
+    ${trPessoa(p,i)}
     <button class="sec" data-dccp="${p.id}" style="width:100%">📋 Copiar pedido para o Copilot</button>
     <label>Texto do termo (resposta do Copilot – o que vem após “que declarou:”)<textarea rows="7" data-k="ident.${i}.termo" placeholder="QUE, ...; QUE, ...">${esc(p.termo||'')}</textarea></label>
     ${S.gov?'<p class="note">Assinatura do declarante pelo Gov.br.</p>':`<div class="ql" style="margin-top:10px">Assinatura do declarante</div><canvas class="pad" data-sig="${p.id}" width="700" height="260"></canvas><span class="v">${S.sig[p.id]?'✓ assinado':''}</span><button class="sec" data-clr="${p.id}">Limpar</button>`}
@@ -1606,7 +1727,7 @@ function renderDC(){
 }
 function dcPrompt(id){
   const p=S.ident.find(z=>z.id==id);if(!p)return;
-  if(!(p.trans||'').trim()){alert('Cole primeiro a transcrição das declarações.');return}
+  const tx=trText(p);if(!tx){alert('Ainda não há transcrição: aguarde a transcrição automática ou cole a do Gravador.');return}
   const f=p.sx=='f',h=S.proc.hdr;
   const t=`Formate as declarações abaixo como o corpo de um TERMO DE DECLARAÇÕES da Polícia Federal (oitiva de sócio ou administrador, art. 22 da IN DG/PF nº 340/2026).
 Regras:
@@ -1623,7 +1744,7 @@ Empresa: ${h.razao||''}${h.cnpj?' – CNPJ '+h.cnpj:''}
 Processo: ${h.proc||''}
 
 Transcrição:
-${p.trans.trim()}`;
+${tx}`;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot e traga a resposta para “Texto do termo”.')).catch(()=>prompt('Copie o texto:',t));
 }
 
@@ -1736,8 +1857,8 @@ function teHTML(p,i){
   ${R('ctps','Registro em CTPS?',[['s','Sim'],['n','Não']])}${T('func','Função')}
   ${T('estab','Trabalhando no estabelecimento',S.local)}${T('estabend','Situado na',S.end)}
   ${R('arma','Porta arma?',[['s','Sim'],['n','Não']])}${p.arma=='s'?T('armatipo','Tipo da arma')+T('armaprop','Propriedade de'):''}</details>
-  ${au.map(a=>`<p class="note">${esc(a.name)}</p><button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')}
-  <label>Transcrição (cole aqui)<textarea rows="5" data-k="ident.${i}.trans">${esc(p.trans||'')}</textarea></label>
+  ${au.map(a=>`<p class="note">${esc(a.name)}</p>${a.transAuto==null?`<p class="note" data-trs="${a.id}">${esc(TRST[a.id]||'')}</p>`:''}<button class="sec" data-ash="${a.id}" style="width:100%">📤 Enviar para o gravador (transcrever)</button>`).join('')}
+  ${trPessoa(p,i)}
   <button class="sec" data-tecp="${p.id}" style="width:100%">📋 Copiar pedido para o Copilot</button>
   <label>Texto do termo (após “DECLARA QUE:”)<textarea rows="8" data-k="ident.${i}.termo" placeholder="QUE, …; QUE, …">${esc(p.termo||'')}</textarea></label>
   <div class="row"><input type="checkbox" id="tc${p.id}" data-k="ident.${i}.tcient" ${tcOf(p)?'checked':''}><label for="tc${p.id}">Incluir a cientificação de que não poderá prestar serviço de vigilância sem curso e sem empresa autorizada</label></div>
@@ -1746,7 +1867,7 @@ function teHTML(p,i){
 }
 function teCopy(id){
   const p=S.ident.find(z=>z.id==id);if(!p)return;
-  if(!(p.trans||'').trim()){alert('Cole primeiro a transcrição da entrevista.');return}
+  const tx=trText(p);if(!tx){alert('Ainda não há transcrição: aguarde a transcrição automática ou cole a do Gravador.');return}
   const f=p.sx=='f',vq=Q.filter(q=>p.q&&p.q[q]).join(', ')||'não informada';
   const t=`Formate a entrevista abaixo como o texto de um TERMO DE ENTREVISTA da Polícia Federal, em fiscalização de atividade de segurança privada não autorizada (clandestina).
 Regras:
@@ -1763,7 +1884,7 @@ Atividade fiscalizada: ${S.atividade||''}${S.local?' – '+S.local:''}
 Auto nº: ${NUM()}
 
 Transcrição:
-${p.trans.trim()}`;
+${tx}`;
   (navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>alert('Copiado. Cole no Copilot e traga a resposta para “Texto do termo”.')).catch(()=>prompt('Copie o texto:',t));
 }
 const RTIF=['Vigilante','Supervisor ou responsável pela empresa de segurança','Gerente ou responsável pela dependência','Funcionário da instituição','Outra pessoa'];
@@ -1802,7 +1923,7 @@ function ifEntHTML(){
 
 function showVer(){$('vtit').textContent=`Versão ${VERSAO} (${VDATA})`;$('vlist').innerHTML=NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('');$('vmod').hidden=false}
 $('vmod').onclick=e=>{if(e.target.id=='vmod')$('vmod').hidden=true};
-function openCfg(){$('verl').innerHTML=`<button class="vlink" data-ver="1">Versão ${VERSAO} (${VDATA})</button>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';scrollTo(0,0)}
+function openCfg(){$('verl').innerHTML=`<button class="vlink" data-ver="1">Versão ${VERSAO} (${VDATA})</button>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';trCfgUI();scrollTo(0,0)}
 function closeCfg(){saveCfg();if(S.started){$('nav').style.display='flex';show(step)}else openHome()}
 function openHome(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='home'));$('nav').style.display='none';renderHome();scrollTo(0,0)}
 function renderHome(){
@@ -1826,6 +1947,8 @@ $('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.create
 $('cimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{CFG={...DEF,...JSON.parse(await f.text())};saveCfg();openCfg()}catch{alert('Arquivo de configuração inválido.')}};
 fill();show(0);if(!S.started||location.hash=='#menu'){openHome();history.replaceState(null,'',location.pathname)}if(firstRun)openCfg();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('trmode').onchange=e=>{localStorage.setItem('trMode',e.target.value);trCfgUI()};
+$('trmodel').onchange=()=>{const on=localStorage.getItem('trOn');$('trws').textContent=on&&on!=$('trmodel').value?'Toque em “Reinstalar transcrição automática” para trocar o pacote.':''};
 </script>
 </body>
 </html>
