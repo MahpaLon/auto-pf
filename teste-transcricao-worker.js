@@ -25,13 +25,14 @@ async function carregar(model, gpu) {
   const t0 = performance.now();
   let device = gpu;
   try {
-    if (gpu.startsWith('webgpu')) {
+    if (gpu === 'webgpu') {
+      // fp32 no codificador: o fp16 dá resultado vazio em alguns celulares
       asr = await pipeline('automatic-speech-recognition', model, {
         device: 'webgpu',
-        dtype: { encoder_model: gpu === 'webgpu-f16' ? 'fp16' : 'fp32', decoder_model_merged: 'q4' },
+        dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
         progress_callback,
       });
-    } else throw new Error('sem webgpu');
+    } else throw new Error('processador');
   } catch (e) {
     device = 'wasm';
     asr = await pipeline('automatic-speech-recognition', model, {
@@ -70,12 +71,15 @@ onmessage = async e => {
     const trechos = dividir(audio);
     const { secs, device } = await carregar(model, gpu);
     postMessage({ t: 'loaded', secs, device: device === 'wasm' ? 'processador (WASM)' : 'aceleração gráfica (WebGPU)', total: trechos.length });
+    let pulados = 0, vazios = 0;
     for (const tr of trechos) {
-      if (tr.length < SR / 2 || rms(tr) < 0.003) { postMessage({ t: 'part', text: '' }); continue; } // pula silêncio
+      if (tr.length < SR / 2 || rms(tr) < 0.0005) { pulados++; postMessage({ t: 'part', text: '' }); continue; } // pula silêncio
       const r = await asr(tr, { language: 'portuguese', task: 'transcribe' });
-      postMessage({ t: 'part', text: (r && r.text || '').trim() });
+      const text = (r && r.text || '').trim();
+      if (!text) vazios++;
+      postMessage({ t: 'part', text });
     }
-    postMessage({ t: 'done' });
+    postMessage({ t: 'done', pulados, vazios });
   } catch (err) {
     postMessage({ t: 'err', msg: String(err && err.message || err) });
   }

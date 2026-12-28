@@ -44,6 +44,12 @@ td{padding:6px 4px;border-bottom:1px solid var(--ln)}td:last-child{text-align:ri
       <option value="onnx-community/whisper-small">Mais preciso (small, ~250 MB)</option>
     </select>
   </label>
+  <label>Processamento
+    <select id="proc">
+      <option value="wasm">Processador (mais compatível)</option>
+      <option value="auto">Aceleração gráfica, se houver (mais rápido)</option>
+    </select>
+  </label>
   <p class="note" id="dev">Verificando o aparelho…</p>
 </fieldset>
 
@@ -83,17 +89,21 @@ function showMet(){
     ['Preparo do modelo (download e carga)',M.download!=null?(M.download<1?'já carregado':fmt(M.download)):''],
     ['Tempo de transcrição',M.trans!=null?fmt(M.trans):(M.running?'em andamento':'')],
     ['Tempo por minuto de áudio',M.trans!=null&&M.audio?fmt(M.trans/(M.audio/60)):''],
+    ['Volume do áudio',M.nivel!=null?M.nivel:''],
+    ['Taxa do áudio lido',M.sr?M.sr+' Hz':''],
+    ['Trechos',M.trechos!=null?M.trechos+(M.pulados!=null?` (silêncio: ${M.pulados}, sem texto: ${M.vazios})`:''):''],
+    ['Versão do teste','2'],
   ];
   $('met').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
 M.ua=(navigator.userAgentData&&navigator.userAgentData.platform?navigator.userAgentData.platform+' · ':'')+(/Android [\d.]+[^;)]*;\s*([^;)]+)/.exec(navigator.userAgent)||[,'',''])[1].trim()+' · núcleos: '+(navigator.hardwareConcurrency||'?')+(navigator.deviceMemory?' · memória: '+navigator.deviceMemory+' GB':'');
 
 async function checkGpu(){
-  try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a)return a.features.has('shader-f16')?'webgpu-f16':'webgpu'}}catch{}
+  try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a)return 'webgpu'}}catch{}
   return 'wasm';
 }
 let GPU='wasm';
-checkGpu().then(g=>{GPU=g;$('dev').textContent=g.startsWith('webgpu')?'Este celular tem aceleração gráfica (WebGPU): a transcrição tende a ser mais rápida.':'Este celular vai usar o processador (sem WebGPU): a transcrição tende a ser mais lenta.'});
+checkGpu().then(g=>{GPU=g;$('dev').textContent=g=='webgpu'?'Este celular tem aceleração gráfica (WebGPU). Teste primeiro com Processador; se funcionar, teste a aceleração gráfica.':'Este celular não tem aceleração gráfica (WebGPU): use Processador.'});
 
 function getWorker(){
   if(worker)return worker;
@@ -101,9 +111,9 @@ function getWorker(){
   worker.onmessage=e=>{
     const d=e.data;
     if(d.t=='dl')status(`Baixando o modelo: ${d.pct}%`);
-    else if(d.t=='loaded'){M.download=d.secs;M.device=d.device;showMet();status('Modelo pronto. Transcrevendo…');tStart=performance.now();M.running=true;timer=setInterval(()=>status(`Transcrevendo… ${fmt((performance.now()-tStart)/1000)} (trecho ${partes.length+1} de ${d.total})`),1000)}
+    else if(d.t=='loaded'){M.download=d.secs;M.device=d.device;M.trechos=d.total;showMet();status('Modelo pronto. Transcrevendo…');tStart=performance.now();M.running=true;timer=setInterval(()=>status(`Transcrevendo… ${fmt((performance.now()-tStart)/1000)} (trecho ${partes.length+1} de ${d.total})`),1000)}
     else if(d.t=='part'){partes.push(d.text);$('out').value=partes.join(' ').replace(/\s+/g,' ').trim()}
-    else if(d.t=='done'){clearInterval(timer);M.running=false;M.trans=(performance.now()-tStart)/1000;showMet();status('Pronto. Confira o texto e o resultado do teste.');$('brec').disabled=$('bfile').disabled=false}
+    else if(d.t=='done'){clearInterval(timer);M.running=false;M.trans=(performance.now()-tStart)/1000;M.pulados=d.pulados;M.vazios=d.vazios;showMet();status('Pronto. Confira o texto e o resultado do teste.');$('brec').disabled=$('bfile').disabled=false}
     else if(d.t=='err'){clearInterval(timer);M.running=false;status('Erro: '+d.msg);$('brec').disabled=$('bfile').disabled=false}
   };
   return worker;
@@ -111,16 +121,27 @@ function getWorker(){
 
 async function transcrever(blob){
   $('brec').disabled=$('bfile').disabled=true;partes=[];$('out').value='';
-  for(const k of ['download','trans','audio','device'])delete M[k];
+  for(const k of ['download','trans','audio','device','nivel','sr','trechos','pulados','vazios'])delete M[k];
   M.model=$('mod').value;showMet();status('Preparando o áudio…');
   let pcm;
   try{
-    const ctx=new AudioContext({sampleRate:16000});
-    const buf=await ctx.decodeAudioData(await blob.arrayBuffer());
-    pcm=buf.getChannelData(0).slice();ctx.close();
+    // lê o áudio e converte para 16 kHz mono, conferindo a taxa de fato obtida
+    const ctx=new AudioContext();
+    const buf=await ctx.decodeAudioData(await blob.arrayBuffer());ctx.close();
+    M.sr=buf.sampleRate;
+    const n=Math.ceil(buf.duration*16000);
+    const off=new OfflineAudioContext(1,n,16000);
+    const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+    const r16=await off.startRendering();
+    pcm=r16.getChannelData(0).slice();
+    let s2=0,pk=0;for(let i=0;i<pcm.length;i++){s2+=pcm[i]*pcm[i];const a=Math.abs(pcm[i]);if(a>pk)pk=a}
+    const rmsv=Math.sqrt(s2/pcm.length);
+    // normaliza o volume (gravações baixas atrapalham o modelo)
+    if(pk>0&&pk<0.5){const g=Math.min(0.9/pk,20);for(let i=0;i<pcm.length;i++)pcm[i]*=g}
+    M.nivel=(rmsv<0.005?'muito baixo':rmsv<0.02?'baixo':'bom')+` (média ${rmsv.toFixed(4)}, pico ${pk.toFixed(2)})`;
   }catch(e){status('Não foi possível ler este áudio: '+e.message);$('brec').disabled=$('bfile').disabled=false;return}
   M.audio=pcm.length/16000;showMet();status('Carregando o modelo…');
-  getWorker().postMessage({t:'run',model:M.model,gpu:GPU,audio:pcm},[pcm.buffer]);
+  getWorker().postMessage({t:'run',model:M.model,gpu:$('proc').value=='auto'?GPU:'wasm',audio:pcm},[pcm.buffer]);
 }
 
 $('brec').onclick=async()=>{
