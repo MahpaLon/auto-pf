@@ -199,8 +199,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.12.1',VDATA='29/12/2026';
+const VERSAO='0.12.2',VDATA='29/12/2026';
 const NOVIDADES=[
+ ['0.12.2','Transporte de Valores: retirada a menção a veículos especiais blindados do item 5.1 (local de guarda), conforme o art. 7º da IN 340/2026.'],
  ['0.12.1','Fiscalizações de processos: o nome dos arquivos usa somente o número original do processo, nunca o gerado pelo aplicativo.'],
  ['0.12.0','Relatórios de processos e de instituições financeiras no formato do formulário oficial: identificação em todas as páginas, opções ( X ) SIM ( ) NÃO, justificativa em cada item, notificação e ciente. Itens conferidos com a IN 340/2026. Melhor leitura do número do processo, telefone e tipo de empresa.'],
  ['0.11.0','Fila de fiscalizações: várias em andamento ou preparadas com antecedência, cada uma com seus anexos. Backup e restauração em arquivo. Policiais da unidade cadastrados em ⚙, com a equipe padrão já preenchida. Só CPF nos documentos, sem RG. O formato em uma página ficou só no carro-forte; os demais relatórios de processo voltaram ao layout anterior, com o cabeçalho da Superintendência Regional.'],
@@ -1559,7 +1560,7 @@ const FORMS={
   FACH('2'),
   {t:'3 – Da vigilância patrimonial ininterrupta (art. 6º, IV, e art. 19, XV)',q:[QQ('3.1','Existe vigilância patrimonial ininterrupta, com, no mínimo, um posto para controle de acesso?')]},
   {t:'4 – Do setor administrativo (art. 6º, V)',q:[QQ('4.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
-  GUARDA('5',', veículos especiais blindados'),
+  GUARDA('5'),
   {t:'6 – Do setor operacional (art. 6º, VI)',q:[QQ('6.1','Possui dependências destinadas ao setor operacional, com sistema de comunicação em funcionamento?')]},
   {t:'7 – Do sistema de comunicação dos veículos (art. 19, XI e XIV)',q:[QQ('7.1','Os veículos possuem sistema de comunicação direta (rádio digital profissional, PoC ou outro), com homologação válida da ANATEL ou contrato com prestadora do serviço?')]},
   {t:'8 – Da garagem (art. 6º, VII, e art. 19, XI e XIII)',q:[QQ('8.1','A garagem possui vagas suficientes para a quantidade de veículos especiais blindados de que a empresa tiver posse ou propriedade (no mínimo dois)?')]},

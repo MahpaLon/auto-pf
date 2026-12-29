@@ -1,4 +1,4 @@
-const C='auto-pf-v27',OC='auto-pf-ocr',AC='auto-pf-asr';
+const C='auto-pf-v28',OC='auto-pf-ocr',AC='auto-pf-asr';
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','manual.html','infracoes.json','transcricao-worker.js'];
 // Pacote de transcrição automática: biblioteca e motor (jsDelivr) e modelo (Hugging Face)
 const ASR=u=>(u.hostname=='cdn.jsdelivr.net'&&/\/npm\/(@huggingface\/transformers|onnxruntime-web)@/.test(u.pathname))||u.hostname=='huggingface.co'||u.hostname.endsWith('.huggingface.co')||u.hostname.endsWith('.hf.co');
