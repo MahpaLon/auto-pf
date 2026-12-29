@@ -160,7 +160,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <section data-s="k3"><h2>Resultado e ciência</h2><div id="k3l" data-dyn></div></section>
 <section data-s="ck"><h2>Verificação complementar</h2><div id="ckl" data-dyn></div></section>
 <section data-s="f1"><h2>Elementos de segurança obrigatórios (itens 1 a 9)</h2><p class="note">Verifique cada item com base no plano de segurança. A alteração ou retirada depende de aprovação da Polícia Federal.</p><div id="pbl" data-dyn></div></section>
-<section data-s="f2"><h2>Produtos controlados e outros itens (a a i)</h2><p class="note">Não influenciam na aprovação ou reprovação do plano. Havendo irregularidade, registre os elementos para a notificação ou o ACI da empresa de segurança.</p><div id="pcl" data-dyn></div></section>
+<section data-s="f2"><h2>Produtos controlados e outros itens (a – i)</h2><p class="note">Não influenciam na aprovação ou reprovação do plano. Havendo irregularidade, registre os elementos para a notificação ou o ACI da empresa de segurança.</p><div id="pcl" data-dyn></div></section>
 <section data-s="f3"><h2>Resultado e ciência</h2><div id="prl" data-dyn></div></section>
 <section id="cfg" data-s="c">
 <h2>Configuração da unidade</h2>
@@ -199,8 +199,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.14.1',VDATA='29/12/2026';
+const VERSAO='0.14.2',VDATA='29/12/2026';
 const NOVIDADES=[
+ ['0.14.2','Ajuste de texto: “Itens complementares (a – i)”.'],
  ['0.14.1','Instituições financeiras: itens que não constam da IN 340 (porta com detector de metais, cabine etc.) não são mais lidos nem mostrados.'],
  ['0.14.0','Instituições financeiras: dados do plano de segurança e verificações dentro de cada item, sem anexo; seções I e II; itens a e b dizem a que se referem (armas e munições); “Não se aplica” no item f (AMPO); citação da Portaria nº 11/2022 no teste do alarme; leitura do relatório do GESP por foto mais limpa.'],
  ['0.13.0','Instituições financeiras: teste do alarme e conferência das câmeras (CFTV) dentro dos próprios itens 4 e 6, sem o Anexo A; citação dos artigos da IN 340/2026 em cada item; Anexo B passou a se chamar Anexo – Empresa de Segurança.'],
@@ -359,7 +360,7 @@ function initPad(c){
 
 const SECA=['0','1','2','3','4','5','6'],SECV=['v0','v1','v2','3','2','5','v3','6'];
 const NAMEV=['Local e empresa','Pessoas','Constatações','Anexos gerais','Observações e entrevistas','Equipe','Enquadramento das infrações','Assinar e gerar'];
-const SECF=['f0','f1','f2','3','f3','5','6'],NAMEF=['Dados da vistoria','Itens obrigatórios (1 a 9)','Itens complementares (a a i)','Anexos gerais','Resultado e ciência','Equipe','Assinar e gerar'];
+const SECF=['f0','f1','f2','3','f3','5','6'],NAMEF=['Dados da vistoria','Itens obrigatórios (1 a 9)','Itens complementares (a – i)','Anexos gerais','Resultado e ciência','Equipe','Assinar e gerar'];
 const ckN=()=>ARTM()?'Verificação (art. '+MOD().art+')':'';
 const SECK=()=>['f0','k1'].concat(DCM()?['dc']:[]).concat(ARTM()?['ck']:[]).concat(['3','k3','5','6']);
 const NAMEK=()=>[MOD().form=='veh'?'Dados do veículo':'Dados da vistoria',MOD().form=='veh'?'Itens verificados':'Constatações'].concat(DCM()?['Declarações dos sócios (art. 22)']:[]).concat(ARTM()?[ckN()]:[]).concat(['Anexos','Resultado e ciência','Equipe','Assinar e gerar']);

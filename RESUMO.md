@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.14.1** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v31), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.14.2** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v32), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -31,6 +31,9 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
+## 0.14.2 (29/12/2026)
+- Texto: "(a – i)" nos itens complementares de bancos, para evitar a cacofonia.
+
 ## 0.14.1 (29/12/2026)
 - Bancos: o que o relatório antigo do GESP traz fora da IN 340 (porta com detector de metais, cabine) não é lido nem mostrado, nem para consulta.
 - Teste do alarme: manter o texto "Acionamento do alarme pelo vigilante" (decisão do usuário; importa para eventuais ACIs).
@@ -44,7 +47,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 ## 0.13.0 (29/12/2026)
 - Bancos (processo e ofício): teste do alarme dentro do item 4 e quesitos do CFTV dentro do item 6, como no original. O Anexo A deixou de existir.
 - O antigo Anexo B passou a se chamar "ANEXO – EMPRESA DE SEGURANÇA" (pedido do usuário). O conteúdo não mudou: dados do plano e verificações dos itens 1 a 9, só quando há irregularidade.
-- Base legal de cada item na tabela IFART (arts. 145 a 150 para os itens 1 a 9; art. 173 e outros para os itens a a i). A estrutura dos itens não mudou.
+- Base legal de cada item na tabela IFART (arts. 145 a 150 para os itens 1 a 9; art. 173 e outros para os itens a – i). A estrutura dos itens não mudou.
 - Sem correspondência no texto da IN 340: prazos do teste do alarme (30 e 3 minutos) e placa com telefone de emergência (item 8). Mantidos.
 
 ## 0.12.2 (29/12/2026)
