@@ -1,0 +1,42 @@
+# auto-pf – Situação atual da transcrição automática (29/12/2026)
+
+Resumo para continuar o trabalho em outra conversa com o Claude.
+
+## Onde está o app
+- Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
+- Versão atual: **0.9.10** (28/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v23), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
+
+## O que foi feito (0.9.9 e 0.9.10)
+- Transcrição automática das entrevistas no próprio celular, opcional, em ⚙ › Transcrição das entrevistas.
+- Pacotes: Rápido (whisper-base, ~80 MB) ou Mais preciso (whisper-small, ~250 MB). Instala uma vez por aparelho, com Wi-Fi; depois funciona sem internet.
+- Ao parar a gravação, a transcrição começa sozinha. Gravações importadas de outro celular têm o botão "Transcrever automaticamente".
+- 0.9.10: corrigiu o layout que quebrava depois da transcrição (o código SHA-256 longo alargava a tela).
+- Testado no iPhone em 28/12/2026: funcionou com e sem internet.
+
+## Decisões tomadas
+1. Só processador local (WASM). A aceleração gráfica (WebGPU) deu erro no celular e ficou de fora para todos.
+2. Antes de instalar, cada usuário escolhe: continuar com o Gravador do celular ou instalar o pacote. Quem não escolheu vê a pergunta ao terminar a primeira gravação.
+3. O Gravador do celular continua sempre disponível, como alternativa se a transcrição automática falhar.
+4. O texto da transcrição automática não pode ser editado (evitar alegação de fraude ou conflito com o hash). Sai no PDF de anexos com data, pacote e SHA-256 do texto.
+5. A transcrição do Gravador fica em campo separado, que só aceita colar (botão "Colar do Gravador"), sem digitação.
+6. O pedido ao Copilot usa a transcrição do Gravador, se tiver sido colada; senão, a automática.
+
+## Como funciona por dentro (para quem for alterar o código)
+- transcricao-worker.js: Transformers.js 3.8.1 (jsDelivr), modelos onnx-community/whisper-base e whisper-small, device wasm, dtype q8; corta o áudio em trechos de até 30 s no ponto mais silencioso; uma gravação por vez.
+- sw.js: guarda no cache auto-pf-asr os arquivos da biblioteca (jsDelivr) e do modelo (Hugging Face), para uso sem internet; o activate preserva auto-pf-asr e auto-pf-ocr.
+- index.html: escolha salva no aparelho (localStorage trMode, trModel, trOn), fora da configuração exportável. Nos anexos: transAuto (texto automático), transAutoInfo (data, pacote, hashes), trans e transFonte (texto colado do Gravador). Nos termos (declarações e entrevista): ident.N.trans é o texto colado do Gravador; o automático vem das gravações vinculadas à pessoa.
+
+## Rodada de 29/12/2026
+- Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
+- Este resumo passou a ficar no repositório (RESUMO.md).
+
+## Forma de trabalho
+- Ler este resumo e os arquivos atuais do repositório antes de alterar.
+- Publicar no ramo main depois de cada alteração.
+- Atualizar este resumo ao final de cada rodada.
+- Próximo passo: aguardar o envio de novas sugestões de melhoria.
+
+## Ideias de melhoria já levantadas (não feitas)
+- Um único pedido ao Copilot com todos os entrevistados, colando a resposta uma vez e distribuindo em cada termo.
+- Botão de colar com um toque também no campo "Texto do termo" (resposta do Copilot).
