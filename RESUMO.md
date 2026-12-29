@@ -31,6 +31,10 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
+## Pendente para a próxima mudança
+- Enxugar o histórico de versões do app (lista NOVIDADES no index.html): manter só um resumo das mudanças realmente significativas, sem detalhes, e seguir esse padrão daí em diante (pedido do usuário).
+- Bancos: o usuário vai enviar um relatório novo do GESP para conferir leitura, itens e layout.
+
 ## 0.14.2 (29/12/2026)
 - Texto: "(a – i)" nos itens complementares de bancos, para evitar a cacofonia.
 
