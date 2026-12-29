@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.12.0** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v26), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.12.1** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v27), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -30,6 +30,11 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 ## Rodada de 29/12/2026
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
+
+## 0.12.1 (29/12/2026)
+- Regra: nas fiscalizações de processos NÃO há recusa de assinatura nem testemunhas, porque a vistoria é pedida pela própria empresa. Vale só para as de ofício e a clandestina.
+- Regra: nas fiscalizações de processos vale sempre o número original do processo (tela, PDFs, anexos, termos e nomes de arquivo). O número gerado pelo app é só interno. Sem o número, o arquivo sai como "Proc_numero_nao_informado" e o app avisa a pendência.
+- Conferido nos 11 modelos de processos.
 
 ## 0.12.0 (29/12/2026)
 - Modelos em papel recebidos: transporte de valores, segurança privada e escola de formação. Serviram só para o layout; os itens do app já seguiam a IN 340/2026.
