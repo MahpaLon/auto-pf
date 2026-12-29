@@ -199,41 +199,20 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.14.2',VDATA='29/12/2026';
+const VERSAO='0.14.3',VDATA='29/12/2026';
+// Só mudanças significativas, uma frase curta por versão principal; ajustes pequenos ficam no RESUMO.md
 const NOVIDADES=[
- ['0.14.2','Ajuste de texto: “Itens complementares (a – i)”.'],
- ['0.14.1','Instituições financeiras: itens que não constam da IN 340 (porta com detector de metais, cabine etc.) não são mais lidos nem mostrados.'],
- ['0.14.0','Instituições financeiras: dados do plano de segurança e verificações dentro de cada item, sem anexo; seções I e II; itens a e b dizem a que se referem (armas e munições); “Não se aplica” no item f (AMPO); citação da Portaria nº 11/2022 no teste do alarme; leitura do relatório do GESP por foto mais limpa.'],
- ['0.13.0','Instituições financeiras: teste do alarme e conferência das câmeras (CFTV) dentro dos próprios itens 4 e 6, sem o Anexo A; citação dos artigos da IN 340/2026 em cada item; Anexo B passou a se chamar Anexo – Empresa de Segurança.'],
- ['0.12.2','Transporte de Valores: retirada a menção a veículos especiais blindados do item 5.1 (local de guarda), conforme o art. 7º da IN 340/2026.'],
- ['0.12.1','Fiscalizações de processos: o nome dos arquivos usa somente o número original do processo, nunca o gerado pelo aplicativo.'],
- ['0.12.0','Relatórios de processos e de instituições financeiras no formato do formulário oficial: identificação em todas as páginas, opções ( X ) SIM ( ) NÃO, justificativa em cada item, notificação e ciente. Itens conferidos com a IN 340/2026. Melhor leitura do número do processo, telefone e tipo de empresa.'],
- ['0.11.0','Fila de fiscalizações: várias em andamento ou preparadas com antecedência, cada uma com seus anexos. Backup e restauração em arquivo. Policiais da unidade cadastrados em ⚙, com a equipe padrão já preenchida. Só CPF nos documentos, sem RG. O formato em uma página ficou só no carro-forte; os demais relatórios de processo voltaram ao layout anterior, com o cabeçalho da Superintendência Regional.'],
- ['0.10.0','Relatórios de processo com cabeçalho da Superintendência Regional e UF da unidade; carro-forte em uma página, no formato do modelo oficial. Gravações: pedido de resumo ao Copilot no modelo “QUE,”, já com os dados qualificados, botão para abrir o Copilot e envio de até 3 anexos. Assinatura em tela cheia na horizontal. Escanear documento com recorte e limpeza de sombras; leitura de CNPJ, assunto e razão social corrigida nas fotos. Manual ampliado.'],
- ['0.9.10','Correção: a tela não fica mais desalinhada depois da transcrição automática (o código longo do texto agora quebra a linha).'],
- ['0.9.9','Transcrição automática das entrevistas no próprio celular (opcional, instalada em ⚙, funciona sem internet): começa sozinha ao parar a gravação e o texto gerado não pode ser editado. O Gravador do celular continua como alternativa, agora só por “Colar do Gravador”, em campo separado.'],
- ['0.9.8','Menu: “Sugestões de melhoria”, abaixo do manual, abre o formulário de sugestões (Microsoft Forms da PF). Textos de ciência e aviso de gravação esclarecem o caráter complementar da gravação, sem finalidade de prova criminal.'],
- ['0.9.7','Atividade clandestina: Termo de Entrevista por entrevistado (qualificação do modelo oficial, transcrição, pedido ao Copilot no estilo “QUE,”, cientificação e assinatura), incluído no PDF de anexos; o auto mantém o resumo. Instituição financeira: entrevistas opcionais (vigilantes, supervisor, gerente, funcionários) com roteiro sugerido e gravação, no passo dos itens complementares.'],
- ['0.9.6','Entrevistas na atividade clandestina e nas fiscalizações de ofício: ao marcar a pessoa como entrevistada, o cartão mostra a vinculação ao fato, o botão de gravar e um roteiro sugerido de perguntas conforme o papel da pessoa (executor, prestador, contratante, organizador, vigilante, gestor etc.).'],
- ['0.9.5','Fiscalizações de processo: oitiva opcional de sócios e administradores (art. 22), com perguntas sugeridas, gravação, pedido pronto para o Copilot formatar o termo, assinatura do declarante e PDF próprio de Termos de Declarações com todos os ouvidos.'],
- ['0.9.4','Local de guarda: porta de aço e fechadura especial reunidas em um único item, como no art. 7º, § 1º, da IN.'],
- ['0.9.3','Relatórios de processo restritos aos campos do relatório oficial: sem ressalva sobre internet, sem data final e sem referências a anexos. Os anexos e a verificação dos arts. 168 a 171 passam a sair só no PDF de anexos, como complemento da equipe.'],
- ['0.9.2','Escolas: máquina de recarga e petrechos em local específico, com espoletas separadas da pólvora. Carro-forte: retirada a verificação das blindagens (feita no próprio processo), ar-condicionado e indicação do serviço na traseira.'],
- ['0.9.1','Relatórios de processo revisados conforme a IN DG/PF nº 340/2026: local de guarda com porta de aço e demais requisitos do art. 7º; vigilância ininterrupta com posto de controle de acesso; identificação da fachada; garagem conforme o serviço; CFTV com locais obrigatórios e resolução; escolas, monitoramento, orgânicas e carro-forte atualizados.'],
- ['0.9.0','Fiscalizações de processos com os modelos do GESP: segurança privada (também para patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores (com CFTV e prevenção à lavagem de dinheiro), monitoramento, serviço orgânico e carro-forte; verificação opcional dos arts. 168 a 171 também nas fiscalizações de ofício; PDF só com o que foi preenchido.'],
- ['0.8.3','A data do documento usa a cidade do local da fiscalização (informada no campo próprio, obtida pelo GPS ou lida do endereço); se não houver, usa a cidade padrão da configuração.'],
- ['0.8.2','Linhas 3, 4 e 5 do cabeçalho e cidade em branco por padrão (Londrina só como exemplo); linhas não configuradas não aparecem no documento, e o app avisa quando a unidade não foi configurada.'],
- ['0.8.1','Sigla da unidade (definida na configuração) após o número dos autos e relatórios, no formato AAAAMMDDHHMMSS-SIGLA.'],
- ['0.8.0','Menu com a clandestina em destaque e os grupos Fiscalizações de ofício e Fiscalizações de processos; relatório de vistoria de instituição financeira e cooperativa de crédito (itens 1 a 9, itens complementares, teste do alarme e Anexos A e B), com leitura do documento do GESP; questionários de escolas e de eventos; histórico de versões ao tocar no número da versão.'],
- ['0.7.2','Infrações indicadas somente na etapa final (Enquadramento), podendo ser mais de uma por constatação.'],
- ['0.7.1','Infração opcional nas constatações, escolhida em lista suspensa (ou definida depois, na ACI); pedido de enquadramento incluído no texto da ACI; botão para fechar o manual.'],
- ['0.7.0','Catálogo das infrações da IN DG/PF nº 340/2026 (arts. 178 a 189) na busca das constatações; versão do aplicativo visível.'],
- ['0.6.0','Relatório de Vistoria para os demais tipos: pessoas, constatações com anexos e arrecadação, testemunhas, assinatura Gov.br, caixa de pendências e manual.'],
- ['0.5.0','Menu de tipos de fiscalização.'],
- ['0.4.0','Leitor de documentos no próprio aparelho (nome, CPF/CNPJ, nascimento, filiação, endereço) e importação de gravações de outro celular.'],
- ['0.3.0','Anexos com hash SHA-256, gravação de entrevistas, envio para transcrição, fotos 4 por página e PDFs divididos em até 1,5 MB.'],
- ['0.2.0','Configuração da unidade e emblema, texto justificado e ressalva sobre falta de internet.'],
- ['0.1.0','Auto de encerramento de atividade clandestina: GPS, identificados, fatos, arrecadação, assinatura na tela e PDF offline.']
+ ['0.14','Bancos: plano de segurança, verificação e resultado em cada item, sem anexos de texto.'],
+ ['0.12','Relatórios de processos e de bancos no formato do formulário oficial.'],
+ ['0.11','Fila de fiscalizações, backup em arquivo e cadastro dos policiais da unidade.'],
+ ['0.10','Escanear documentos, assinatura em tela cheia e pedido de resumo ao Copilot no modelo “QUE,”.'],
+ ['0.9','Fiscalizações de processos conforme a IN 340/2026, entrevistas com transcrição no celular e oitiva de sócios.'],
+ ['0.8','Relatório de vistoria de bancos e cooperativas, com leitura do documento do GESP.'],
+ ['0.7','Catálogo de infrações da IN 340/2026.'],
+ ['0.6','Fiscalizações de ofício, testemunhas, assinatura Gov.br e manual.'],
+ ['0.4','Leitura de documentos pela câmera.'],
+ ['0.3','Anexos com fotos e gravação de entrevistas.'],
+ ['0.1','Primeira versão: auto de encerramento de atividade clandestina, em PDF e sem internet.']
 ];
 const QPAD=['Prestador','Contratante','Organizador','Executor','Outros'];let Q=QPAD;
 const LOCN={sede:'Sede da empresa',posto:'Posto de serviço',apoio:'Ponto de apoio',conv:'Local conveniado',resid:'Residência vinculada a sócio ou administrador',evento:'Local do evento',filial:'Filial ou outra unidade',outro:'Outro local'};

@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.14.2** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v32), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.14.3** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v33), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -32,8 +32,10 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
 ## Pendente para a próxima mudança
-- Enxugar o histórico de versões do app (lista NOVIDADES no index.html): manter só um resumo das mudanças realmente significativas, sem detalhes, e seguir esse padrão daí em diante (pedido do usuário).
 - Bancos: o usuário vai enviar um relatório novo do GESP para conferir leitura, itens e layout.
+
+## 0.14.3 (29/12/2026)
+- Histórico de versões do app (NOVIDADES) resumido. Padrão daqui em diante: só mudanças significativas, uma frase curta por versão principal; ajustes pequenos só neste arquivo.
 
 ## 0.14.2 (29/12/2026)
 - Texto: "(a – i)" nos itens complementares de bancos, para evitar a cacofonia.
