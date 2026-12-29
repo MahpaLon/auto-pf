@@ -47,7 +47,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 #vmod{position:fixed;inset:0;background:#0009;z-index:30;padding:16px;overflow:auto}#vmod>div{background:var(--card);border-radius:12px;padding:14px 16px;max-width:560px;margin:30px auto}#vmod li{margin:8px 0;font-size:15px}
 #out a,#out button{display:block;width:100%;text-align:center;margin:8px 0;text-decoration:none}
 #out a{background:var(--ok);color:#fff;border-radius:10px;padding:16px;font-weight:700}
-.mod{position:fixed;inset:0;background:#0009;z-index:30;padding:16px;overflow:auto}.mod>div{background:var(--card);border-radius:12px;padding:14px 16px;max-width:560px;margin:30px auto}#cpgo{display:block;text-align:center;background:var(--ok);color:#fff;border-radius:10px;padding:16px;font-weight:700;text-decoration:none}
+.mod{position:fixed;inset:0;background:#0009;z-index:30;padding:16px;overflow:auto}.mod>div{background:var(--card);border-radius:12px;padding:14px 16px;max-width:560px;margin:30px auto}#cpgo,.cpgo{display:block;text-align:center;background:var(--ok);color:#fff;border-radius:10px;padding:16px;font-weight:700;text-decoration:none}
 #sgm,#scm{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none}#sgm{background:#e9edf1}#sgr{position:absolute;left:0;top:0;transform-origin:0 0;color:#0f1b2a}#sgb{display:flex;align-items:center;gap:8px;padding:8px max(16px,env(safe-area-inset-left)) 8px max(16px,env(safe-area-inset-left));height:62px}#sgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#sgb button{min-height:46px}#sgb .sec,#scm .sec{color:#1d4f8c;border-color:#1d4f8c;background:#fff}#sgc{position:absolute;left:16px;top:62px;background:#fff;border:1.5px dashed #8a97a5;border-radius:8px;touch-action:none}
 #scm{background:#10151b;color:#fff;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 12px 12px}#scm p{margin:4px 0 8px}#scc{touch-action:none;display:block;margin:0 auto 8px}.scb{display:flex;gap:8px;margin-bottom:8px}.scb button{flex:1}
 [hidden]{display:none!important}
@@ -57,7 +57,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <header><span><span id="numl">Auto nº</span> <b id="num"></b></span><span id="stn"></span><span style="display:flex;gap:6px"><button id="bhome" aria-label="Menu" style="min-height:34px;padding:0 10px;background:#ffffff26">☰</button><button id="bcfg" aria-label="Configurar unidade" style="min-height:34px;padding:0 10px;background:#ffffff26">⚙</button></span></header>
 <div id="bar"><i></i></div>
 <main>
-<section id="home" data-s="h"><h2>Fiscalização</h2><div id="hdraft"></div><p class="note">Escolha o tipo para iniciar um novo documento.</p><div id="htiles"></div><p class="note" style="text-align:center"><button class="vlink" data-ver="1" id="hver"></button></p></section>
+<section id="home" data-s="h"><h2>Fiscalização</h2><div id="hdraft"></div><h2 style="font-size:18px">Nova fiscalização</h2><p class="note">Escolha o tipo. A que estiver aberta fica guardada na fila.</p><div id="htiles"></div><p class="note" style="text-align:center"><button class="vlink" data-ver="1" id="hver"></button></p></section>
 <section data-s="0">
 <h2>Dados do fato</h2>
 <label>Atividade, evento ou serviço<input data-k="atividade" placeholder="Ex.: Segurança em evento de formatura"></label>
@@ -119,7 +119,6 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <section data-s="5">
 <h2>Equipe policial</h2>
 <div id="pol"></div>
-<button class="big sec" id="addpol">+ Adicionar policial</button>
 </section>
 
 <section data-s="6">
@@ -133,7 +132,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <button class="big" id="bgen">Gerar PDF do auto</button>
 <div id="out"></div>
 <button class="big sec" id="bcopy">Copiar dados para abrir a ACI (Copilot)</button>
-<button class="del" id="bnew" style="width:100%">Descartar este documento (apaga o rascunho)</button>
+<button class="del" id="bnew" style="width:100%">Excluir esta fiscalização deste celular</button>
 </section>
 <section data-s="v0">
 <h2>Local e empresa</h2>
@@ -171,6 +170,7 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <label>Linha 1<input data-c="l1"></label><label>Linha 2<input data-c="l2"></label><label>Linha 3 (unidade)<input data-c="l3" placeholder="Ex.: DELEGACIA DE POLÍCIA FEDERAL EM LONDRINA/PR"></label>
 <label>Linha 4 (endereço)<input data-c="l4" placeholder="Ex.: Rua Tietê, 1450, Vila Nova, Londrina, Paraná, CEP: 86025-230"></label><label>Linha 5 (contatos)<input data-c="l5" placeholder="Ex.: Fone: (43) 3294-7200 - E-mail: cv.lda.pr@pf.gov.br"></label>
 <label>Sigla da unidade (vai após o número, ex.: 20261207103015-DPF/LDA/PR)<input data-c="sigla" placeholder="Ex.: DPF/LDA/PR" autocapitalize="characters"></label><label>Cidade (usada na data)<input data-c="cidade" placeholder="Ex.: Londrina"></label><label>Cargo padrão da equipe<input data-c="cargo"></label></fieldset>
+<fieldset><legend>Policiais da unidade</legend><p class="note">Cadastre quem participa das fiscalizações. Os marcados como equipe padrão já vêm preenchidos em cada documento novo; os demais ficam na lista para escolher.</p><div id="roll"></div><button class="sec" id="roladd" style="width:100%">+ Cadastrar policial</button></fieldset>
 <fieldset><legend>Emblema</legend><img id="embp" alt="" style="max-height:110px;display:none;margin:6px auto">
 <label>Escolher imagem da galeria ou dos arquivos<input type="file" accept="image/*" id="embf"></label><button class="sec" id="embx" style="width:100%">Remover emblema</button></fieldset>
 <fieldset><legend>Infrações da IN 340/2026</legend><label>Importar lista (.json ou .txt, uma por linha)<input type="file" id="finf" accept=".json,.txt,.csv,text/plain,application/json"></label><p id="infst" class="note">Alimenta a busca de infrações nas constatações.</p></fieldset>
@@ -191,15 +191,18 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <details><summary class="note">Ver o pedido</summary><textarea id="cptx" rows="10" readonly></textarea></details><button class="sec" id="cpre" style="width:100%">Copiar de novo</button></div></div>
 <div id="sgm" hidden><div id="sgr"><div id="sgb"><span id="sgn"></span><button id="sglp" class="sec">Limpar</button><button id="sgcc" class="sec">Cancelar</button><button id="sgok">✓ Confirmar</button></div><canvas id="sgc"></canvas></div></div>
 <div id="scm" hidden><div id="sca"><p>Arraste os círculos até os cantos do documento.</p><canvas id="scc"></canvas><div class="scb"><button class="sec" id="sccc">Cancelar</button><button class="sec" id="scgi">↻ Girar</button></div><button id="scok" style="width:100%">✓ Usar esta página</button></div><div id="scp"><p id="scn" style="font-size:21px;margin-top:30vh"></p><button id="scfm" class="big">✓ Concluir</button><button id="scmr" class="big sec">📐 Escanear outra página</button></div></div>
+<div id="bkmod" class="mod" hidden><div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Backup</b><button id="bkx" aria-label="Fechar" style="min-height:40px;padding:0 14px">✕</button></div><p id="bkst"></p><div id="bkbt"></div></div></div>
+<input type="file" id="fbk" hidden>
 <input type="file" id="fscn" accept="image/*" capture="environment" hidden>
 <nav id="nav"><button id="prev">Voltar</button><button id="next">Avançar</button></nav>
 
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.10.0',VDATA='29/12/2026';
+const VERSAO='0.11.0',VDATA='29/12/2026';
 const NOVIDADES=[
- ['0.10.0','Relatórios de processo no formato do modelo oficial: cabeçalho com Superintendência Regional e UF da unidade, tabelas SIM/NÃO e menos páginas (carro-forte em uma). Gravações: pedido de resumo ao Copilot no modelo “QUE,”, já com os dados qualificados, botão para abrir o Copilot e envio de até 3 anexos. Assinatura em tela cheia na horizontal. Escanear documento com recorte e limpeza de sombras; leitura de CNPJ, assunto e razão social corrigida nas fotos. Manual ampliado.'],
+ ['0.11.0','Fila de fiscalizações: várias em andamento ou preparadas com antecedência, cada uma com seus anexos. Backup e restauração em arquivo. Policiais da unidade cadastrados em ⚙, com a equipe padrão já preenchida. Só CPF nos documentos, sem RG. O formato em uma página ficou só no carro-forte; os demais relatórios de processo voltaram ao layout anterior, com o cabeçalho da Superintendência Regional.'],
+ ['0.10.0','Relatórios de processo com cabeçalho da Superintendência Regional e UF da unidade; carro-forte em uma página, no formato do modelo oficial. Gravações: pedido de resumo ao Copilot no modelo “QUE,”, já com os dados qualificados, botão para abrir o Copilot e envio de até 3 anexos. Assinatura em tela cheia na horizontal. Escanear documento com recorte e limpeza de sombras; leitura de CNPJ, assunto e razão social corrigida nas fotos. Manual ampliado.'],
  ['0.9.10','Correção: a tela não fica mais desalinhada depois da transcrição automática (o código longo do texto agora quebra a linha).'],
  ['0.9.9','Transcrição automática das entrevistas no próprio celular (opcional, instalada em ⚙, funciona sem internet): começa sozinha ao parar a gravação e o texto gerado não pode ser editado. O Gravador do celular continua como alternativa, agora só por “Colar do Gravador”, em campo separado.'],
  ['0.9.8','Menu: “Sugestões de melhoria”, abaixo do manual, abre o formulário de sugestões (Microsoft Forms da PF). Textos de ciência e aviso de gravação esclarecem o caráter complementar da gravação, sem finalidade de prova criminal.'],
@@ -256,16 +259,21 @@ const DEF={l1:'SERVIÇO PÚBLICO FEDERAL',l2:'MJ – POLÍCIA FEDERAL',l3:'',l4:
 const firstRun=!localStorage.getItem('cfg');let CFG;try{CFG={...DEF,...JSON.parse(localStorage.getItem('cfg')||'{}')}}catch{CFG={...DEF}}
 const saveCfg=()=>{try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch{alert('Sem espaço para salvar a configuração.')}};
 const uid=()=>'i'+Math.random().toString(36).slice(2,8);
-const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',rg:'',nasc:'',natural:'',filiacao:'',ent:false});
+const newId=()=>({id:uid(),q:{},nome:'',doc:'',end:'',tel:'',email:'',nasc:'',natural:'',filiacao:'',ent:false});
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
-const fresh=(m='clandestina')=>({modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,cid:'',pk:{ans:{},jus:{},res:'',obsf:'',veh:{}},ck:{on:false,it:{}},dec:{on:'',local:''},qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:[{nome:'',mat:'',cargo:CFG.cargo},{nome:'',mat:'',cargo:CFG.cargo}],sig:{}});
+const polPad=()=>{const L=(CFG.rol||[]).filter(p=>p.pad&&(p.nome||'').trim()).map(p=>({nome:p.nome,mat:p.mat,cargo:p.cargo}));while(L.length<2)L.push({nome:'',mat:'',cargo:CFG.cargo});return L};
+const fresh=(m='clandestina')=>({did:'d'+stamp()+Math.random().toString(36).slice(2,7),criado:stamp(),modelo:m,started:false,evid:[],vloc:{tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''},test:{on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]},gov:false,cid:'',pk:{ans:{},jus:{},res:'',obsf:'',veh:{}},ck:{on:false,it:{}},dec:{on:'',local:''},qon:false,qmodo:'',proc:{hdr:{proc:'',assunto:'',razao:'',cnpj:'',ag:'',tipoif:'',end:'',dtreq:'',resp:'',omp:'',data:'',hora:'',modo:''},plano:{},itens:{},comp:{},alarm:{},vig:[],res:{}},num:stamp(),atividade:'',local:'',end:'',lat:'',lon:'',acc:'',ident:[newId()],fatos:'',fot:'',docs:'',arrec:false,itens:[],pol:polPad(),sig:{}});
 let S;try{S=JSON.parse(localStorage.getItem('draft'))||fresh()}catch{S=fresh()}
 let step=0,sug=null;
+function normaliza(){
 if(!S.modelo)S.modelo='clandestina';
 if(!S.evid)S.evid=[];S.evid.forEach(e=>{if(!e.infrs)e.infrs=e.infr?[e.infr]:[]});if(!S.vloc)S.vloc={tipo:'',nome:'',end:'',lat:'',lon:'',acc:'',obs:''};if(!S.test)S.test={on:false,list:[{nome:'',doc:'',end:'',tel:''},{nome:'',doc:'',end:'',tel:''}]};
 if(!S.proc)S.proc=fresh().proc;if(!S.pk)S.pk=fresh().pk;if(!S.ck)S.ck=fresh().ck;if(!S.dec)S.dec=fresh().dec;if(S.cid===undefined)S.cid='';
 if(S.started===undefined)S.started=!!(S.atividade||S.local||S.fatos||S.ident.some(p=>p.nome));
 Q=MOD().q||QPAD;
+if(!S.did){S.did='d'+S.num+'x';S.criado=S.num}
+}
+normaliza();
 const save=()=>{try{localStorage.setItem('draft',JSON.stringify(S))}catch{}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dig=s=>String(s||'').replace(/\D/g,'');
@@ -287,7 +295,6 @@ function renderIdent(){
   <div class="chips">${Q.map(q=>`<label class="chip"><input type="checkbox" data-k="ident.${i}.q.${q}" ${p.q[q]?'checked':''}>${q}</label>`).join('')}<label class="chip"><input type="checkbox" data-k="ident.${i}.recusou" ${p.recusou?'checked':''}>Recusou-se a assinar</label></div>
   <label>Nome ou razão social<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
   <label>CPF/CNPJ (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
-  <label>RG<input data-k="ident.${i}.rg" value="${esc(p.rg)}"></label>
   <label>Data de nascimento<input inputmode="numeric" placeholder="dd/mm/aaaa" data-k="ident.${i}.nasc" value="${esc(p.nasc)}"></label>
   <label>Local de nascimento<input data-k="ident.${i}.natural" value="${esc(p.natural)}"></label>
   <label>Filiação<textarea rows="2" data-k="ident.${i}.filiacao">${esc(p.filiacao)}</textarea></label>
@@ -308,17 +315,21 @@ function renderItens(){
   <button class="del" data-delitem="${i}">Remover item</button></fieldset>`).join('')+'<button class="big" id="additem">+ Adicionar item</button>';
 }
 function renderPol(){
-  $('pol').innerHTML=S.pol.map((p,i)=>`<fieldset><legend>Policial ${i+1}</legend>
+  const R=ROL(),op=R.map((p,n)=>[p,n]).filter(([p])=>(p.nome||'').trim());
+  $('pol').innerHTML=S.pol.map((p,i)=>{const cad=op.some(([z])=>mesmoPol(z,p));return `<fieldset><legend>Policial ${i+1}</legend>
+  ${op.length?`<label>Escolher do cadastro<select data-polsel="${i}"><option value="">${cad?'Trocar por…':'Selecione…'}</option>${op.filter(([z])=>!S.pol.some(q=>mesmoPol(q,z))).map(([z,n])=>`<option value="${n}">${esc(rolNome(z))}</option>`).join('')}</select></label>`:''}
   <label>Nome<input data-k="pol.${i}.nome" value="${esc(p.nome)}"></label>
   <label>Matrícula<input inputmode="numeric" data-k="pol.${i}.mat" value="${esc(p.mat)}"></label>
   <label>Cargo<input data-k="pol.${i}.cargo" value="${esc(p.cargo)}"></label>
-  ${S.pol.length>1?`<button class="del" data-delpol="${i}">Remover</button>`:''}</fieldset>`).join('');
+  ${cad?'':`<button class="sec" data-polg="${i}" style="width:100%">💾 Guardar no cadastro da unidade</button>`}
+  ${S.pol.length>1?`<button class="del" data-delpol="${i}">Remover desta equipe</button>`:''}</fieldset>`}).join('')
+  +`<label>Adicionar policial<select id="poladd"><option value="">Selecione…</option>${op.filter(([z])=>!S.pol.some(q=>mesmoPol(q,z))).map(([z,n])=>`<option value="${n}">${esc(rolNome(z))}</option>`).join('')}<option value="novo">Outro (digitar)</option></select></label>`;
 }
 function signers(){
   const a=[],ct=p=>[p.tel,p.email].filter(Boolean).join(' / '),pr=MOD().proc;
   const pols=()=>S.pol.forEach((p,i)=>{if(p.nome.trim())a.push({key:'p'+i,label:`${p.nome} (${p.cargo||'policial'})`,who:p.nome,pol:1})});
   if(AUTO())ids().forEach((p,i)=>a.push({key:p.id,label:`Identificado ${i+1} – ${p.nome}`,who:p.nome,ct:ct(p),recusou:p.recusou}));
-  else if(IFM()||PCK()){S.pol.forEach((p,i)=>{if(p.nome.trim())a.push({key:'p'+i,label:`${p.nome} – Agente fiscalizador (${p.cargo||'policial'}${p.mat?', mat. '+p.mat:''})`,who:p.nome,pol:1})});S.ident.filter(p=>p.papel=='rep'&&p.nome.trim()).forEach(p=>a.push({key:p.id,label:`${PCK()?'Ciente – representante da empresa':'Ciência da instituição'} – ${p.nome}${p.cargo?' – '+p.cargo:''}`,who:p.nome,ct:[p.doc?'CPF '+fmt(p.doc):'',p.rg?'RG '+p.rg:''].filter(Boolean).join(' – '),recusou:!pr&&p.recusou}))}
+  else if(IFM()||PCK()){S.pol.forEach((p,i)=>{if(p.nome.trim())a.push({key:'p'+i,label:`${p.nome} – Agente fiscalizador (${p.cargo||'policial'}${p.mat?', mat. '+p.mat:''})`,who:p.nome,pol:1})});S.ident.filter(p=>p.papel=='rep'&&p.nome.trim()).forEach(p=>a.push({key:p.id,label:`${PCK()?'Ciente – representante da empresa':'Ciência da instituição'} – ${p.nome}${p.cargo?' – '+p.cargo:''}`,who:p.nome,ct:p.doc?'CPF '+fmt(p.doc):'',recusou:!pr&&p.recusou}))}
   else S.ident.filter(p=>p.papel!='empresa'&&p.nome.trim()).forEach(p=>a.push({key:p.id,label:`${p.nome} – ${relText(p)}`,who:p.nome,ct:ct(p),recusou:p.recusou}));
   if(!IFM()&&!PCK())pols();
   if(!pr&&S.test&&S.test.on)S.test.list.forEach((t,i)=>{if(t.nome.trim())a.push({key:'t'+i,label:`Testemunha ${i+1} – ${t.nome}`,who:t.nome,ct:t.tel||''})});
@@ -349,7 +360,7 @@ const NAMEK=()=>[MOD().form=='veh'?'Dados do veículo':'Dados da vistoria',MOD()
 const SECV2=()=>{const a=SECV.slice();if(ARTM())a.splice(5,0,'ck');return a},NAMEV2=()=>{const a=NAMEV.slice();if(ARTM())a.splice(5,0,ckN());return a};
 const SEC=()=>AUTO()?SECA:IFM()?SECF:PCK()?SECK():SECV2(),STN=()=>AUTO()?STEPS:IFM()?NAMEF:PCK()?NAMEK():NAMEV2();
 function show(n){
-  const L=SEC(),last0=L.length-1;step=Math.max(0,Math.min(last0,n));const id=L[step],last=step==last0;
+  const L=SEC(),last0=L.length-1;step=Math.max(0,Math.min(last0,n));if(S.passo!==step){S.passo=step;save()}const id=L[step],last=step==last0;
   $('bgen').textContent=AUTO()?'Gerar PDF do auto':'Gerar PDF do relatório';
   const pr=MOD().proc;if(pr&&S.test.on)S.test.on=false;$('tcb').closest('.row').style.display=pr?'none':'';$('bcopy').style.display=pr?'none':'';
   document.querySelectorAll('.qo').forEach(e=>e.style.display=MOD().quest?'':'none');$('entw').style.display=MOD().quest?'none':'';setNum();
@@ -383,7 +394,7 @@ document.addEventListener('change',e=>{
   const el=e.target,isDoc='doc' in el.dataset;if(!isDoc&&!('cad' in el.dataset))return;
   const cad=JSON.parse(localStorage.getItem('cad')||'{}'),p=S.ident[+el.dataset.k.split('.')[1]];if(!p)return;
   const c=isDoc?cad[dig(el.value)]:Object.values(cad).find(x=>x.nome.toLowerCase()==el.value.trim().toLowerCase());
-  if(c){['nome','doc','end','tel','email','rg','nasc','natural','filiacao'].forEach(f=>{if(!p[f])p[f]=c[f]||''});save();renderIdent()}
+  if(c){['nome','doc','end','tel','email','nasc','natural','filiacao'].forEach(f=>{if(!p[f])p[f]=c[f]||''});save();renderIdent()}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -392,8 +403,17 @@ document.addEventListener('click',e=>{
   else if(d.delid){S.ident=S.ident.filter(p=>p.id!=d.delid);if(!AUTO()){S.evid.forEach(e=>{e.pessoas=e.pessoas.filter(x=>x!=d.delid);e.itens.forEach(t=>{if(t.det==d.delid)t.det=''})});if(VIST())renderPessoas();if(MOD().quest)renderQ();if(PCK())renderDC();if(IFM())renderPC()}else{if(!S.ident.length)S.ident.push(newId());renderIdent()}}
   else if(b.id=='additem'){S.itens.push({desc:'',qtd:'1',det:ids()[0]?.id||'',loc:''});renderItens()}
   else if(d.delitem){S.itens.splice(+d.delitem,1);renderItens()}
-  else if(b.id=='addpol'){S.pol.push({nome:'',mat:'',cargo:CFG.cargo});renderPol()}
-  else if(d.delpol){S.pol.splice(+d.delpol,1);renderPol()}
+  else if(d.delpol)polRemover(+d.delpol);
+  else if(d.polg)polGuardar(+d.polg);
+  else if(b.id=='roladd'){ROL().push({nome:'',mat:'',cargo:CFG.cargo,pad:ROL().filter(z=>z.pad).length<2});saveCfg();renderRol()}
+  else if(d.roldel){if(confirm('Remover '+(ROL()[+d.roldel].nome||'este policial')+' do cadastro?')){ROL().splice(+d.roldel,1);saveCfg();renderRol()}}
+  else if(d.fabr)filaAbrir(d.fabr);
+  else if(d.fini)filaIniciar(d.fini);
+  else if(d.fdel)filaApagar(d.fdel);
+  else if(d.fbk)bkFazer(d.fbk);
+  else if(b.id=='fprep')filaPreparar();
+  else if(b.id=='bkrest')$('fbk').click();
+  else if(b.id=='bkx')$('bkmod').hidden=true
   else if(d.clr){delete S.sig[d.clr];document.querySelectorAll(`canvas[data-sig="${d.clr}"]`).forEach(c=>{c.getContext('2d').clearRect(0,0,c.width,c.height);c.nextElementSibling.textContent=''});if(SEC()[step]=='6')renderFin()}
   else if(b.id=='bgps')gps();
   else if(b.id=='bmic')mic(b,'fatos');
@@ -467,9 +487,8 @@ document.addEventListener('click',e=>{
   else if(d.ifadd){S.ident.push({...newId(),papel:'entIF'});save();renderPC()}
   else if(d.ver)showVer();
   else if(d.vclose)$('vmod').hidden=true;
-  else if(b.id=='bnew'){if(confirm('Apagar o rascunho atual e voltar ao menu?')){S=fresh();Q=QPAD;save();dbClr();fill();openHome()}}
+  else if(b.id=='bnew'){if(!gravando()&&confirm('Excluir esta fiscalização, com fotos e gravações, e voltar ao menu?'))docApagar(S.did).then(openHome)}
   else if(b.id=='bhome')openHome();
-  else if(b.id=='hcont'){$('nav').style.display='flex';show(step)}
   else if(d.mod)startModel(d.mod);
   else if(d.usel){S.local=sug.name||S.local;fill();save()}
   else if(d.usea){S.end=sug.display_name||S.end;fill();save()}
@@ -502,7 +521,7 @@ const W=1240,H=1754,M=90,FS=27,LH=38,FOOT=170;
 const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 async function render(mode='auto'){
-  if(mode=='auto'&&(PCK()||IFM()))return renderProc();
+  if(mode=='auto'&&PCK()&&MOD().form=='veh')return renderProc();
   let TTL='';const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
   const emb=CFG.emb?await loadImg(CFG.emb):null;
   const pages=[];let x,y;
@@ -536,7 +555,7 @@ async function render(mode='auto'){
     L.forEach(p=>{
       TTL='TERMO DE ENTREVISTA';DCN=p.nome.toUpperCase();np();const f=p.sx=='f',n=ids().indexOf(p)+1;
       P(`Entrevista vinculada ao Auto nº ${NUM()} (Identificado ${n}), realizada durante a fiscalização mediante gravação consentida, perante os policiais federais abaixo assinados.`,{s:24,g:8});
-      KV('Nome:',p.nome);if(p.rg)KV('RG:',p.rg);KV('CPF:',p.doc?fmt(p.doc):'não informado');
+      KV('Nome:',p.nome);KV('CPF:',p.doc?fmt(p.doc):'não informado');
       if(p.nasc||p.natural)KV('Data e local de nascimento:',[p.nasc,p.natural].filter(Boolean).join(', em '));if(p.filiacao)KV('Filiação:',p.filiacao);
       if(p.end)KV('Endereço:',p.end);if(p.tel||p.email)KV('Telefone / e-mail:',[p.tel,p.email].filter(Boolean).join(' / '));
       if(p.prof)KV('Profissão:',p.prof);if(p.cnv||p.cnvval)KV('Se vigilante – CNV:',[p.cnv,p.cnvval?'validade '+p.cnvval:''].filter(Boolean).join(' – '));
@@ -556,7 +575,7 @@ async function render(mode='auto'){
     const dd=String(d0.getDate()).padStart(2,'0'),dt=`${dd} de ${MES[d0.getMonth()]} de ${d0.getFullYear()}`;
     for(const p of L){
       DCN=p.nome.toUpperCase();const st=pages.length;np();const f=p.sx=='f';
-      const q=[p.nac||(f?'brasileira':'brasileiro'),p.ec,p.prof,p.rg?'RG '+p.rg:'',p.doc?'CPF '+fmt(p.doc):'',p.filiacao?(f?'filha':'filho')+' de '+p.filiacao:'',p.nasc?(f?'nascida':'nascido')+' em '+p.nasc+(p.natural?' na cidade de '+p.natural:''):(p.natural?'natural de '+p.natural:''),p.end?'com endereço à '+p.end:'',p.tel?'telefone '+p.tel:''].filter(Boolean).join(', ');
+      const q=[p.nac||(f?'brasileira':'brasileiro'),p.ec,p.prof,p.doc?'CPF '+fmt(p.doc):'',p.filiacao?(f?'filha':'filho')+' de '+p.filiacao:'',p.nasc?(f?'nascida':'nascido')+' em '+p.nasc+(p.natural?' na cidade de '+p.natural:''):(p.natural?'natural de '+p.natural:''),p.end?'com endereço à '+p.end:'',p.tel?'telefone '+p.tel:''].filter(Boolean).join(', ');
       P(`Aos ${dd} dias do mês de ${MES[d0.getMonth()]} de ${d0.getFullYear()}, ${(S.dec.local||'').trim()||dcLocalPadrao()}, perante os Policiais Federais abaixo assinados, foi ${f?'ouvida':'ouvido'} em declarações ${p.nome.toUpperCase()}, ${q}, que declarou: ${(p.termo||'').trim()||'[texto das declarações não preenchido]'}`);
       y+=8;need(LH*2);font(0,FS);x.textAlign='right';x.fillText(`${cidadeDoc()?cidadeDoc()+', ':''}${dt}.`,W-M,y);x.textAlign='left';y+=LH*2;
       const cw=(W-2*M)/2;
@@ -596,9 +615,66 @@ async function render(mode='auto'){
     if(AUTO())teAnnex();
     foot();return pages;
   }
+  function TB(cols,rows,ws){const lh=32;const draw=(cells,b)=>{font(b,24);const ls=cells.map((c,i)=>wrap(c,ws[i]-18));const hh=Math.max(...ls.map(l=>l.length))*lh+14;need(hh);let cx=M;x.strokeStyle='#000';x.lineWidth=1.5;cells.forEach((c,i)=>{x.strokeRect(cx,y,ws[i],hh);font(b,24);x.textAlign='left';ls[i].forEach((l,j)=>x.fillText(l,cx+9,y+8+j*lh));cx+=ws[i]});y+=hh};draw(cols,1);rows.forEach(r=>draw(r,0));y+=16}
   function ckAnnex(AN){const a=ARTM();if(!a||!S.ck.on)return;const its=a.i.map((t,n)=>[t,n,S.ck.it[n]||{}]).filter(([t,n,o])=>o.v||(o.obs||'').trim()||AN.some(z=>z.ref=='k'+n));if(!its.length)return;
     np();Hd('ANEXO – VERIFICAÇÃO DOS ITENS DO '+a.s.toUpperCase());P('Lembrete de verificação dos pontos previstos para a fiscalização ('+a.t.toLowerCase()+').',{s:22,g:8});
     its.forEach(([t,n,o])=>{const rf=AN.map((z,i)=>z.ref=='k'+n?i+1:0).filter(Boolean);need(LH*3);P(`${ROM[n]} – ${t}`,{b:1,g:2});KV('Situação:',(o.v?'verificado':'não marcado como verificado')+((o.obs||'').trim()?' – '+o.obs.trim():'')+(rf.length?' (anexos '+rf.join(', ')+')':''),20);y+=6})}
+  if(PCK()){
+    const hd=S.proc.hdr,P0=S.pk,AN=await dbAll(),veh=MOD().form=='veh';
+    const refs=r=>[];
+    if(hd.assunto)KV('Assunto:',hd.assunto);KV('Razão social:',hd.razao||'—');KV('CNPJ:',hd.cnpj?fmt(hd.cnpj):'não informado');
+    if(!veh&&hd.end)KV('Endereço:',hd.end);if(!veh&&hd.tipoat)KV('Tipo de empresa/atividade:',hd.tipoat);if(hd.omp)KV('OMP nº:',hd.omp);
+    KV('Data da vistoria:',(hd.data||'—')+(hd.hora?' – horário de início: '+hd.hora:''));
+    if(veh){const v=P0.veh;Hd('DADOS DO VEÍCULO');[['placa','Placa'],['chassi','Chassi'],['marca','Marca'],['modelo','Modelo'],['ano','Ano']].forEach(([k,l])=>{if((v[k]||'').trim())KV(l+':',v[k])});
+      [['opaca','Certificado de conformidade opaca nº'],['transp','Certificado de conformidade transp. nº'],['ant','Certificado de vistoria anterior nº']].forEach(([k,l])=>{if((v[k]||'').trim())KV(l+':',v[k]+(v[k+'val']?' – validade: '+v[k+'val']:''))})}
+    Hd(veh?'ITENS VERIFICADOS':'CONSTATAÇÕES');let pr0=0;
+    FRM().forEach(s=>{const qs=s.q.filter(q=>P0.ans[q.k]||(P0.jus[q.k]||'').trim()||refs('q'+q.k).length);if(!qs.length)return;pr0++;
+      if(s.table){need(LH*4);P(s.t.toUpperCase(),{b:1,g:4});TB(['Item','Resultado'],qs.map(q=>{const rf=refs('q'+q.k);return [q.q+(rf.length?' (anexos '+rf.join(', ')+')':''),ANSL[P0.ans[q.k]]||'—']}),[820,240]);if(s.note)P(s.note,{s:22});return}
+      need(LH*4);P(s.t.toUpperCase(),{b:1,g:4});if(s.note)P(s.note,{s:22,g:6});
+      qs.forEach(q=>{need(LH*3);P(`${q.id} ${q.q}`,{g:2});const rf=refs('q'+q.k),j=(P0.jus[q.k]||'').trim();KV('Resposta:',(ANSL[P0.ans[q.k]]||'não respondido')+(j?' – '+j:'')+(rf.length?' (anexos '+rf.join(', ')+')':''),20);y+=6})});
+    if(!pr0)P('Nenhum item preenchido.');
+    Hd('RESULTADO');P(P0.res=='apr'?'APROVAÇÃO':P0.res=='rep'?'REPROVAÇÃO':'Resultado não informado.',{b:1});
+    if((P0.obsf||'').trim())KV('Observações:',P0.obsf);
+    if(!veh){Hd('NOTIFICAÇÃO');P('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal.');P('Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.')}
+    sigBlock();foot();return pages;
+  }
+  if(IFM()){
+    const hd=S.proc.hdr,IT=S.proc.itens,CP=S.proc.comp,AN=await dbAll(),pr=MOD().proc;
+    const refs=r=>pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
+    if(hd.proc&&!pr)KV('REF. PROC.:',hd.proc);if(hd.assunto)KV('Assunto:',hd.assunto);
+    KV('Razão social:',hd.razao||'—');KV('CNPJ:',(hd.cnpj?fmt(hd.cnpj):'não informado')+(hd.ag?' – Nº agência/posto de atendimento: '+hd.ag:''));
+    if(hd.tipoif)KV('Tipo de instituição:',hd.tipoif);KV('Endereço:',hd.end||'—');if(hd.dtreq)KV('Data do requerimento:',hd.dtreq);
+    if(hd.resp)KV('Responsável pela dependência:',hd.resp);if(hd.omp)KV('OMP nº:',hd.omp);
+    KV('Data da vistoria:',(hd.data||'—')+(hd.hora?' – horário de início: '+hd.hora:''));if(hd.modo)KV('Modalidade:',hd.modo);
+    Hd('1. ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS (ITENS 1 A 9)');P('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:24});
+    TB(['Item','Elemento avaliado','Resultado'],PI.map(i=>[i.n,i.t+(i.alarm&&S.proc.alarm.d?' (teste: '+S.proc.alarm.d.replace(/ \(.*$/,'')+')':''),CONFL[(IT[i.n]||{}).conf]||'não verificado']),[110,690,260]);
+    const NC=PI.filter(i=>(IT[i.n]||{}).conf=='n');
+    if(NC.length){P('Motivo da não conformidade / observações:',{b:1,g:4});NC.forEach(i=>{const o=IT[i.n],rf=refs('i'+i.n);KV(`Item ${i.n} – ${i.t}:`,(o.obs||'—')+(rf.length?' (anexos '+rf.join(', ')+')':''),20)})}
+    Hd('2. FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS');P('Não influenciam na aprovação ou reprovação do Plano de Segurança.',{s:24});
+    TB(['Item','Aspecto fiscalizado','Resultado'],PC.map(i=>[i.n,i.t,CONFL[(CP[i.n]||{}).conf]||'não verificado']),[110,690,260]);
+    const CN=PC.filter(i=>(CP[i.n]||{}).conf=='n'),VG=S.proc.vig.filter(r=>r.nome.trim()||r.irr.trim());
+    if(CN.length||VG.length||(S.proc.res.obsc||'').trim()){P('Observações / irregularidades dos itens complementares:',{b:1,g:4});
+      CN.forEach(i=>{const o=CP[i.n],det=(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v&&!(d.t=='sn'&&v=='SIM')?(d.t=='check'||d.t=='long'?'':d.r+' ')+v:''}).filter(Boolean).join('; '),rf=refs('c'+i.n);KV(`Item ${i.n} – ${i.t}:`,[o.obs,det].filter(Boolean).join(' – ')+(rf.length?' (anexos '+rf.join(', ')+')':''),20)});
+      if(VG.length)TB(['Nome do vigilante','CPF','Item','Irregularidade'],VG.map(r=>[r.nome,r.cpf?fmt(r.cpf):'',r.item,r.irr]),[330,220,90,420]);
+      if((S.proc.res.obsc||'').trim())P(S.proc.res.obsc)}
+    Hd('3. RESULTADO DA VISTORIA');const rs=S.proc.res;
+    if(rs.tipo=='conf')P('Todos os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e se encontram em CONFORMIDADE com o Plano de Segurança.');
+    else if(rs.tipo=='irreg')P('Os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e foram CONSTATADAS IRREGULARIDADES, conforme especificado neste relatório, em DESCONFORMIDADE com o Plano de Segurança.');
+    else if(rs.tipo=='nao'){P(`NÃO FRANQUEADO o acesso às instalações no prazo de 5 minutos${rs.h1?', após a identificação dos policiais às '+rs.h1:''}${rs.h2?', ou RETARDADO injustificadamente o atendimento após o acesso às instalações às '+rs.h2:''}${rs.h3?', com retirada sem realização da vistoria às '+rs.h3:''}.`);if(rs.func)KV('Funcionário que negou ou retardou o acesso/atendimento:',rs.func);if(rs.cftv)KV('O CFTV do estabelecimento registrou a tentativa de fiscalização?',rs.cftv)}
+    else P('Resultado não informado.');
+    if((rs.obsf||'').trim())KV('Observações finais:',rs.obsf);
+    if(!pr)P(`Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.`);
+    const d1=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:16});
+    sigBlock();
+    np();Hd('ANEXO A – TESTE DO ALARME');const al=S.proc.alarm;
+    AL.forEach(d=>{const v=ansOf(d,al);if(d.k=='obs'){if(v)KV('Observações:',v)}else KV((d.pl||d.r)+':',v||'—')});
+    const irr=NC.length>0||rs.tipo=='irreg';
+    if(irr){np();Hd('ANEXO B – DADOS DO PLANO DE SEGURANÇA');P('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:24});
+      PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
+        need(LH*4);P(`ITEM ${i.n} – ${i.t.toUpperCase()}${o.conf=='n'?' – NÃO CONFORME':''}`,{b:1,g:4});if(pl)P(pl,{s:24,g:6});xs.forEach(([r,v])=>KV(r,v,20));if(o.conf=='n'&&o.obs)KV('Motivo:',o.obs,20);y+=8});
+      if((S.proc.plano.x||'').trim()){need(LH*3);P('OUTROS DADOS DO PLANO',{b:1,g:4});P(S.proc.plano.x,{s:24})}}
+    foot();return pages;
+  }
   if(!AUTO()){
     let sn=0;const HS=t=>Hd((++sn)+'. '+t);
     const em=S.ident.find(p=>p.papel=='empresa')||{},nn=S.num,vl=S.vloc,AN=await dbAll();
@@ -614,7 +690,7 @@ async function render(mode='auto'){
     if(vl.lat)KV('Coordenadas:',`${vl.lat}, ${vl.lon} (precisão ±${vl.acc} m)`);
     if(refs('loc').length)KV('Anexos do local:',refs('loc').map(k=>'Anexo '+k).join(', '));
     HS('PESSOAS');
-    PS.forEach((p,i)=>{need(LH*4);P(`${i+1}. ${p.nome}`,{b:1,g:2});KV('Relação com a empresa:',relText(p),20);if(p.acomp)KV('Participação:','acompanhou a vistoria',20);KV('CPF:',p.doc?fmt(p.doc):'não informado',20);if(p.rg)KV('RG:',p.rg,20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.natural)KV('Local de nascimento:',p.natural,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);if(p.recusou)KV('Observação:','recusou-se a assinar.',20);y+=10});
+    PS.forEach((p,i)=>{need(LH*4);P(`${i+1}. ${p.nome}`,{b:1,g:2});KV('Relação com a empresa:',relText(p),20);if(p.acomp)KV('Participação:','acompanhou a vistoria',20);KV('CPF:',p.doc?fmt(p.doc):'não informado',20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.natural)KV('Local de nascimento:',p.natural,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);if(p.recusou)KV('Observação:','recusou-se a assinar.',20);y+=10});
     HS('CONSTATAÇÕES');
     if(!S.evid.length)P('Não foram registradas constatações de irregularidade.');
     S.evid.forEach((e,k)=>{
@@ -647,7 +723,7 @@ async function render(mode='auto'){
   KV('Endereço:',(S.end||'—')+(S.lat?` (coordenadas: ${S.lat}, ${S.lon}; precisão ±${S.acc} m)`:''));
   Hd('1. PESSOAS E ENTIDADES IDENTIFICADAS');
   const L=ids();
-  L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);KV('CPF/CNPJ:',p.doc?fmt(p.doc):'não informado',20);if(p.rg)KV('RG:',p.rg,20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.natural)KV('Local de nascimento:',p.natural,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
+  L.forEach((p,i)=>{need(LH*5);P(`Identificado ${i+1}`,{b:1,g:2});KV('Qualidade:',Q.filter(q=>p.q[q]).join(', ')||'—',20);KV('Nome ou razão social:',p.nome,20);KV('CPF/CNPJ:',p.doc?fmt(p.doc):'não informado',20);if(p.nasc)KV('Data de nascimento:',p.nasc,20);if(p.natural)KV('Local de nascimento:',p.natural,20);if(p.filiacao)KV('Filiação:',p.filiacao,20);if(p.end)KV('Endereço:',p.end,20);if(p.tel)KV('Telefone:',p.tel,20);if(p.email)KV('E-mail:',p.email,20);y+=14});
   Hd(AUTO()?'2. DESCRIÇÃO DOS FATOS':'2. CONSTATAÇÕES');P(S.fatos||'—');
   Hd('3. ELEMENTOS DE COMPROVAÇÃO');if(S.fot.trim())KV('Registros fotográficos e audiovisuais:',S.fot);if(S.docs.trim())KV('Documentos e outros elementos:',S.docs);if(!S.fot.trim()&&!S.docs.trim())P('Não foram registrados outros elementos de comprovação.');
   Hd('4. TERMO DE ENTREVISTA GRAVADA');
@@ -719,7 +795,8 @@ async function gerar(){
     const A=await dbAll();
     if(A.length||(AUTO()&&ids().some(p=>p.ent&&p.te))||(MOD().proc&&S.ck.on&&Object.values(S.ck.it).some(o=>o&&(o.v||(o.obs||'').trim())))){const vs=await volumes(await render('anexo'));vs.forEach((b,i)=>OUT.push({name:`Anexos_${fbase()}${vs.length>1?`_parte${i+1}`:''}.pdf`,blob:b}))}
     A.filter(a=>a.tipo!='img').forEach(a=>OUT.push({name:a.name,blob:a.blob,extra:1}));
-    const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,rg:p.rg,nasc:p.nasc,natural:p.natural,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
+    const cad=JSON.parse(localStorage.getItem('cad')||'{}');ids().forEach(p=>{const key=dig(p.doc)||p.nome.toLowerCase();cad[key]={nome:p.nome,doc:p.doc,end:p.end,tel:p.tel,email:p.email,nasc:p.nasc,natural:p.natural,filiacao:p.filiacao}});localStorage.setItem('cad',JSON.stringify(cad));
+    S.gerado=Date.now();S.prep=false;save();
     out.innerHTML=OUT.map(o=>`<a href="${URL.createObjectURL(o.blob)}" download="${esc(o.name)}"${o.extra?' style="background:var(--ac2)"':''}>${esc(o.name)} · ${kb(o.blob.size)}</a>`).join('')+(navigator.canShare?'<button id="bshall">Compartilhar tudo</button>':'')+(OUT[0].blob.size>LIM?'<p class="v w">⚠ O documento passou de 1,5 MB.</p>':'')+(S.gov?'<p class="note"><b>Assinatura Gov.br:</b> abra o Assinador Gov.br, entre com a conta (nível prata ou ouro), envie o PDF e assine. As pessoas assinam em sequência, cada uma sobre o arquivo já assinado pela anterior. Sem internet agora, compartilhe o PDF e assine na primeira oportunidade.</p><a href="https://assinador.iti.br" target="_blank" rel="noopener">Abrir o Assinador Gov.br</a>':'');
   }catch(err){out.innerHTML='<p class="v w">⚠ Erro ao gerar: '+esc(err.message)+'</p>'}
 }
@@ -733,10 +810,12 @@ async function copyAci(){const A=await dbAll();if(IFM())return copyAciIF(A);if(!
 
 /* ===== ANEXOS ===== */
 const TIPO={img:'Fotografia',pdf:'Documento PDF',audio:'Gravação de áudio',video:'Gravação de vídeo',outro:'Arquivo'};
-const DBP=new Promise((ok,no)=>{const r=indexedDB.open('auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const DBP=new Promise((ok,no)=>{const r=indexedDB.open('auto',2);r.onupgradeneeded=()=>{const n=r.result.objectStoreNames;if(!n.contains('a'))r.result.createObjectStore('a',{keyPath:'id'});if(!n.contains('d'))r.result.createObjectStore('d',{keyPath:'id'})};r.onblocked=()=>alert('Feche as outras abas ou janelas do aplicativo para concluir a atualização.');r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 const txn=async(m,f)=>{const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction('a',m),q=f(t.objectStore('a'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
-const dbAll=async()=>((await txn('readonly',s=>s.getAll()))||[]).sort((a,b)=>a.ord-b.ord);
-const dbPut=a=>txn('readwrite',s=>s.put(a));const dbDel=id=>txn('readwrite',s=>s.delete(id));const dbClr=()=>txn('readwrite',s=>s.clear());
+// Cada anexo pertence a uma fiscalização (doc); os anteriores à fila ficam com a que estava aberta
+const DID0=localStorage.getItem('did0')||(()=>{save();localStorage.setItem('did0',S.did);return S.did})(),dbTodos=async()=>((await txn('readonly',s=>s.getAll()))||[]).map(a=>a.doc?a:{...a,doc:DID0}).sort((a,b)=>a.ord-b.ord);
+const dbAll=async()=>{const id=S.did;return (await dbTodos()).filter(a=>a.doc==id)};
+const dbPut=a=>{const o=a.doc?a:{...a,doc:S.did};return txn('readwrite',s=>s.put(o))};const dbDel=id=>txn('readwrite',s=>s.delete(id));
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
 const sha=async f=>hex(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()));
@@ -753,7 +832,7 @@ function refList(){const L=[['','Geral (sem vínculo)']];
 const refOpts=sel=>refList().map(([v,l])=>`<option value="${esc(v)}" ${sel==v?'selected':''}>${esc(l)}</option>`).join('');
 const refLabel=r=>{if(!r)return '';const f=refList().find(z=>z[0]==r);return f?f[1]:''};
 async function shrink(f){const bm=await createImageBitmap(f),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return toBlob(c,.72)}
-async function addFiles(fl){const ref=AREF;
+async function addFiles(fl){const ref=AREF,doc=S.did;
   for(const f of fl){
     $('anst').textContent='Processando '+f.name+'…';
     try{
@@ -762,7 +841,7 @@ async function addFiles(fl){const ref=AREF;
       let blob=f,name=f.name||('arquivo_'+Date.now());
       if(tipo=='img'){blob=await shrink(f);name=name.replace(/\.\w+$/,'')+'.jpg'}
       const d=f.lastModified||Date.now();
-      await dbPut({id:uid(),ord:Date.now()+Math.random(),tipo,name,size:blob.size,date:d,hash,blob,desc:autoDesc(tipo,d),trans:'',ent:'',ref});
+      await dbPut({id:uid(),doc,ord:Date.now()+Math.random(),tipo,name,size:blob.size,date:d,hash,blob,desc:autoDesc(tipo,d),trans:'',ent:'',ref});
     }catch(e){alert('Falha em '+f.name+': '+e.message)}
   }
   $('anst').textContent='';renderAnx();refreshRefs()
@@ -858,7 +937,7 @@ function trWorker(){
     else if(d.t=='ready'||d.t=='loaderr'){if(TRWAIT){TRWAIT(d);TRWAIT=null}}
     else if(d.t=='prog'){TRST[d.id]=`Transcrevendo… trecho ${d.i} de ${d.total}`;trStatus(d.id)}
     else if(d.t=='done'){
-      const a=(await dbAll()).find(z=>z.id==d.id);delete TRST[d.id];if(!a)return;
+      const a=(await dbTodos()).find(z=>z.id==d.id);delete TRST[d.id];if(!a)return;
       if(a.transAuto==null){
         const tx=d.text||'(nenhuma fala reconhecida)';
         const h=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tx)));
@@ -1063,7 +1142,6 @@ function parseDoc(t){
     if(fi>=0){const ns=[];const same=clean(L[fi].replace(/.*FILIA[ÇC][ÃA]O/i,''));if(/^[A-Za-zÀ-ÿ' ]{5,}$/.test(same)&&same.split(' ').length>1)ns.push(same);
       for(let j=fi+1;j<L.length&&ns.length<2&&j<=fi+4;j++){const s=clean(L[j]);if(/^[A-Za-zÀ-ÿ' ]{5,}$/.test(s)&&s.split(' ').length>1&&!/NACIONALIDADE|NATURALIDADE|DOC|ORIGEM|DATA|CPF|REGISTRO|NOME|VALIDADE|CATEGORIA|ASSINATURA/i.test(s))ns.push(s)}
       if(ns.length)o.filiacao=ns.join(' e ')}
-    const rg=t.match(/(?:REGISTRO GERAL|\bRG\b|DOC\.? ?IDENTIDADE)[^\d]{0,25}(\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]?)/i);if(rg)o.rg=rg[1];
   }else{
     const lg=val(/^LOGRADOURO\s*$/),nu=val(/^N[ÚU]MERO\s*$/),cm=val(/^COMPLEMENTO\s*$/),ba=val(/^BAIRRO(\/DISTRITO)?\s*$/),mu=val(/^MUNIC[ÍI]PIO\s*$/),uf=val(/^UF\s*$/),cep=val(/^CEP\s*$/)||(t.match(/\b(\d{2}\.?\d{3}-?\d{3})\b/)||[])[1];
     const ok=s=>s&&!/^[*\s]+$/.test(s)?clean(s):'';
@@ -1082,7 +1160,7 @@ async function lerDoc(files,targetId){
   const d=parseDoc(txt);
   let p=S.ident.find(z=>z.id==targetId);
   if(!p){p=newId();if(S.ident.length==1&&!S.ident[0].nome.trim()&&!S.ident[0].doc)S.ident=[];S.ident.push(p)}
-  const R={nome:'nome',doc:'CPF/CNPJ',rg:'RG',nasc:'nascimento',natural:'local de nascimento',filiacao:'filiação',end:'endereço',tel:'telefone',email:'e-mail'},got=[];
+  const R={nome:'nome',doc:'CPF/CNPJ',nasc:'nascimento',natural:'local de nascimento',filiacao:'filiação',end:'endereço',tel:'telefone',email:'e-mail'},got=[];
   Object.keys(R).forEach(k=>{if(d[k]&&!p[k]){p[k]=d[k];got.push(R[k])}});
   save();if(AUTO())renderIdent();else if(VIST()){renderEmpresa();renderPessoas();if(MOD().quest)renderQ()}else if(PCK())renderDC();
   try{const before=(await dbAll()).length;await addFiles(files);const A=await dbAll();A.slice(before).forEach(a=>{a.desc=`Documento de identificação de ${p.nome||'identificado'}.`;dbPut(a)})}catch{}
@@ -1117,7 +1195,7 @@ $('finf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   if(!Array.isArray(a)||!a.length){$('infst').textContent='⚠ Arquivo vazio ou inválido.';return}INF=a;try{localStorage.setItem('inf',JSON.stringify(a))}catch{}fillDinf();$('infst').textContent='✓ '+a.length+' infrações carregadas.'};
 const idFields=(p,i,pj)=>`<label>${pj?'Nome empresarial':'Nome'}<input data-k="ident.${i}.nome" data-cad list="cadn" value="${esc(p.nome)}"></label>
 <label>${pj?'CNPJ':'CPF'} (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
-${pj?'':`<label>RG<input data-k="ident.${i}.rg" value="${esc(p.rg)}"></label><label>Data de nascimento<input inputmode="numeric" placeholder="dd/mm/aaaa" data-k="ident.${i}.nasc" value="${esc(p.nasc)}"></label><label>Local de nascimento<input data-k="ident.${i}.natural" value="${esc(p.natural)}"></label><label>Filiação<textarea rows="2" data-k="ident.${i}.filiacao">${esc(p.filiacao)}</textarea></label>`}
+${pj?'':`<label>Data de nascimento<input inputmode="numeric" placeholder="dd/mm/aaaa" data-k="ident.${i}.nasc" value="${esc(p.nasc)}"></label><label>Local de nascimento<input data-k="ident.${i}.natural" value="${esc(p.natural)}"></label><label>Filiação<textarea rows="2" data-k="ident.${i}.filiacao">${esc(p.filiacao)}</textarea></label>`}
 <label>${pj?'Endereço da sede':'Endereço'}<textarea rows="2" data-k="ident.${i}.end">${esc(p.end)}</textarea></label>
 <label>Telefone<input type="tel" data-k="ident.${i}.tel" value="${esc(p.tel)}"></label>
 <label>E-mail<input type="email" data-k="ident.${i}.email" value="${esc(p.email)}"></label>`;
@@ -1624,7 +1702,6 @@ function renderK3(){
   <fieldset><legend>Ciente – representante da empresa</legend>
   <label>Nome<input data-k="ident.${ri}.nome" value="${esc(rp.nome||'')}"></label>
   <label>CPF (obrigatório)<input inputmode="numeric" data-k="ident.${ri}.doc" data-doc value="${esc(rp.doc||'')}"><span class="v ${vdoc(rp.doc||'').startsWith('⚠')?'w':''}">${vdoc(rp.doc||'')}</span></label>
-  <label>${veh?'RG':'Identidade (RG)'}<input data-k="ident.${ri}.rg" value="${esc(rp.rg||'')}"></label>
   <label>Cargo / função<input data-k="ident.${ri}.cargo" value="${esc(rp.cargo||'')}"></label></fieldset>`;
 }
 async function renderCK(){
@@ -1694,7 +1771,7 @@ function renderDC(){
     ${docBtns(p.id)}
     <label>Qualidade<select data-k="ident.${i}.qual">${DQ.map(q=>`<option ${p.qual==q?'selected':''}>${q}</option>`).join('')}</select></label>
     <div class="fq"><div class="ql">Redação do termo</div><div class="chips"><label class="chip"><input type="radio" name="ident.${i}.sx" data-k="ident.${i}.sx" value="m" ${!f?'checked':''}>Masculino</label><label class="chip"><input type="radio" name="ident.${i}.sx" data-k="ident.${i}.sx" value="f" ${f?'checked':''}>Feminino</label></div></div>
-    ${T('nome','Nome completo')}${T('nac','Nacionalidade',`placeholder="${f?'brasileira':'brasileiro'}"`)}${T('ec','Estado civil')}${T('prof','Profissão')}${T('rg','RG (com órgão emissor)')}
+    ${T('nome','Nome completo')}${T('nac','Nacionalidade',`placeholder="${f?'brasileira':'brasileiro'}"`)}${T('ec','Estado civil')}${T('prof','Profissão')}
     <label>CPF (obrigatório)<input inputmode="numeric" data-k="ident.${i}.doc" data-doc value="${esc(p.doc)}"><span class="v ${vdoc(p.doc).startsWith('⚠')?'w':''}">${vdoc(p.doc)}</span></label>
     ${T('filiacao','Filiação (mãe e pai)')}${T('nasc','Data de nascimento','inputmode="numeric" placeholder="dd/mm/aaaa"')}${T('natural','Naturalidade (cidade/UF)')}${T('end','Endereço')}${T('tel','Telefone','type="tel"')}
     <details style="margin-top:10px"><summary class="note"><b>Perguntas sugeridas</b></summary>${DROT.map(([g,qs])=>`<p class="note" style="margin:8px 0 2px"><b>${esc(g)}</b></p><ul style="padding-left:20px;margin:0;font-size:15px">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</details>
@@ -1836,7 +1913,7 @@ function teHTML(p,i){
   const T=(k,l,ph='')=>`<label>${l}<input data-k="ident.${i}.${k}" value="${esc(p[k]||'')}"${ph?` placeholder="${esc(ph)}"`:''}></label>`;
   const R=(k,l,o)=>`<div class="fq"><div class="ql">${l}</div><div class="chips">${o.map(([v,t])=>`<label class="chip"><input type="radio" name="ident.${i}.${k}" data-k="ident.${i}.${k}" value="${v}" ${p[k]==v?'checked':''}>${t}</label>`).join('')}</div></div>`;
   const au=ANX.filter(a=>a.ent==p.id&&(a.tipo=='audio'||a.tipo=='video')),sk='te'+p.id;
-  return `<p class="note">Nome, RG, CPF, nascimento, filiação, endereço e contatos vêm do passo Identificados.</p>
+  return `<p class="note">Nome, CPF, nascimento, filiação, endereço e contatos vêm do passo Identificados.</p>
   ${R('sx','Redação',[['m','Masculina'],['f','Feminina']])}
   <details style="margin-top:8px"><summary class="note"><b>Dados do termo</b> (profissão, empresa, CTPS, arma)</summary>
   ${T('prof','Profissão')}${T('cnv','Se vigilante: CNV')}${T('cnvval','Validade da CNV')}
@@ -1912,7 +1989,7 @@ function ifEntHTML(){
   return h+'<button class="sec" data-ifadd="1" style="width:100%">+ Adicionar entrevistado</button>';
 }
 
-/* ===== RELATÓRIOS DE PROCESSO E DE INSTITUIÇÃO FINANCEIRA: LAYOUT COMPACTO (MODELO GESP) ===== */
+/* ===== RELATÓRIO DE CARRO-FORTE: LAYOUT COMPACTO (MODELO GESP). Os demais seguem em render() até chegarem os modelos. ===== */
 const UFdoc=()=>{for(const s of [CFG.sigla,CFG.l3]){const m=String(s||'').toUpperCase().match(/(?:^|[^A-ZÀ-Ú])([A-Z]{2})\W*$/);if(m&&UFS.includes(m[1]))return m[1]}return ''};
 const cabec=()=>MOD().proc?[CFG.l1,CFG.l2,'SUPERINTENDÊNCIA REGIONAL'+(UFdoc()?' - '+UFdoc():'')].filter(Boolean):[CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean);
 // Mede em tamanhos de letra decrescentes e fica com o menor número de páginas, na maior letra possível.
@@ -1975,7 +2052,7 @@ async function procPages(FZ,K){
     y+=8;
     R.forEach(s=>{const p=S.ident.find(z=>z.id==s.key)||{};need(hr);box(X0,y,CW,hr);let yy=y+8;const c2=X0+CW*.5;
       F(1,18);x.fillText(PCK()?'REPRESENTANTE DA EMPRESA':'REPRESENTANTE DA INSTITUIÇÃO',X0+12,yy);yy+=26;F(0,18);
-      [`CIENTE EM: ${hojeStr()}`,`Nome: ${p.nome||''}`,[p.doc?'CPF: '+fmt(p.doc):'',p.rg?'RG: '+p.rg:''].filter(Boolean).join('    '),p.cargo?'Cargo/função: '+p.cargo:''].filter(Boolean).forEach(t=>{x.fillText(wrap(t,CW*.5-24)[0],X0+12,yy);yy+=23});
+      [`CIENTE EM: ${hojeStr()}`,`Nome: ${p.nome||''}`,p.doc?'CPF: '+fmt(p.doc):'',p.cargo?'Cargo/função: '+p.cargo:''].filter(Boolean).forEach(t=>{x.fillText(wrap(t,CW*.5-24)[0],X0+12,yy);yy+=23});
       const lw=CW*.5-24;if(s.recusou)ctr('Recusou-se a assinar',c2,lw,y+66,1,18);else if(S.gov)ctr('Assinatura eletrônica (Gov.br)',c2,lw,y+66,0,17);else if(imgs[s.key])fit(imgs[s.key],c2,y+8,lw,88,1);
       x.fillRect(c2,y+98,lw,1.3);ctr('Assinatura',c2,lw,y+103,0,16);y+=hr+8});
   }
@@ -2011,35 +2088,6 @@ async function procPages(FZ,K){
     if(!veh){T('NOTIFICAÇÃO',{b:1,g:1});T('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal. Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.',{s:FZ-1,g:8})}
     assinaturas();return pe();
   }
-  /* instituição financeira e cooperativa */
-  const IT=S.proc.itens,CP=S.proc.comp,AN=await dbAll(),refs=r=>pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean),anx=r=>{const f=refs(r);return f.length?' (anexos '+f.join(', ')+')':''};
-  KV('CNPJ:',CN(hd.cnpj)+(hd.ag?' – Nº agência/posto de atendimento: '+hd.ag:''),{g:1});if(!pr&&hd.proc)KV('REF. PROC.:',hd.proc,{g:1});
-  if(hd.tipoif)KV('TIPO DE INSTITUIÇÃO:',hd.tipoif,{g:1});KV('ENDEREÇO:',hd.end||'—',{g:1});
-  if(hd.dtreq)KV('DATA DO REQUERIMENTO:',hd.dtreq,{g:1});if(hd.resp)KV('RESPONSÁVEL PELA DEPENDÊNCIA:',hd.resp,{g:1});if(hd.omp)KV('OMP Nº:',hd.omp,{g:1});if(hd.modo)KV('MODALIDADE:',hd.modo,{g:1});y+=8;
-  const CO=['CONF.','NÃO|CONF.','N/A'],mi={c:0,n:1,na:2};
-  marca('1. ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS (ITENS 1 A 9)',CO,PI.map(i=>{const o=IT[i.n]||{};return {t:`${i.n}. ${i.t}`+(i.alarm&&S.proc.alarm.d?' (teste: '+S.proc.alarm.d.replace(/ \(.*$/,'')+')':''),m:mi[o.conf],obs:o.conf=='n'?(o.obs||'—')+anx('i'+i.n):''}}));
-  y-=6;T('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:FZ-3,g:8});
-  marca('2. FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS',CO,PC.map(i=>{const o=CP[i.n]||{};let obs='';if(o.conf=='n'){const det=(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v&&!(d.t=='sn'&&v=='SIM')?(d.t=='check'||d.t=='long'?'':d.r+' ')+v:''}).filter(Boolean).join('; ');obs=([o.obs,det].filter(Boolean).join(' – ')||'—')+anx('c'+i.n)}return {t:`${i.n}) ${i.t}`,m:mi[o.conf],obs}}));
-  y-=6;T('Os itens da tabela 2 não influenciam na aprovação ou reprovação do Plano de Segurança. CONF.: conforme; N/A: não se aplica.',{s:FZ-3,g:8});
-  const VG=S.proc.vig.filter(r=>r.nome.trim()||r.irr.trim());if(VG.length)grade(['Nome do vigilante','CPF','Item','Irregularidade'],VG.map(r=>[r.nome,r.cpf?fmt(r.cpf):'',r.item,r.irr]),[330,220,90,CW-640]);
-  const rs=S.proc.res;if((rs.obsc||'').trim())KV('Observações dos itens complementares:',rs.obsc);
-  Hd('3. RESULTADO DA VISTORIA');
-  if(rs.tipo=='conf')T('Todos os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e se encontram em CONFORMIDADE com o Plano de Segurança.');
-  else if(rs.tipo=='irreg')T('Os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e foram CONSTATADAS IRREGULARIDADES, conforme especificado neste relatório, em DESCONFORMIDADE com o Plano de Segurança.');
-  else if(rs.tipo=='nao'){T(`NÃO FRANQUEADO o acesso às instalações no prazo de 5 minutos${rs.h1?', após a identificação dos policiais às '+rs.h1:''}${rs.h2?', ou RETARDADO injustificadamente o atendimento após o acesso às instalações às '+rs.h2:''}${rs.h3?', com retirada sem realização da vistoria às '+rs.h3:''}.`);if(rs.func)KV('Funcionário que negou ou retardou o acesso/atendimento:',rs.func);if(rs.cftv)KV('O CFTV do estabelecimento registrou a tentativa de fiscalização?',rs.cftv)}
-  else T('Resultado não informado.');
-  if((rs.obsf||'').trim())KV('Observações finais:',rs.obsf);
-  if(!pr)T('Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.',{s:FZ-1});
-  const d1=new Date();T(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:8});
-  assinaturas();
-  const al=S.proc.alarm,AR=AL.map(d=>[d.k=='obs'?'Observações':(d.pl||d.r),ansOf(d,al),d.k]).filter(r=>r[2]!='obs'||r[1]).map(r=>[r[0],r[1]||'—']);
-  need(L1*(AR.length+3)+AR.length*8);Hd('ANEXO A – TESTE DO ALARME');grade(['Etapa','Registro'],AR,[CW*.6,CW*.4]);
-  if(PI.some(i=>(IT[i.n]||{}).conf=='n')||rs.tipo=='irreg'){
-    Hd('ANEXO B – DADOS DO PLANO DE SEGURANÇA');T('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:FZ-2});
-    PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
-      need(L1*3);T(`ITEM ${i.n} – ${i.t.toUpperCase()}${o.conf=='n'?' – NÃO CONFORME':''}`,{b:1,g:2});if(pl)T(pl,{s:FZ-1});xs.forEach(([r,v])=>KV(r+(/[?:]$/.test(r)?'':':'),v,{i:14,g:1}));if(o.conf=='n'&&o.obs)KV('Motivo:',o.obs,{i:14});y+=5});
-    if((S.proc.plano.x||'').trim()){need(L1*3);T('OUTROS DADOS DO PLANO',{b:1,g:2});T(S.proc.plano.x,{s:FZ-1})}}
-  return pe();
 }
 
 /* ===== PEDIDOS AO COPILOT ===== */
@@ -2052,7 +2100,7 @@ function ctxDados(foco){
   if(S.atividade)L.push('Atividade, evento ou motivo: '+S.atividade);
   const emp=IFM()||PCK()?[h.razao,h.cnpj?'CNPJ '+fmt(h.cnpj):'',h.ag?'agência/posto '+h.ag:''].filter(Boolean).join(' – '):'';if(emp)L.push('Empresa ou instituição: '+emp);
   const lc=AUTO()?[S.local,S.end]:IFM()||PCK()?[h.end]:[LOCN[S.vloc.tipo],S.vloc.nome,locEnd()],cd=cidadeDoc();const ls=lc.concat(cd&&!lc.join(' ').toLowerCase().includes(cd.toLowerCase())?[cd]:[]).filter(Boolean).join(' – ');if(ls)L.push('Local: '+ls);
-  const ps=ids();if(ps.length)L.push('Pessoas e entidades já qualificadas:',...ps.map((p,i)=>`${i+1}. ${p.nome} – ${papel(p)}${p.doc?' – '+(dig(p.doc).length==14?'CNPJ ':'CPF ')+fmt(p.doc):''}${p.rg?' – RG '+p.rg:''}${p.nasc?' – nascimento '+p.nasc:''}${p.end?' – '+p.end:''}${p.tel?' – tel. '+p.tel:''}${foco&&p.id==foco?' <<< PESSOA ENTREVISTADA':''}`));
+  const ps=ids();if(ps.length)L.push('Pessoas e entidades já qualificadas:',...ps.map((p,i)=>`${i+1}. ${p.nome} – ${papel(p)}${p.doc?' – '+(dig(p.doc).length==14?'CNPJ ':'CPF ')+fmt(p.doc):''}${p.nasc?' – nascimento '+p.nasc:''}${p.end?' – '+p.end:''}${p.tel?' – tel. '+p.tel:''}${foco&&p.id==foco?' <<< PESSOA ENTREVISTADA':''}`));
   if(VIST()&&S.evid.length)L.push('Constatações já registradas: '+S.evid.map((e,k)=>`${k+1}) ${e.tit||e.desc.slice(0,80)}`).join('; '));
   const eq=S.pol.filter(p=>p.nome.trim()).map(p=>p.nome).join(', ');if(eq)L.push('Equipe policial: '+eq);
   return L.join('\n');
@@ -2171,13 +2219,105 @@ function scFim(){const f=SCF;$('scm').hidden=true;SCF=[];SCI=null;if(f.length&&S
 function scCancelar(){if(SCF.length){SCI=null;scFase(2);return}$('scm').hidden=true;SCI=null}
 const docBtns=(id,extra='')=>`<div style="display:flex;gap:8px"><button class="sec" data-ocr="${id}" style="flex:1">📷 Ler documento${extra}</button><button class="sec" data-ocrs="${id}" style="flex:1">📐 Escanear e ler</button></div>`;
 
+/* ===== EQUIPE CADASTRADA (por unidade, na configuração) ===== */
+const ROL=()=>Array.isArray(CFG.rol)?CFG.rol:(CFG.rol=[]);
+const rolNome=p=>`${p.nome}${p.mat?' – mat. '+p.mat:''}`;
+const mesmoPol=(a,b)=>dig(a.mat)&&dig(b.mat)?dig(a.mat)==dig(b.mat):norm(a.nome)==norm(b.nome);
+function renderRol(){
+  $('roll').innerHTML=ROL().map((p,i)=>`<div style="border-top:1px solid var(--ln);padding:6px 0 10px"><label>Nome<input data-rol="${i}.nome" value="${esc(p.nome)}"></label><div style="display:flex;gap:8px"><label style="flex:1">Matrícula<input inputmode="numeric" data-rol="${i}.mat" value="${esc(p.mat)}"></label><label style="flex:1">Cargo<input data-rol="${i}.cargo" value="${esc(p.cargo)}"></label></div><div class="row"><input type="checkbox" id="rp${i}" data-rol="${i}.pad" ${p.pad?'checked':''}><label for="rp${i}">Já vem preenchido (equipe padrão)</label></div><button class="del" data-roldel="${i}" style="margin:0">Remover do cadastro</button></div>`).join('')||'<p class="note">Nenhum policial cadastrado.</p>';
+}
+document.addEventListener('input',e=>{const r=e.target.dataset.rol;if(!r)return;const [i,f]=r.split('.');ROL()[+i][f]=e.target.type=='checkbox'?e.target.checked:e.target.value;saveCfg()});
+// Trocar ou remover um policial apaga a assinatura daquela posição, para não sair com o nome de outro
+function polTrocar(i,n){const p=ROL()[n];if(!p)return;if(S.pol.some((z,j)=>j!=i&&mesmoPol(z,p))){alert(p.nome+' já está na equipe.');renderPol();return}S.pol[i]={nome:p.nome,mat:p.mat,cargo:p.cargo};delete S.sig['p'+i];save();renderPol()}
+function polRemover(i){S.pol.splice(i,1);for(let k=i;k<=S.pol.length;k++){if(S.sig['p'+(k+1)])S.sig['p'+k]=S.sig['p'+(k+1)];else delete S.sig['p'+k]}save();renderPol()}
+function polGuardar(i){const p=S.pol[i];if(!p.nome.trim()){alert('Informe o nome antes de cadastrar.');return}if(ROL().some(z=>mesmoPol(z,p))){alert('Este policial já está cadastrado.');return}ROL().push({nome:p.nome.trim(),mat:p.mat,cargo:p.cargo,pad:ROL().filter(z=>z.pad).length<2});saveCfg();renderPol();alert('Cadastrado. Em ⚙ › Policiais da unidade você escolhe quem já vem preenchido.')}
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.polsel!==undefined&&e.target.value!=='')polTrocar(+d.polsel,+e.target.value);
+  if(e.target.id=='poladd'&&e.target.value!==''){const v=e.target.value;if(v=='novo')S.pol.push({nome:'',mat:'',cargo:CFG.cargo});else{const p=ROL()[+v];if(S.pol.some(z=>mesmoPol(z,p)))alert(p.nome+' já está na equipe.');else{const k=S.pol.findIndex(z=>!z.nome.trim());const n={nome:p.nome,mat:p.mat,cargo:p.cargo};if(k>=0){S.pol[k]=n;delete S.sig['p'+k]}else S.pol.push(n)}}save();renderPol()}});
+
+/* ===== FILA DE FISCALIZAÇÕES ===== */
+const txnD=async(m,f)=>{const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction('d',m),q=f(t.objectStore('d'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const filaGuardar=()=>S.started?txnD('readwrite',s=>s.put({id:S.did,S:JSON.parse(JSON.stringify(S)),mod:Date.now()})):Promise.resolve();
+const filaLer=async()=>{const L=((await txnD('readonly',s=>s.getAll()))||[]).filter(x=>x.id!=S.did);if(S.started)L.push({id:S.did,S,mod:Date.now(),ativo:1});return L.sort((a,b)=>(b.ativo||0)-(a.ativo||0)||String(a.S.criado||a.S.num).localeCompare(String(b.S.criado||b.S.num)))};
+const comDoc=(D,f)=>{const o=S;S=D;try{return f()}finally{S=o}};
+const docInfo=D=>comDoc(D,()=>{const e=S.ident.find(p=>p.papel=='empresa')||{},pr=IFM()||PCK();return {nome:MOD().nome,num:MOD().proc?(S.proc.hdr.proc?'Proc. '+S.proc.hdr.proc:'Processo ainda não informado'):'nº '+NUM(),sub:[pr?S.proc.hdr.razao:AUTO()?(S.local||S.atividade):e.nome,AUTO()?S.end:locEnd()].filter(Boolean).join(' – ')}});
+// Limpa o que ficou na tela do documento anterior (PDFs prontos, textos lidos, avisos)
+function limparTela(){OUT=[];ANX=[];AREF='';RECID='';sug=null;['out','lastrec','sug','sugv'].forEach(i=>{if($(i))$(i).innerHTML=''});['gst','gstv','anst','ocrst','procst'].forEach(i=>{if($(i))$(i).textContent=''});['ocrtxt','proctxt','recnome'].forEach(i=>{if($(i))$(i).value=''})}
+const gravando=()=>{if(mr){alert('Pare a gravação antes de trocar de fiscalização.');return true}return false};
+async function filaAbrir(id){
+  if(gravando())return;
+  if(id!=S.did){await filaGuardar();const x=await txnD('readonly',s=>s.get(id));if(!x){alert('Fiscalização não encontrada.');renderHome();return}S=x.S;normaliza();limparTela();save();ANX=await dbAll();fill()}
+  $('nav').style.display='flex';show(S.passo||0);
+}
+async function filaIniciar(id){
+  if(gravando())return;if(id!=S.did)await filaAbrir(id);
+  S.prep=false;S.num=stamp();if(MOD().proc||IFM())Object.assign(S.proc.hdr,{data:hojeStr(),hora:agoraStr()});save();fill();$('nav').style.display='flex';show(0);
+}
+async function filaPreparar(){S.prep=true;save();await filaGuardar();renderHome()}
+async function filaApagar(id){
+  if(gravando())return;const x=(await filaLer()).find(z=>z.id==id);if(!x)return;const i=docInfo(x.S);
+  if(!confirm(`Excluir deste celular: ${i.nome}, ${i.num}${i.sub?' – '+i.sub:''}?\n\nOs dados, as fotos e as gravações serão apagados e não podem ser recuperados sem um backup.`))return;
+  await docApagar(id);renderHome();
+}
+async function docApagar(id){
+  for(const a of await dbTodos())if(a.doc==id)await dbDel(a.id);
+  if(id==S.did){S=fresh();Q=QPAD;save();limparTela();fill()}
+  await txnD('readwrite',s=>s.delete(id));
+}
+async function renderFila(){
+  const el=$('hdraft'),L=await filaLer(),A=await dbTodos(),bk=+localStorage.getItem('bk')||0;
+  el.innerHTML=(L.length?`<h2 style="font-size:18px">Fila de fiscalizações (${L.length})</h2>`+L.map(x=>{const D=x.S,i=docInfo(D),n=A.filter(a=>a.doc==x.id).length,st=D.prep?'🗂 Preparada':D.gerado?'✓ PDF gerado em '+fdt(D.gerado):'✎ Em andamento';
+    return `<fieldset${x.ativo?' style="border-color:var(--ac2);border-width:2px"':''}><b>${esc(i.nome)}</b><p class="note" style="margin:2px 0 6px">${esc(i.num)}${i.sub?'<br>'+esc(i.sub):''}<br>${st}${n?` · ${n} anexo(s)`:''}</p>
+    ${D.prep?`<button data-fini="${x.id}" style="width:100%">▶ Iniciar agora (atualiza data e hora)</button><button class="sec" data-fabr="${x.id}" style="width:100%">Continuar preparando</button>`:`<button data-fabr="${x.id}" style="width:100%">▶ Continuar</button>${x.ativo&&!D.gerado?'<button class="sec" id="fprep" style="width:100%">🗂 Deixar preparada para depois</button>':''}`}
+    <div style="display:flex;gap:8px"><button class="sec" data-fbk="${x.id}" style="flex:1">💾 Backup</button><button class="del" data-fdel="${x.id}" style="flex:1;margin-top:6px">Excluir</button></div></fieldset>`}).join(''):'')
+   +`<fieldset><legend>Backup</legend><p class="note" style="margin:0">${bk?'Último backup neste celular: '+fdt(bk)+'.':'Nenhum backup feito neste celular.'}</p>${L.length?'<button class="sec" data-fbk="*" style="width:100%">💾 Fazer backup de toda a fila</button>':''}<button class="sec" id="bkrest" style="width:100%">♻ Restaurar backup</button></fieldset>`;
+}
+
+/* ===== BACKUP ===== Arquivo: "AUTOPF1\n", tamanho do índice em 12 dígitos, "\n", índice JSON e, em seguida, os arquivos dos anexos. */
+async function bkFazer(id){
+  const L=(await filaLer()).filter(x=>id=='*'||x.id==id);if(!L.length)return;
+  $('bkmod').hidden=false;$('bkst').textContent='Preparando o backup…';$('bkbt').innerHTML='';
+  try{
+    const A=(await dbTodos()).filter(a=>L.some(x=>x.id==a.doc)),an=[];
+    for(const a of A){const{blob,_t,...m}=a;an.push({m,tam:blob.size,tipo:blob.type,h:await sha(blob)})}
+    const {emb,...cf}=CFG,ix=new TextEncoder().encode(JSON.stringify({v:1,app:VERSAO,data:Date.now(),cfg:{...cf,emb},docs:L.map(x=>({id:x.id,S:x.S,mod:x.mod})),anexos:an}));
+    const b=new Blob(['AUTOPF1\n',String(ix.length).padStart(12,'0'),'\n',ix,...A.map(a=>a.blob)],{type:'application/octet-stream'}),nm=`Backup_AutoPF_${stamp()}.autopf`,f=new File([b],nm,{type:b.type}),u=URL.createObjectURL(b);
+    $('bkst').innerHTML=`<b>✓ Backup pronto</b>: ${L.length} fiscalização(ões), ${A.length} anexo(s), ${kb(b.size)}.<br>Salve fora deste celular, em local institucional: o arquivo tem dados pessoais e não tem senha.`;
+    const ok=navigator.canShare&&navigator.canShare({files:[f]});
+    $('bkbt').innerHTML=(ok?'<button id="bkshr" class="big" style="margin-bottom:6px">📤 Enviar ou salvar em Arquivos</button>':'')+`<a id="bkdl" href="${u}" download="${nm}" class="cpgo">⬇ Baixar o arquivo</a>`;
+    const feito=()=>{localStorage.setItem('bk',Date.now());renderFila()};
+    $('bkdl').onclick=feito;if(ok)$('bkshr').onclick=async()=>{try{await navigator.share({files:[f]});feito()}catch(e){if(e.name!='AbortError')alert('Não foi possível enviar: '+e.message+'. Use “Baixar o arquivo”.')}};
+  }catch(e){$('bkst').textContent='⚠ Não foi possível fazer o backup: '+e.message}
+}
+async function bkRestaurar(f){
+  if(gravando())return;$('bkmod').hidden=false;$('bkbt').innerHTML='';$('bkst').textContent='Conferindo o arquivo…';
+  try{
+    const cab=await f.slice(0,21).text(),m=cab.match(/^AUTOPF1\n(\d{12})\n$/);if(!m)throw new Error('este não é um arquivo de backup do aplicativo');
+    let ix;try{ix=JSON.parse(await f.slice(21,21+ +m[1]).text())}catch{throw new Error('arquivo incompleto ou danificado')}
+    if(!Array.isArray(ix.docs)||!Array.isArray(ix.anexos)||ix.docs.some(d=>!/^\w+$/.test(d.id)||!d.S||d.S.did!=d.id||!Array.isArray(d.S.ident)||!MODELOS.some(z=>z.id==d.S.modelo))||ix.anexos.some(x=>!/^\w+$/.test(x.m.id)||!ix.docs.some(d=>d.id==x.m.doc)))throw new Error('conteúdo não reconhecido por esta versão');
+    let p=21+ +m[1];if(f.size!=p+ix.anexos.reduce((a,x)=>a+x.tam,0))throw new Error('arquivo incompleto ou danificado');
+    const N=[];for(const x of ix.anexos){const b=new Blob([await f.slice(p,p+x.tam).arrayBuffer()],{type:x.tipo});p+=x.tam;if(await sha(b)!=x.h)throw new Error('o anexo '+x.m.name+' está danificado');N.push({...x.m,blob:b})}
+    // só grava depois de conferir tudo
+    const T=await filaLer();let n=0,pul=0;
+    for(const d of ix.docs){
+      if(T.some(t=>t.id==d.id)){const i=docInfo(d.S);if(!confirm(`Já existe neste celular: ${i.nome}, ${i.num}.\n\nOK: substituir pela versão do backup (${fdt(ix.data)}).\nCancelar: manter a que está no celular.`)){pul++;continue}}
+      await bkGravar(d,N.filter(a=>a.doc==d.id));n++;
+      if(d.id==S.did){S=JSON.parse(JSON.stringify(d.S));normaliza();limparTela();save();fill()}
+    }
+    if(ix.cfg&&!CFG.l3.trim()&&!CFG.sigla.trim()&&confirm('Este celular ainda não tem a unidade configurada. Usar a configuração que está no backup?')){CFG={...DEF,...ix.cfg};saveCfg()}
+    $('bkst').textContent=`✓ ${n} fiscalização(ões) restaurada(s)${pul?`; ${pul} mantida(s) como estava(m)`:''}.`;renderHome();
+  }catch(e){$('bkst').textContent='⚠ Backup não restaurado: '+e.message+'.'}
+}
+// Troca documento e anexos numa única transação: ou grava tudo, ou não muda nada
+async function bkGravar(d,N){const db=await DBP;return new Promise((ok,no)=>{const t=db.transaction(['a','d'],'readwrite'),a=t.objectStore('a'),q=a.getAll();t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('sem espaço no celular'));q.onsuccess=()=>{q.result.filter(z=>z.doc==d.id).forEach(z=>a.delete(z.id));N.forEach(z=>a.put(z));t.objectStore('d').put({id:d.id,S:d.S,mod:d.mod})}})}
+$('fbk').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkRestaurar(f)};
+
 function showVer(){$('vtit').textContent=`Versão ${VERSAO} (${VDATA})`;$('vlist').innerHTML=NOVIDADES.map(n=>`<li><b>${n[0]}</b> – ${esc(n[1])}</li>`).join('');$('vmod').hidden=false}
 $('vmod').onclick=e=>{if(e.target.id=='vmod')$('vmod').hidden=true};
-function openCfg(){$('verl').innerHTML=`<button class="vlink" data-ver="1">Versão ${VERSAO} (${VDATA})</button>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';trCfgUI();scrollTo(0,0)}
-function closeCfg(){saveCfg();if(S.started){$('nav').style.display='flex';show(step)}else openHome()}
+function openCfg(){$('verl').innerHTML=`<button class="vlink" data-ver="1">Versão ${VERSAO} (${VDATA})</button>`;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='cfg'));$('nav').style.display='none';document.querySelectorAll('[data-c]').forEach(el=>el.value=CFG[el.dataset.c]||'');$('embp').src=CFG.emb||'';$('embp').style.display=CFG.emb?'block':'none';trCfgUI();renderRol();scrollTo(0,0)}
+function closeCfg(){CFG.rol=ROL().filter(p=>(p.nome||'').trim());saveCfg();if(S.pol.every(p=>!p.nome.trim()))S.pol=polPad();save();if(S.started){$('nav').style.display='flex';show(step)}else openHome()}
 function openHome(){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='home'));$('nav').style.display='none';renderHome();scrollTo(0,0)}
 function renderHome(){
-  $('hver').textContent='Versão '+VERSAO;$('hdraft').innerHTML=S.started?`<button class="big" id="hcont">▶ Continuar: ${esc(MOD().nome)} · ${esc(numTxt())}</button>`:'';
+  $('hver').textContent='Versão '+VERSAO;renderFila();
   const tile=m=>`<button class="tile${m.grp=='top'?' hl':''}" data-mod="${m.id}" ${m.off?'style="opacity:.6"':''}><b>${esc(m.nome)}</b><small>${esc(m.desc)}${m.off?'':''}</small></button>`,G=g=>MODELOS.filter(m=>m.grp==g),cur=S.started?MOD().grp:'';
   $('htiles').innerHTML=G('top').map(tile).join('')
    +`<details class="grp" ${cur=='ofi'?'open':''}><summary>FISCALIZAÇÕES DE OFÍCIO</summary>${G('ofi').map(tile).join('')}</details>`
@@ -2187,15 +2327,16 @@ function renderHome(){
 }
 function openSug(){if(!SUGEST_URL){alert('O formulário de sugestões está em preparação.');return}if(!navigator.onLine){alert('Sem internet agora. O formulário de sugestões abre quando houver conexão.');return}window.open(SUGEST_URL,'_blank','noopener')}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sug]'))openSug()});
-function startModel(id){
+async function startModel(id){
   if((MODELOS.find(m=>m.id==id)||{}).off){alert('Este relatório será incluído quando o modelo for enviado.');return}
-  if(S.started&&!confirm('Há um documento em andamento. Iniciar um novo e apagar o rascunho atual?'))return;
-  S=fresh(id);S.started=true;Q=MOD().q||QPAD;if(VIST()){S.ident=[{...newId(),papel:'empresa'},{...newId(),papel:'pessoa',acomp:true}];S.vloc.tipo=MOD().locDef}
-  if(IFM()||PCK()){S.ident=[{...newId(),papel:'rep'}];Object.assign(S.proc.hdr,{data:hojeStr(),hora:agoraStr(),tipoif:MOD().tipoif||''})}save();dbClr();fill();$('nav').style.display='flex';show(0);
+  if(gravando())return;
+  try{await filaGuardar()}catch(e){alert('Não foi possível guardar a fiscalização atual na fila: '+e.message);return}
+  S=fresh(id);limparTela();S.started=true;Q=MOD().q||QPAD;if(VIST()){S.ident=[{...newId(),papel:'empresa'},{...newId(),papel:'pessoa',acomp:true}];S.vloc.tipo=MOD().locDef}
+  if(IFM()||PCK()){S.ident=[{...newId(),papel:'rep'}];Object.assign(S.proc.hdr,{data:hojeStr(),hora:agoraStr(),tipoif:MOD().tipoif||''})}save();fill();$('nav').style.display='flex';show(0);
 }
 $('embf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,260/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CFG.emb=c.toDataURL('image/png');saveCfg();$('embp').src=CFG.emb;$('embp').style.display='block';URL.revokeObjectURL(u)};im.src=u};
 $('cimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{CFG={...DEF,...JSON.parse(await f.text())};saveCfg();openCfg()}catch{alert('Arquivo de configuração inválido.')}};
-$('cpgo').href=COPILOT_URL;fill();show(0);if(!S.started||location.hash=='#menu'){openHome();history.replaceState(null,'',location.pathname)}if(firstRun)openCfg();
+$('cpgo').href=COPILOT_URL;fill();show(S.passo||0);if(!S.started||location.hash=='#menu'){openHome();history.replaceState(null,'',location.pathname)}if(firstRun)openCfg();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('trmode').onchange=e=>{localStorage.setItem('trMode',e.target.value);trCfgUI()};
 $('trmodel').onchange=()=>{const on=localStorage.getItem('trOn');$('trws').textContent=on&&on!=$('trmodel').value?'Toque em “Reinstalar transcrição automática” para trocar o pacote.':''};
