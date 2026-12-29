@@ -199,8 +199,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.11.0',VDATA='29/12/2026';
+const VERSAO='0.12.0',VDATA='29/12/2026';
 const NOVIDADES=[
+ ['0.12.0','Relatórios de processos e de instituições financeiras no formato do formulário oficial: identificação em todas as páginas, opções ( X ) SIM ( ) NÃO, justificativa em cada item, notificação e ciente. Itens conferidos com a IN 340/2026. Melhor leitura do número do processo, telefone e tipo de empresa.'],
  ['0.11.0','Fila de fiscalizações: várias em andamento ou preparadas com antecedência, cada uma com seus anexos. Backup e restauração em arquivo. Policiais da unidade cadastrados em ⚙, com a equipe padrão já preenchida. Só CPF nos documentos, sem RG. O formato em uma página ficou só no carro-forte; os demais relatórios de processo voltaram ao layout anterior, com o cabeçalho da Superintendência Regional.'],
  ['0.10.0','Relatórios de processo com cabeçalho da Superintendência Regional e UF da unidade; carro-forte em uma página, no formato do modelo oficial. Gravações: pedido de resumo ao Copilot no modelo “QUE,”, já com os dados qualificados, botão para abrir o Copilot e envio de até 3 anexos. Assinatura em tela cheia na horizontal. Escanear documento com recorte e limpeza de sombras; leitura de CNPJ, assunto e razão social corrigida nas fotos. Manual ampliado.'],
  ['0.9.10','Correção: a tela não fica mais desalinhada depois da transcrição automática (o código longo do texto agora quebra a linha).'],
@@ -521,7 +522,7 @@ const W=1240,H=1754,M=90,FS=27,LH=38,FOOT=170;
 const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 async function render(mode='auto'){
-  if(mode=='auto'&&PCK()&&MOD().form=='veh')return renderProc();
+  if(mode=='auto'&&(PCK()||IFM()))return renderProc();
   let TTL='';const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
   const emb=CFG.emb?await loadImg(CFG.emb):null;
   const pages=[];let x,y;
@@ -615,66 +616,9 @@ async function render(mode='auto'){
     if(AUTO())teAnnex();
     foot();return pages;
   }
-  function TB(cols,rows,ws){const lh=32;const draw=(cells,b)=>{font(b,24);const ls=cells.map((c,i)=>wrap(c,ws[i]-18));const hh=Math.max(...ls.map(l=>l.length))*lh+14;need(hh);let cx=M;x.strokeStyle='#000';x.lineWidth=1.5;cells.forEach((c,i)=>{x.strokeRect(cx,y,ws[i],hh);font(b,24);x.textAlign='left';ls[i].forEach((l,j)=>x.fillText(l,cx+9,y+8+j*lh));cx+=ws[i]});y+=hh};draw(cols,1);rows.forEach(r=>draw(r,0));y+=16}
   function ckAnnex(AN){const a=ARTM();if(!a||!S.ck.on)return;const its=a.i.map((t,n)=>[t,n,S.ck.it[n]||{}]).filter(([t,n,o])=>o.v||(o.obs||'').trim()||AN.some(z=>z.ref=='k'+n));if(!its.length)return;
     np();Hd('ANEXO – VERIFICAÇÃO DOS ITENS DO '+a.s.toUpperCase());P('Lembrete de verificação dos pontos previstos para a fiscalização ('+a.t.toLowerCase()+').',{s:22,g:8});
     its.forEach(([t,n,o])=>{const rf=AN.map((z,i)=>z.ref=='k'+n?i+1:0).filter(Boolean);need(LH*3);P(`${ROM[n]} – ${t}`,{b:1,g:2});KV('Situação:',(o.v?'verificado':'não marcado como verificado')+((o.obs||'').trim()?' – '+o.obs.trim():'')+(rf.length?' (anexos '+rf.join(', ')+')':''),20);y+=6})}
-  if(PCK()){
-    const hd=S.proc.hdr,P0=S.pk,AN=await dbAll(),veh=MOD().form=='veh';
-    const refs=r=>[];
-    if(hd.assunto)KV('Assunto:',hd.assunto);KV('Razão social:',hd.razao||'—');KV('CNPJ:',hd.cnpj?fmt(hd.cnpj):'não informado');
-    if(!veh&&hd.end)KV('Endereço:',hd.end);if(!veh&&hd.tipoat)KV('Tipo de empresa/atividade:',hd.tipoat);if(hd.omp)KV('OMP nº:',hd.omp);
-    KV('Data da vistoria:',(hd.data||'—')+(hd.hora?' – horário de início: '+hd.hora:''));
-    if(veh){const v=P0.veh;Hd('DADOS DO VEÍCULO');[['placa','Placa'],['chassi','Chassi'],['marca','Marca'],['modelo','Modelo'],['ano','Ano']].forEach(([k,l])=>{if((v[k]||'').trim())KV(l+':',v[k])});
-      [['opaca','Certificado de conformidade opaca nº'],['transp','Certificado de conformidade transp. nº'],['ant','Certificado de vistoria anterior nº']].forEach(([k,l])=>{if((v[k]||'').trim())KV(l+':',v[k]+(v[k+'val']?' – validade: '+v[k+'val']:''))})}
-    Hd(veh?'ITENS VERIFICADOS':'CONSTATAÇÕES');let pr0=0;
-    FRM().forEach(s=>{const qs=s.q.filter(q=>P0.ans[q.k]||(P0.jus[q.k]||'').trim()||refs('q'+q.k).length);if(!qs.length)return;pr0++;
-      if(s.table){need(LH*4);P(s.t.toUpperCase(),{b:1,g:4});TB(['Item','Resultado'],qs.map(q=>{const rf=refs('q'+q.k);return [q.q+(rf.length?' (anexos '+rf.join(', ')+')':''),ANSL[P0.ans[q.k]]||'—']}),[820,240]);if(s.note)P(s.note,{s:22});return}
-      need(LH*4);P(s.t.toUpperCase(),{b:1,g:4});if(s.note)P(s.note,{s:22,g:6});
-      qs.forEach(q=>{need(LH*3);P(`${q.id} ${q.q}`,{g:2});const rf=refs('q'+q.k),j=(P0.jus[q.k]||'').trim();KV('Resposta:',(ANSL[P0.ans[q.k]]||'não respondido')+(j?' – '+j:'')+(rf.length?' (anexos '+rf.join(', ')+')':''),20);y+=6})});
-    if(!pr0)P('Nenhum item preenchido.');
-    Hd('RESULTADO');P(P0.res=='apr'?'APROVAÇÃO':P0.res=='rep'?'REPROVAÇÃO':'Resultado não informado.',{b:1});
-    if((P0.obsf||'').trim())KV('Observações:',P0.obsf);
-    if(!veh){Hd('NOTIFICAÇÃO');P('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal.');P('Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.')}
-    sigBlock();foot();return pages;
-  }
-  if(IFM()){
-    const hd=S.proc.hdr,IT=S.proc.itens,CP=S.proc.comp,AN=await dbAll(),pr=MOD().proc;
-    const refs=r=>pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);
-    if(hd.proc&&!pr)KV('REF. PROC.:',hd.proc);if(hd.assunto)KV('Assunto:',hd.assunto);
-    KV('Razão social:',hd.razao||'—');KV('CNPJ:',(hd.cnpj?fmt(hd.cnpj):'não informado')+(hd.ag?' – Nº agência/posto de atendimento: '+hd.ag:''));
-    if(hd.tipoif)KV('Tipo de instituição:',hd.tipoif);KV('Endereço:',hd.end||'—');if(hd.dtreq)KV('Data do requerimento:',hd.dtreq);
-    if(hd.resp)KV('Responsável pela dependência:',hd.resp);if(hd.omp)KV('OMP nº:',hd.omp);
-    KV('Data da vistoria:',(hd.data||'—')+(hd.hora?' – horário de início: '+hd.hora:''));if(hd.modo)KV('Modalidade:',hd.modo);
-    Hd('1. ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS (ITENS 1 A 9)');P('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:24});
-    TB(['Item','Elemento avaliado','Resultado'],PI.map(i=>[i.n,i.t+(i.alarm&&S.proc.alarm.d?' (teste: '+S.proc.alarm.d.replace(/ \(.*$/,'')+')':''),CONFL[(IT[i.n]||{}).conf]||'não verificado']),[110,690,260]);
-    const NC=PI.filter(i=>(IT[i.n]||{}).conf=='n');
-    if(NC.length){P('Motivo da não conformidade / observações:',{b:1,g:4});NC.forEach(i=>{const o=IT[i.n],rf=refs('i'+i.n);KV(`Item ${i.n} – ${i.t}:`,(o.obs||'—')+(rf.length?' (anexos '+rf.join(', ')+')':''),20)})}
-    Hd('2. FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS');P('Não influenciam na aprovação ou reprovação do Plano de Segurança.',{s:24});
-    TB(['Item','Aspecto fiscalizado','Resultado'],PC.map(i=>[i.n,i.t,CONFL[(CP[i.n]||{}).conf]||'não verificado']),[110,690,260]);
-    const CN=PC.filter(i=>(CP[i.n]||{}).conf=='n'),VG=S.proc.vig.filter(r=>r.nome.trim()||r.irr.trim());
-    if(CN.length||VG.length||(S.proc.res.obsc||'').trim()){P('Observações / irregularidades dos itens complementares:',{b:1,g:4});
-      CN.forEach(i=>{const o=CP[i.n],det=(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v&&!(d.t=='sn'&&v=='SIM')?(d.t=='check'||d.t=='long'?'':d.r+' ')+v:''}).filter(Boolean).join('; '),rf=refs('c'+i.n);KV(`Item ${i.n} – ${i.t}:`,[o.obs,det].filter(Boolean).join(' – ')+(rf.length?' (anexos '+rf.join(', ')+')':''),20)});
-      if(VG.length)TB(['Nome do vigilante','CPF','Item','Irregularidade'],VG.map(r=>[r.nome,r.cpf?fmt(r.cpf):'',r.item,r.irr]),[330,220,90,420]);
-      if((S.proc.res.obsc||'').trim())P(S.proc.res.obsc)}
-    Hd('3. RESULTADO DA VISTORIA');const rs=S.proc.res;
-    if(rs.tipo=='conf')P('Todos os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e se encontram em CONFORMIDADE com o Plano de Segurança.');
-    else if(rs.tipo=='irreg')P('Os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e foram CONSTATADAS IRREGULARIDADES, conforme especificado neste relatório, em DESCONFORMIDADE com o Plano de Segurança.');
-    else if(rs.tipo=='nao'){P(`NÃO FRANQUEADO o acesso às instalações no prazo de 5 minutos${rs.h1?', após a identificação dos policiais às '+rs.h1:''}${rs.h2?', ou RETARDADO injustificadamente o atendimento após o acesso às instalações às '+rs.h2:''}${rs.h3?', com retirada sem realização da vistoria às '+rs.h3:''}.`);if(rs.func)KV('Funcionário que negou ou retardou o acesso/atendimento:',rs.func);if(rs.cftv)KV('O CFTV do estabelecimento registrou a tentativa de fiscalização?',rs.cftv)}
-    else P('Resultado não informado.');
-    if((rs.obsf||'').trim())KV('Observações finais:',rs.obsf);
-    if(!pr)P(`Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.`);
-    const d1=new Date();P(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d1.getDate()).padStart(2,'0')} de ${MES[d1.getMonth()]} de ${d1.getFullYear()}.`,{g:16});
-    sigBlock();
-    np();Hd('ANEXO A – TESTE DO ALARME');const al=S.proc.alarm;
-    AL.forEach(d=>{const v=ansOf(d,al);if(d.k=='obs'){if(v)KV('Observações:',v)}else KV((d.pl||d.r)+':',v||'—')});
-    const irr=NC.length>0||rs.tipo=='irreg';
-    if(irr){np();Hd('ANEXO B – DADOS DO PLANO DE SEGURANÇA');P('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:24});
-      PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
-        need(LH*4);P(`ITEM ${i.n} – ${i.t.toUpperCase()}${o.conf=='n'?' – NÃO CONFORME':''}`,{b:1,g:4});if(pl)P(pl,{s:24,g:6});xs.forEach(([r,v])=>KV(r,v,20));if(o.conf=='n'&&o.obs)KV('Motivo:',o.obs,20);y+=8});
-      if((S.proc.plano.x||'').trim()){need(LH*3);P('OUTROS DADOS DO PLANO',{b:1,g:4});P(S.proc.plano.x,{s:24})}}
-    foot();return pages;
-  }
   if(!AUTO()){
     let sn=0;const HS=t=>Hd((++sn)+'. '+t);
     const em=S.ident.find(p=>p.papel=='empresa')||{},nn=S.num,vl=S.vloc,AN=await dbAll();
@@ -1461,12 +1405,15 @@ function parseProc(t){
   const L=t.split(/\n+/).map(s=>s.trim()).filter(Boolean),o={plano:{}};
   const after=re=>{for(const l of L){const m=l.match(re);if(m&&m[1].trim())return m[1].trim()}return ''};
   const pr=t.match(/REF\W{0,3}PROC\W{0,5}(\d{4}\s*\/\s*\d+[^\n]*)/i)||t.match(/PROC[^\d\n]{0,8}(\d{4}\s*\/\s*\d{3,}[^\n]*)/i)||t.match(/\b(20\d{2}\s*\/\s*\d{3,}\s*-\s*(?:DPF|SR|DELESP|DREX)[^\n]*)/i);if(pr)o.proc=pr[1].replace(/\s*\/\s*/,'/').replace(/\s+/g,' ').trim();
-  const lp=v=>v.replace(/[\s|\]\[_]+$/,'').trim();if(o.proc)o.proc=lp(o.proc);o.assunto=lp(after(/^\W*ASSUNTO\s*[:.;]?\s+(.+)/i)||after(/ASSUNTO\s*[:.]\s*(.+)/i));o.razao=lp(after(/^\W*RAZ[ÃA]O\s+SOCIAL\s*[:.;]?\s+(.+)/i)||after(/RAZ[ÃA]O SOCIAL\s*[:.]\s*(.+)/i)).replace(/(\b(?:LTDA|EIRELI|S\/A)\b\.?)\s+(?!ME\b|EPP\b)[^\s\-–(]{1,3}$/i,'$1');
+  const lp=v=>v.replace(/[\s|\]\[_]+$/,'').trim();if(o.proc)o.proc=lp(o.proc).replace(/^(\d{4}\/\d{3,})[\s._,]+(\d{1,2})\s*-\s*/,'$1_$2 - ');o.assunto=lp(after(/^\W*ASSUNTO\s*[:.;]?\s+(.+)/i)||after(/ASSUNTO\s*[:.]\s*(.+)/i));o.razao=lp(after(/^\W*RAZ[ÃA]O\s+SOCIAL\s*[:.;]?\s+(.+)/i)||after(/RAZ[ÃA]O SOCIAL\s*[:.]\s*(.+)/i)).replace(/(\b(?:LTDA|EIRELI|S\/A)\b\.?)\s+(?!ME\b|EPP\b)[^\s\-–(]{1,3}$/i,'$1');
   {const c=acharCnpj(t);if(c)o.cnpj=fmt(c)}
   const ag=t.match(/(?:AG[ÊE]NCIA|POSTO DE ATENDIMENTO)\s*[:.]\s*([\w\-]+)/i);if(ag)o.ag=ag[1];
   o.tipoif=after(/TIPO DE INSTITUI[ÇC][ÃA]O(?: FINANCEIRA)?\s*[:.]\s*(.+)/i);
   o.end=after(/ENDERE[ÇC]O\s*[:.]\s*(.+)/i);
-  o.tipoat=after(/TIPO DE EMPRESA\/ATIVIDADE\s*[:.]\s*(.+)/i);o.veh=parseVeh(t);
+  // telefone que passou para a linha de baixo
+  {const k=L.findIndex(l=>/ENDERE[ÇC]O\s*[:.]/i.test(l)),n=L[k+1]||'';if(o.end&&/Telefone\W*s?\W*$/i.test(o.end)&&/^\(?\d{2}\)?[\s\d\-(),;\/]{7,}$/.test(n))o.end=o.end.replace(/\W*$/,'')+(/Telefone\(s$/i.test(o.end.replace(/\W*$/,''))?')':'')+': '+n;}
+  // a OMP manuscrita costuma encostar no rótulo; nesse caso usa o próprio texto do tipo
+  o.tipoat=(after(/TIPO DE EMPRESA\/ATIVIDADE\s*[:.]\s*(.+)/i)||after(/(Empresa Especializada\s*-.+)/i)||after(/presa (Especializada\s*-.+)/i).replace(/^E/,'Empresa E')).replace(/\s+[^\sA-Z\d]{1,2}$/,'');o.veh=parseVeh(t);
   const dr=t.match(/DATA DO REQUERIMENTO\s*[:.]?\s*(\d{2}\/\d{2}\/\d{4})/i);if(dr)o.dtreq=dr[1];
   const SKIP=/^(Itens verificados|Justificativa|Jus\w*\s|P[áa]gina|SERVI[ÇC]O P[ÚU]BLICO|\W*MJSP|\W*MESP|COORDENA|SUPERINTEND|RELAT[ÓO]RIO DE VISTORIA|DATA\s*:|REF\.|ASSUNTO|RAZ[ÃA]O SOCIAL|CNPJ\s*:|Teste do Alarme|[a-d]\)\s)/i;
   let cur=null;const buf={};
@@ -1623,27 +1570,27 @@ const FORMS={
   {t:'2 – Da identificação',q:[QQ('2.1','A fachada apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado?')]},
   {t:'3 – Do setor administrativo (art. 6º, V)',q:[QQ('3.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
   GUARDA('4'),
-  {t:'5 – Do sistema de alarme',q:[QQ('5.1','Possui sistema de alarme em funcionamento?')]},
-  CFTV('6',['Área de acesso (entradas e saídas) – pessoa ocupando no mínimo 100% da altura da tela.','Área de circulação – no mínimo 25%.','Local de guarda de armas e demais produtos controlados – no mínimo 50%.','Estande de tiro, próprio ou por convênio – no mínimo 50%.','Locais de posicionamento dos vigilantes, se houver – no mínimo 25%.'],'escolas de formação, §§ 11 e 12'),
+  {t:'5 – Do sistema de alarme (art. 20, § 11)',q:[QQ('5.1','Possui sistema de alarme em funcionamento?')]},
+  CFTV('6',['Área de acesso (entradas e saídas) – pessoa ocupando no mínimo 100% da altura da tela.','Área de circulação – no mínimo 25%.','Local de guarda de armas e demais produtos controlados – no mínimo 50%.','Estande de tiro, próprio ou por convênio – no mínimo 50%.','Locais de posicionamento dos vigilantes, se houver – no mínimo 25%.'],'art. 20, §§ 11 e 12'),
   {t:'7 – Das salas de aula (art. 6º, IX)',q:[QQ('7.1','Possui, no mínimo, três salas de aula e uma sala para instrutores?'),QQ('7.2','As salas de aula têm tamanho compatível com o número de alunos, limitado a sessenta por sala?'),QQ('7.3','Cada sala de aula possui iluminação adequada, projetor multimídia (ou equivalente) com superfície adequada, lousa, climatização e cadeiras tipo universitária?'),QQ('7.4','A escola possui capacidade mínima para formação simultânea de cem profissionais por turno?')]},
   {t:'8 – Do estande de tiro (art. 6º, X)',q:[QQ('8.1','Possui estande de tiro próprio ou por convênio (no mesmo município ou limítrofe, na mesma circunscrição e em raio de até 50 km da sede)?'),QQ('8.2','Se o estande for próprio, atende às especificações de segurança?',{rot:['Distância mínima de dez metros da linha de tiro até o alvo.','Quatro ou mais boxes de proteção, com igual número de raias sinalizadas.','Para-balas que impeça ricochete.','Exaustão forçada próxima ao alvo e entrada de ar próxima ao atirador.','Proteção acústica, se recinto fechado em área urbana.','Caixa de areia ou local similar para o desmuniciamento.','Câmeras de alta definição gravando a linha de tiro e os alvos.']})]},
   {t:'9 – Do treinamento físico e de defesa pessoal (art. 6º, XI)',q:[QQ('9.1','Possui local adequado para treinamento físico e de defesa pessoal, próprio ou por convênio?')]},
-  {t:'10 – Da máquina de recarga e petrechos (se houver)',note:'O local pode ser o mesmo da guarda de armas e munições, desde que a pólvora e as espoletas fiquem separadas.',q:[QQ('10.1','Possui local específico para a guarda da máquina de recarga e dos petrechos?'),QQ('10.2','As espoletas ficam armazenadas em local separado da pólvora, sem contato entre si ou com qualquer outro produto?')]}],
+  {t:'10 – Da máquina de recarga e petrechos, se houver (art. 20, § 10)',note:'O local pode ser o mesmo da guarda de armas e munições, desde que a pólvora e as espoletas fiquem separadas.',q:[QQ('10.1','Possui local específico para a guarda da máquina de recarga e dos petrechos?'),QQ('10.2','As espoletas ficam armazenadas em local separado da pólvora, sem contato entre si ou com qualquer outro produto?')]}],
  mon:[
   {t:'1 – Da identificação',note:'A exclusividade das instalações não é exigida das empresas de monitoramento (art. 6º, I, da IN DG/PF nº 340/2026).',q:[QQ('1.1','A fachada (ou a entrada, se instalada em condomínio) apresenta o elemento distintivo do nome empresarial e a indicação do serviço autorizado, de forma legível e visível, com caracteres de, no mínimo, 10 cm?')]},
   {t:'2 – Do setor administrativo (art. 6º, V)',q:[QQ('2.1','Constatou-se a existência de dependências destinadas ao setor administrativo?')]},
   {t:'3 – Da central de monitoramento (art. 6º, XII)',q:[QQ('3.1','Possui central para monitoramento dos sistemas eletrônicos vinculados aos equipamentos instalados nos imóveis ou nos veículos sob contrato?'),QQ('3.2','A central é dotada de alimentação elétrica ininterrupta, sistema redundante de comunicação de dados, sistema de registro e armazenamento de eventos e suporte técnico contínuo durante todo o funcionamento?'),QQ('3.3','Os sistemas de monitoramento remoto são auditáveis, com controle de acessos e armazenamento protegido dos dados e imagens por, no mínimo, sete dias, com cópias de segurança?')]},
   {t:'4 – Do sistema de comunicação (se houver inspeção técnica externa)',q:[QQ('4.1','Os veículos possuem sistema de comunicação direta (rádio digital profissional, PoC ou outro), com homologação válida da ANATEL ou contrato com prestadora do serviço?')]},
   {t:'5 – Da garagem (se houver inspeção técnica externa)',q:[QQ('5.1','A garagem possui vagas para a quantidade mínima de veículos comuns de quatro portas ou motocicletas exigida?')]},
-  {t:'6 – Do sistema de alarme',q:[QQ('6.1','Possui sistema de alarme em funcionamento?')]},
-  CFTV('7',['Área de acesso (entradas e saídas).','Área de circulação.','Garagem, se houver.'],'monitoramento, §§ 3º e 6º')],
+  {t:'6 – Do sistema de alarme (art. 21, § 3º)',q:[QQ('6.1','Possui sistema de alarme em funcionamento?')]},
+  CFTV('7',['Área de acesso (entradas e saídas).','Área de circulação.','Garagem, se houver.'],'art. 21, §§ 3º e 6º')],
  org:[
   {t:'1 – Do setor operacional (art. 41, IV, a)',note:'O setor operacional pode ser dispensado pelo delegado regional executivo, conforme as peculiaridades da empresa (art. 41, parágrafo único).',q:[QQ('1.1','Possui dependências destinadas ao setor operacional, dotado de sistema de comunicação?')]},
   {t:'2 – Do sistema de alarme (art. 41, IV, b)',q:[QQ('2.1','Possui alarme ou outro meio de segurança eletrônica conectado com a unidade local da Polícia Militar ou Civil, empresa de vigilância patrimonial ou empresa de monitoramento de sistemas eletrônicos de segurança?')]},
   {t:'3 – Do circuito interno e externo de imagens (art. 41, IV, c)',q:[QQ('3.1','Possui sistema de circuito interno e externo de imagens, com armazenamento em tempo real por, no mínimo, sessenta dias, em ambiente protegido (físico ou digital, com controle de acesso)?')]},
   GUARDA('4',', veículos especiais blindados (se houver)')],
  veh:[
-  {t:'Itens obrigatórios (art. 78 da IN DG/PF nº 340/2026)',table:1,noNA:1,q:[
+  {t:'Itens obrigatórios (arts. 19, § 9º, 78 e 80, II, da IN DG/PF nº 340/2026)',table:1,noNA:1,q:[
    QQ('O1','Identificação com o elemento distintivo da empresa e indicação do serviço autorizado na traseira, com caracteres de, no mínimo, 6,5 cm'),
    QQ('O2','Sistema de comunicação em ligação permanente com a base da empresa'),
    QQ('O3','Sistema de comunicação entre os vigilantes da equipe quando em deslocamento externo ao veículo'),
@@ -1989,24 +1936,29 @@ function ifEntHTML(){
   return h+'<button class="sec" data-ifadd="1" style="width:100%">+ Adicionar entrevistado</button>';
 }
 
-/* ===== RELATÓRIO DE CARRO-FORTE: LAYOUT COMPACTO (MODELO GESP). Os demais seguem em render() até chegarem os modelos. ===== */
+/* ===== RELATÓRIOS DE PROCESSOS E DE INSTITUIÇÕES FINANCEIRAS =====
+   Carro-forte (veh): tabela em uma página. Demais (frm): formulário oficial, com identificação em todas as páginas. ===== */
 const UFdoc=()=>{for(const s of [CFG.sigla,CFG.l3]){const m=String(s||'').toUpperCase().match(/(?:^|[^A-ZÀ-Ú])([A-Z]{2})\W*$/);if(m&&UFS.includes(m[1]))return m[1]}return ''};
 const cabec=()=>MOD().proc?[CFG.l1,CFG.l2,'SUPERINTENDÊNCIA REGIONAL'+(UFdoc()?' - '+UFdoc():'')].filter(Boolean):[CFG.l1,CFG.l2,CFG.l3,CFG.l4,CFG.l5].filter(Boolean);
 // Mede em tamanhos de letra decrescentes e fica com o menor número de páginas, na maior letra possível.
 async function renderProc(){
   let best=null;
-  for(const fs of [21,20,19,18]){const q=await procPages(fs,.04),n=q.length+q.sg/100;if(!best||n<best.n)best={n,fs};if(q.length==1)break}
+  for(const fs of MOD().form=='veh'?[21,20,19,18]:[21,20,19]){const q=await procPages(fs,.04),n=q.length+q.sg/100;if(!best||n<best.n)best={n,fs};if(q.length==1)break}
   return procPages(best.fs,1.6);
 }
 async function procPages(FZ,K){
   const imgs={};for(const k in S.sig)if(S.sig[k])imgs[k]=await loadImg(S.sig[k]);
-  const emb=CFG.emb?await loadImg(CFG.emb):null,pr=MOD().proc,veh=MOD().form=='veh',hd=S.proc.hdr,P0=S.pk;
+  const emb=CFG.emb?await loadImg(CFG.emb):null,pr=MOD().proc,veh=MOD().form=='veh',frm=!veh,hd=S.proc.hdr,P0=S.pk;
   const X0=80,CW=W-2*X0,BOT=H-105,L1=Math.round(FZ*1.32),pages=[];let x,y;
   const F=(b,s=FZ,it)=>x.font=`${it?'italic ':''}${b?'bold ':''}${s}px Arial, Helvetica, sans-serif`;
-  const TIT='RELATÓRIO DE VISTORIA'+(veh?' DE VEÍCULO ESPECIAL DE TRANSPORTE DE VALORES':' – '+MOD().sub.toUpperCase()),REF=pr?'REF. PROC.: '+(hd.proc||'—'):'Nº '+NUM();
+  const TIT='RELATÓRIO DE VISTORIA'+(veh?' DE VEÍCULO ESPECIAL DE TRANSPORTE DE VALORES':(MOD().sub?' – '+MOD().sub.toUpperCase():'')),REF=pr?'REF. PROC.: '+(hd.proc||'—'):'Nº '+NUM();
   function np(){
     const c=document.createElement('canvas');c.width=Math.round(W*K);c.height=Math.round(H*K);x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';x.textAlign='center';pages.push(c);
     y=45;
+    if(frm){const p1=pages.length==1,C=cabec().slice(0,p1?5:3),eh=p1?84:62;y=p1?40:30;if(emb){const r=eh/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,eh);y+=eh+6}
+      F(0,19);C.forEach(t=>{x.fillText(t,W/2,y);y+=22});y+=12;x.textAlign='left';F(0);
+      const dt='DATA: '+hojeStr(),dw=x.measureText(dt).width;x.fillText(dt,X0+CW-dw,y);
+      T(TIT,{w:CW-dw-30,g:0});T(REF,{g:0});if(!pr&&hd.proc)T('REF. PROC.: '+hd.proc,{g:0});if(hd.assunto)T('ASSUNTO: '+hd.assunto,{g:0});T('RAZÃO SOCIAL: '+(hd.razao||'—'),{g:0});T('CNPJ: '+(hd.cnpj?fmt(hd.cnpj):'não informado')+(IFM()&&hd.ag?' – Nº AGÊNCIA/POSTO DE ATENDIMENTO: '+hd.ag:''),{g:0});y+=12;return}
     if(pages.length==1){if(emb){const r=88/emb.height;x.drawImage(emb,(W-emb.width*r)/2,y,emb.width*r,88);y+=94}
       F(0,20);cabec().forEach(t=>{x.fillText(t,W/2,y);y+=24});y+=18}
     else{F(0,18);x.textAlign='left';x.fillText(TIT+' – '+REF+' (continuação)',X0,y);y+=24;x.fillRect(X0,y,CW,1.2);y+=16}
@@ -2014,7 +1966,11 @@ async function procPages(FZ,K){
   }
   const need=h=>{if(y+h>BOT){np();return true}return false};
   const wrap=(t,w)=>{const o=[];String(t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){o.push(l);l=wd}else l=tt;while(x.measureText(l).width>w&&l.length>1){let n=l.length-1;while(n>1&&x.measureText(l.slice(0,n)).width>w)n--;o.push(l.slice(0,n));l=l.slice(n)}});o.push(l)});return o};
-  function T(t,o={}){const s=o.s||FZ,lh=Math.round(s*1.32),w=o.w||CW-(o.i||0);F(o.b,s,o.it);wrap(t,w).forEach(l=>{need(lh);F(o.b,s,o.it);x.fillText(l,X0+(o.i||0),y);y+=lh});y+=o.g??3}
+  function T(t,o={}){const s=o.s||FZ,lh=Math.round(s*1.32),w=o.w||CW-(o.i||0);F(o.b,s,o.it);wrap(t,w).forEach((l,k,A)=>{need(lh);F(o.b,s,o.it);const ws=l.split(' ');if(o.c)ctr(l,X0,CW,y,o.b,s);else if(o.j&&k<A.length-1&&ws.length>1){const e=(w-ws.reduce((a,c)=>a+x.measureText(c).width,0))/(ws.length-1);let cx=X0+(o.i||0);ws.forEach(c=>{x.fillText(c,cx,y);cx+=x.measureText(c).width+e})}else x.fillText(l,X0+(o.i||0),y);y+=lh});y+=o.g??3}
+  // Marcação do formulário: "( X ) SIM   (   ) NÃO"
+  function ops(L,sel,px=0){L.forEach(([k,t])=>{F(0);x.fillText('(',X0+px,y);x.fillText(')',X0+px+26,y);if(k==sel)ctr('X',X0+px+4,24,y,1,FZ);F(k==sel,FZ);x.fillText(t,X0+px+40,y);px+=40+x.measureText(t).width+32});F(0);return px}
+  function item(t,L,sel,obs,sub,tit){F(0);const nl=wrap(t,CW).length,ns=sub?sub.reduce((a,c)=>{F(0,FZ-2);return a+wrap(c,CW-24).length},0):0;need((tit?L1*2:0)+(nl+1)*L1+Math.min(ns,8)*L1+(obs?L1:0));
+    if(tit){y+=6;T(tit,{b:1,g:3})}T(t,{g:1,j:1});if(sub)sub.forEach(c=>T('• '+c,{s:FZ-2,i:24,g:1}));need(L1);const px=ops(L,sel),J='Justificativa/Observação: ';if(!obs)x.fillText(J+'—',X0+Math.max(px,CW*.6),y);y+=L1;if(obs)T(J+obs,{g:0,j:1});y+=8}
   // "Rótulo: valor", com quebra alinhada à esquerda
   function KV(k,v,o={}){const i=o.i||0;F(1);const kw=x.measureText(k+' ').width;if(kw>(CW-i)*.55){T(k,{b:1,i,g:0});T(v,{i:i+14});return}F(0);wrap(v,CW-i-kw).forEach((l,j)=>{need(L1);if(!j){F(1);x.fillText(k,X0+i,y)}F(0);x.fillText(l,X0+i+kw,y);y+=L1});y+=o.g??3}
   function Hd(t){need(L1*4);y+=8;T(t,{b:1,s:FZ+1,g:4})}
@@ -2043,18 +1999,26 @@ async function procPages(FZ,K){
     if(!pr&&S.test&&S.test.on)T('Em razão da recusa de assinatura por parte de '+(rc.join(', ')||'pessoa(s) identificada(s)')+', o presente documento foi assinado também por duas testemunhas, que presenciaram a ciência de seu conteúdo.',{s:FZ-1});
     if(S.gov)T('Este documento será assinado eletronicamente por cada signatário por meio do Assinador Gov.br (assinatura eletrônica avançada), dispensadas assinaturas e rubricas manuscritas.',{s:FZ-1});
     const n=V.length>4?3:Math.max(1,Math.min(2,V.length)),cw=CW/n,hv=145,hr=132;
-    need(L1+Math.ceil(V.length/n)*hv+(R.length?R.length*(hr+8):0));
-    pages.sg=pages.length;T('VISTORIADOR(ES):',{b:1,g:0});
+    need(L1+Math.ceil(V.length/n)*hv+(veh&&R.length?R.length*(hr+8):0));
+    pages.sg=pages.length;if(veh)T('VISTORIADOR(ES):',{b:1,g:0});
     for(let k=0;k<V.length;k+=n){need(hv);V.slice(k,k+n).forEach((s,j)=>{const cx=X0+j*cw,lw=Math.min(430,cw-30),lx=cx+(cw-lw)/2,im=S.gov?null:imgs[s.key];
       if(S.gov)ctr('Assinatura eletrônica (Gov.br)',lx,lw,y+48,0,17);else if(im)fit(im,lx,y,lw,74,1);
       x.fillRect(lx,y+76,lw,1.3);const pp=s.pol?S.pol[+s.key.slice(1)]:null;
       ctr(s.who,lx,lw,y+81,0,18);ctr(pp?[CARGOS[(pp.cargo||'').toUpperCase()]||pp.cargo||'Policial Federal',pp.mat?'Matrícula '+pp.mat:''].filter(Boolean).join(' – '):'Testemunha'+(s.ct?' – '+s.ct:''),lx,lw,y+103,0,17)});y+=hv-8}
-    y+=8;
+    y+=8;if(frm){ciente(R);return}
     R.forEach(s=>{const p=S.ident.find(z=>z.id==s.key)||{};need(hr);box(X0,y,CW,hr);let yy=y+8;const c2=X0+CW*.5;
       F(1,18);x.fillText(PCK()?'REPRESENTANTE DA EMPRESA':'REPRESENTANTE DA INSTITUIÇÃO',X0+12,yy);yy+=26;F(0,18);
       [`CIENTE EM: ${hojeStr()}`,`Nome: ${p.nome||''}`,p.doc?'CPF: '+fmt(p.doc):'',p.cargo?'Cargo/função: '+p.cargo:''].filter(Boolean).forEach(t=>{x.fillText(wrap(t,CW*.5-24)[0],X0+12,yy);yy+=23});
       const lw=CW*.5-24;if(s.recusou)ctr('Recusou-se a assinar',c2,lw,y+66,1,18);else if(S.gov)ctr('Assinatura eletrônica (Gov.br)',c2,lw,y+66,0,17);else if(imgs[s.key])fit(imgs[s.key],c2,y+8,lw,88,1);
       x.fillRect(c2,y+98,lw,1.3);ctr('Assinatura',c2,lw,y+103,0,16);y+=hr+8});
+  }
+  function ciente(R){
+    const lw=CW*.6;
+    if(PCK()){need(L1*6);T('NOTIFICAÇÃO',{b:1,c:1,s:FZ+1,g:4});T('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal.',{j:1,g:1});T('Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.',{g:10})}
+    R.forEach(s=>{const p=S.ident.find(z=>z.id==s.key)||{},lin=(v,l)=>{F(0);if(v)x.fillText(wrap(v,lw)[0],X0+4,y);y+=L1;x.fillRect(X0,y,lw,1.3);F(0,16);x.fillText(l,X0,y+5);y+=30};
+      need(L1*3+90+94);T('CIENTE EM '+hojeStr()+':',{g:4});lin(p.nome,'Nome do Representante da '+(IFM()?'Instituição Financeira':'Empresa'));
+      if(s.recusou||S.gov){F(0);x.fillText(s.recusou?'Recusou-se a assinar':'Assinatura eletrônica (Gov.br)',X0+4,y+36)}else if(imgs[s.key])fit(imgs[s.key],X0+10,y,lw-20,64);y+=64;x.fillRect(X0,y,lw,1.3);F(0,16);x.fillText('Assinatura',X0,y+5);y+=30;
+      lin([p.cargo,p.doc?'CPF '+fmt(p.doc):''].filter(Boolean).join(' – '),'Cargo / Função / CPF');y+=8});
   }
   function pe(){
     const rub=S.gov?[]:signers().filter(s=>!s.recusou).map(s=>imgs[s.key]).filter(Boolean),n=pages.length;
@@ -2063,31 +2027,62 @@ async function procPages(FZ,K){
     return pages}
 
   np();
-  { // identificação: título à esquerda e data à direita, como no modelo oficial
+  if(frm){
+    const L=(k,v)=>{if(v)T(k+' '+v,{g:0})},vis=(hd.data||'—')+(hd.hora?' – HORÁRIO DE INÍCIO: '+hd.hora:'');
+    if(PCK()){
+      L('ENDEREÇO:',hd.end);L('TIPO DE EMPRESA/ATIVIDADE:',hd.tipoat);L('OMP Nº:',hd.omp);L('DATA DA VISTORIA:',vis);
+      y+=8;T('CONSTATAÇÕES',{b:1,c:1,s:FZ+3,g:2});
+      const O=[['s','SIM'],['n','NÃO'],['na','NÃO SE APLICA']],SS=FRM().map(s=>[s,s.q.filter(q=>P0.ans[q.k]||(P0.jus[q.k]||'').trim())]).filter(z=>z[1].length);let pld=0;
+      if(!SS.length)T('Nenhum item preenchido.');
+      SS.forEach(([s,qs])=>{
+        if(s.excl&&!pld){pld=1;need(L1*9);y+=8;T('PREVENÇÃO À LAVAGEM DE DINHEIRO',{b:1,c:1,s:FZ+1,g:2});T('ITENS 1 E 2 – FISCALIZAR SOMENTE NAS MATRIZES',{b:1,c:1,s:FZ-2,g:0});T('ITEM 3 – FISCALIZAR NAS MATRIZES E FILIAIS',{b:1,c:1,s:FZ-2,g:2})}
+        qs.forEach((q,n)=>item(q.id+' '+q.q,O,P0.ans[q.k],(P0.jus[q.k]||'').trim(),s.excl?q.rot:null,n?'':s.t.toUpperCase()+':'));
+        if(!s.excl&&s.note)T(s.note,{s:FZ-3,it:1,g:6})});
+      if(pld)T('* '+PLD[0].note.slice(PLD[0].note.indexOf('Estes itens')),{b:1,s:FZ-2,g:8});
+      if((P0.obsf||'').trim())KV('OBSERVAÇÕES:',P0.obsf.trim(),{g:8});
+      need(L1*2+165);y+=4;T('RESULTADO:',{b:1,s:FZ+1,g:3});ops([['apr','APROVAÇÃO'],['rep','REPROVAÇÃO']],P0.res);y+=L1+10;
+      assinaturas();return pe();
+    }
+    const IT=S.proc.itens,CP=S.proc.comp,AN=await dbAll(),O=[['c','CONFORME'],['n','NÃO CONFORME']],rs=S.proc.res;
+    const anx=r=>{const a=pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);return a.length?'(anexos '+a.join(', ')+')':''},op=(i,o)=>i.na||o.conf=='na'?O.concat([['na','NÃO SE APLICA']]):O;
+    L('ENDEREÇO:',hd.end||'—');L('TIPO DE INSTITUIÇÃO:',hd.tipoif);L('DATA DO REQUERIMENTO:',hd.dtreq);L('RESPONSÁVEL PELA DEPENDÊNCIA:',hd.resp);L('OMP Nº:',hd.omp);L('DATA DA VISTORIA:',vis);L('MODALIDADE:',hd.modo);
+    y+=8;T('CONSTATAÇÕES',{b:1,c:1,s:FZ+3,g:4});
+    T('1 – ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS (ITENS 1 A 9):',{b:1,g:1});T('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:FZ-3,it:1,g:6});
+    PI.forEach(i=>{const o=IT[i.n]||{};item(`Item ${i.n} – ${i.t}${i.alarm&&S.proc.alarm.d?' (teste: '+S.proc.alarm.d.replace(/ \(.*$/,'')+')':''}`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?o.obs||'':'',o.conf=='n'?anx('i'+i.n):''].filter(Boolean).join(' '))});
+    need(L1*6);y+=6;T('2 – FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS:',{b:1,g:1});T('Não influenciam na aprovação ou reprovação do Plano de Segurança.',{s:FZ-3,it:1,g:6});
+    PC.forEach(i=>{const o=CP[i.n]||{},det=o.conf=='n'?(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v&&!(d.t=='sn'&&v=='SIM')?(d.t=='check'||d.t=='long'?'':d.r+' ')+v:''}).filter(Boolean).join('; '):'';
+      item(`Item ${i.n} – ${i.t}`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?[o.obs,det].filter(Boolean).join(' – '):'',o.conf=='n'?anx('c'+i.n):''].filter(Boolean).join(' '))});
+    const VG=S.proc.vig.filter(r=>r.nome.trim()||r.irr.trim());
+    if(VG.length){need(L1*4);T('Irregularidades por vigilante:',{b:1,g:4});grade(['Nome do vigilante','CPF','Item','Irregularidade'],VG.map(r=>[r.nome,r.cpf?fmt(r.cpf):'',r.item,r.irr]),[330,210,80,CW-620])}
+    if((rs.obsc||'').trim())KV('OBSERVAÇÕES DOS ITENS COMPLEMENTARES:',rs.obsc.trim(),{g:6});
+    need(L1*5);y+=6;T('RESULTADO DA VISTORIA:',{b:1,s:FZ+1,g:3});
+    if(rs.tipo=='conf')T('Todos os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e se encontram em CONFORMIDADE com o Plano de Segurança.',{j:1});
+    else if(rs.tipo=='irreg')T('Os itens de segurança obrigatórios (itens 1 a 9) da dependência foram vistoriados e foram CONSTATADAS IRREGULARIDADES, conforme especificado neste relatório, em DESCONFORMIDADE com o Plano de Segurança.',{j:1});
+    else if(rs.tipo=='nao'){T(`NÃO FRANQUEADO o acesso às instalações no prazo de 5 minutos${rs.h1?', após a identificação dos policiais às '+rs.h1:''}${rs.h2?', ou RETARDADO injustificadamente o atendimento após o acesso às instalações às '+rs.h2:''}${rs.h3?', com retirada sem realização da vistoria às '+rs.h3:''}.`,{j:1});if(rs.func)KV('Funcionário que negou ou retardou o acesso/atendimento:',rs.func);if(rs.cftv)KV('O CFTV do estabelecimento registrou a tentativa de fiscalização?',rs.cftv)}
+    else T('Resultado não informado.');
+    if((rs.obsf||'').trim())KV('OBSERVAÇÕES FINAIS:',rs.obsf.trim());
+    if(!pr)T('Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.',{j:1});
+    {const d=new Date();y+=6;T(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d.getDate()).padStart(2,'0')} de ${MES[d.getMonth()]} de ${d.getFullYear()}.`,{g:12})}
+    assinaturas();
+    np();T('ANEXO A – TESTE DO ALARME',{b:1,c:1,s:FZ+1,g:8});AL.forEach(d=>{const v=ansOf(d,S.proc.alarm);if(d.k=='obs'){if(v)KV('Observações:',v)}else KV((d.pl||d.r)+':',v||'—')});
+    if(PI.some(i=>(IT[i.n]||{}).conf=='n')||rs.tipo=='irreg'){np();T('ANEXO B – DADOS DO PLANO DE SEGURANÇA',{b:1,c:1,s:FZ+1,g:4});T('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:FZ-3,it:1,g:8});
+      PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
+        need(L1*4);T(`ITEM ${i.n} – ${i.t.toUpperCase()}${o.conf=='n'?' – NÃO CONFORME':''}`,{b:1,g:2});if(pl)T(pl,{g:3});xs.forEach(([k,v])=>KV(k,v,{i:20}));if(o.conf=='n'&&o.obs)KV('Motivo:',o.obs,{i:20});y+=8});
+      if((S.proc.plano.x||'').trim()){need(L1*3);T('OUTROS DADOS DO PLANO',{b:1,g:2});T(S.proc.plano.x)}}
+    return pe();
+  }
+  { // carro-forte: título à esquerda e data à direita
     const dt='DATA: '+(hd.data||'—');F(1);const dw=x.measureText(dt).width;x.fillText(dt,X0+CW-dw,y);if(hd.hora){F(0);const s='INÍCIO: '+hd.hora;x.fillText(s,X0+CW-x.measureText(s).width,y+L1)}
     T(TIT,{b:1,w:CW-dw-30,g:2});T(REF,{w:CW-dw-30,g:2});
   }
-  const CN=v=>v?fmt(v):'não informado';
-  if(hd.assunto)KV('ASSUNTO:',hd.assunto,{g:1});KV('RAZÃO SOCIAL:',hd.razao||'—',{g:1});
-  if(PCK()){
-    KV('CNPJ:',CN(hd.cnpj),{g:1});
-    if(!veh){if(hd.end)KV('ENDEREÇO:',hd.end,{g:1});if(hd.tipoat)KV('TIPO DE EMPRESA/ATIVIDADE:',hd.tipoat,{g:1});if(hd.omp)KV('OMP Nº:',hd.omp,{g:1})}
-    y+=10;
-    if(veh){const v=P0.veh,lin=a=>{need(L1);a.forEach(([k,val,px])=>{if(!val)return;F(1);x.fillText(k,X0+px,y);const w=x.measureText(k+' ').width;F(0);x.fillText(val,X0+px+w,y)});y+=L1+2};
-      lin([['VEÍCULO - PLACA:',v.placa,0],['CHASSI:',v.chassi,430]]);lin([['MARCA:',v.marca,0],['MODELO:',v.modelo,430],['ANO:',v.ano,900]]);
-      [['opaca','CERTIFICADO DE CONFORMIDADE OPACA Nº:'],['transp','CERTIFICADO DE CONFORMIDADE TRANSP. Nº:'],['ant','CERTIFICADO DE VISTORIA ANTERIOR Nº:']].forEach(([k,l])=>{if(v[k])lin([[l,v[k],0],['VALIDADE:',v[k+'val'],720]])});y+=10}
-    let n=0;
-    FRM().forEach(s=>{const qs=veh?s.q:s.q.filter(q=>P0.ans[q.k]||(P0.jus[q.k]||'').trim());if(!qs.length)return;n++;
-      if(s.note&&!s.table)T(s.note,{s:FZ-3,it:1,g:3});
-      marca(s.t.toUpperCase()+(s.excl&&s.table?' *':''),veh?['SIM','NÃO']:['SIM','NÃO','N/A'],qs.map(q=>{const a=P0.ans[q.k];return {t:(s.table?'':q.id+' ')+q.q,obs:(P0.jus[q.k]||'').trim(),m:{s:0,n:1,na:2}[a],na:veh&&a=='na'?'NÃO SE APLICA':''}}));
-      if(s.note&&s.table){y-=6;T(s.note,{s:FZ-3,g:8})}});
-    if(!n)T('Nenhum item preenchido.');
-    if(!veh)T('N/A: não se aplica.',{s:FZ-4,g:4});
-    KV('OBSERVAÇÕES:',(P0.obsf||'').trim()||'sem observações.',{g:8});
-    need(L1);{F(1);const k='RESULTADO DA VISTORIA:';x.fillText(k,X0,y);const w=x.measureText(k+'   ').width;x.fillText(`( ${P0.res=='apr'?'X':'  '} ) APROVAÇÃO        ( ${P0.res=='rep'?'X':'  '} ) REPROVAÇÃO`,X0+w,y);y+=L1+8}
-    if(!veh){T('NOTIFICAÇÃO',{b:1,g:1});T('No caso de REPROVAÇÃO das instalações físicas da empresa em epígrafe, nos termos especificados acima, poderá o interessado, caso queira, apresentar recurso no prazo de 10 (dez) dias ao Delegado Regional Executivo (DREX) da Superintendência Regional da Polícia Federal. Ressalte-se que o recurso poderá ser instruído com o saneamento das irregularidades apontadas.',{s:FZ-1,g:8})}
-    assinaturas();return pe();
-  }
+  if(hd.assunto)KV('ASSUNTO:',hd.assunto,{g:1});KV('RAZÃO SOCIAL:',hd.razao||'—',{g:1});KV('CNPJ:',hd.cnpj?fmt(hd.cnpj):'não informado',{g:1});y+=10;
+  const v=P0.veh,lin=a=>{need(L1);a.forEach(([k,val,px])=>{if(!val)return;F(1);x.fillText(k,X0+px,y);const w=x.measureText(k+' ').width;F(0);x.fillText(val,X0+px+w,y)});y+=L1+2};
+  lin([['VEÍCULO - PLACA:',v.placa,0],['CHASSI:',v.chassi,430]]);lin([['MARCA:',v.marca,0],['MODELO:',v.modelo,430],['ANO:',v.ano,900]]);
+  [['opaca','CERTIFICADO DE CONFORMIDADE OPACA Nº:'],['transp','CERTIFICADO DE CONFORMIDADE TRANSP. Nº:'],['ant','CERTIFICADO DE VISTORIA ANTERIOR Nº:']].forEach(([k,l])=>{if(v[k])lin([[l,v[k],0],['VALIDADE:',v[k+'val'],720]])});y+=10;
+  FRM().forEach(s=>{marca(s.t.toUpperCase()+(s.excl?' *':''),['SIM','NÃO'],s.q.map(q=>{const a=P0.ans[q.k];return {t:q.q,obs:'',m:{s:0,n:1}[a],na:a=='na'?'NÃO SE APLICA':''}}));if(s.note){y-=6;T(s.note,{s:FZ-3,g:8})}});
+  KV('OBSERVAÇÕES:',(P0.obsf||'').trim()||'sem observações.',{g:8});
+  need(L1);{F(1);const k='RESULTADO DA VISTORIA:';x.fillText(k,X0,y);const w=x.measureText(k+'   ').width;x.fillText(`( ${P0.res=='apr'?'X':'  '} ) APROVAÇÃO        ( ${P0.res=='rep'?'X':'  '} ) REPROVAÇÃO`,X0+w,y);y+=L1+8}
+  assinaturas();return pe();
 }
 
 /* ===== PEDIDOS AO COPILOT ===== */

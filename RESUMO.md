@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.11.0** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v25), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.12.0** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v26), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -31,10 +31,19 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
+## 0.12.0 (29/12/2026)
+- Modelos em papel recebidos: transporte de valores, segurança privada e escola de formação. Serviram só para o layout; os itens do app já seguiam a IN 340/2026.
+- Layout do formulário oficial (procPages, ramo "frm") em todos os relatórios de processos, menos o carro-forte, e nos de instituições financeiras (processo e ofício). Bancos: conteúdo mantido, só o layout mudou.
+- Função item: pergunta, opções ( X ) e justificativa. Função ciente: notificação e dados do representante.
+- Itens conferidos com o texto oficial da IN (arts. 6º, 7º, 19, 20, 21, 41, 78, 80 e 168 a 171). Ajustadas só as referências de artigos nos títulos.
+- Decisão: a blindagem do carro-forte (art. 78, I a IV) é verificada no processo e NÃO entra no relatório de vistoria. Não incluir.
+- Em aberto: em Transporte de Valores, o item 5.1 cita veículos especiais blindados no local de guarda, mas o art. 7º não os cita (o art. 41, IV, d, cita, só para o serviço orgânico). Aguarda decisão do usuário.
+- Leitura (parseProc): sufixo do processo (2025/123456_3), telefone na linha de baixo do endereço e tipo de empresa com a OMP manuscrita sobreposta. Testado com as três fotos reais.
+
 ## 0.11.0 (29/12/2026)
-- Decisão: o layout do carro-forte NÃO vale para as demais fiscalizações. Elas mantêm o layout anterior (em render()), só com o novo cabeçalho e a melhoria na leitura de dados, até chegarem os modelos de cada uma.
+- Decisão: o layout do carro-forte NÃO vale para as demais fiscalizações (ver o layout próprio na 0.12.0).
 - Decisão: somente CPF, sem RG, em telas, leitura, PDFs e pedidos ao Copilot. Exceção: a lista de conferência PLD 1 cita RG porque descreve o cadastro exigido da empresa pela IN 196/2021.
-- Carro-forte: o formulário em papel está desatualizado; vale a redação pela IN 340/2026. Falta conferir os itens com o texto oficial dos arts. 78 e 80 (o site gov.br estava bloqueado no ambiente).
+- Carro-forte: o formulário em papel está desatualizado; vale a redação pela IN 340/2026. Conferido na 0.12.0.
 - Policiais da unidade: CFG.rol (nome, mat, cargo, pad), vai na exportação da configuração. polPad preenche os documentos novos.
 - Fila: cada fiscalização tem S.did; as guardadas ficam no IndexedDB "auto" (versão 2), depósito "d"; a aberta fica no localStorage "draft". Cada anexo tem o campo doc. dbAll traz só os da aberta; dbTodos traz todos.
 - Fiscalização preparada (S.prep): "Iniciar agora" atualiza número, data e hora.
@@ -42,7 +51,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## 0.10.0 (29/12/2026)
 - Finalidade do app: substituir o papel. Não gera processos; a numeração só vincula documentos até a juntada no sistema oficial.
-- (Desde a 0.11.0, só no carro-forte.) Layout compacto: renderProc/procPages em index.html. Testa letras de 21 a 18 px e usa a maior que dá o menor número de páginas. Carro-forte em 1 página.
+- (A tabela em uma página vale só para o carro-forte.) Layout compacto: renderProc/procPages em index.html. Testa letras de 21 a 18 px e usa a maior que dá o menor número de páginas. Carro-forte em 1 página.
 - Cabeçalho das fiscalizações de processos: linhas 1 e 2 e "SUPERINTENDÊNCIA REGIONAL - UF" (função cabec; UF do final da sigla, em UFdoc). Vale também para os anexos e termos de declarações desses processos. As de ofício e a clandestina mantêm as 5 linhas.
 - Copilot: rsPrompt (resumo "QUE,"), ctxDados (dados qualificados), cpAbrir (painel com abrir o Copilot e enviar até 3 arquivos). Resposta entra por "Colar resumo do Copilot" ou "Colar resposta do Copilot".
 - Copilot dentro do app: não feito. Exige registro do app na Microsoft com aprovação do administrador e licença por usuário.
@@ -55,7 +64,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Ler este resumo e os arquivos atuais do repositório antes de alterar.
 - Publicar no ramo main depois de cada alteração.
 - Atualizar este resumo ao final de cada rodada.
-- Próximo passo: aguardar os modelos em papel das demais fiscalizações de processos.
+- Próximo passo: aguardar o retorno do uso em campo.
 
 ## Ideias de melhoria já levantadas (não feitas)
 - Um único pedido ao Copilot com todos os entrevistados, colando a resposta uma vez e distribuindo em cada termo.
