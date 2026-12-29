@@ -15,36 +15,59 @@ code{background:#8883;padding:1px 5px;border-radius:4px}
 </style></head><body><div class="bar"><button onclick="location.href='index.html#menu'">✕ Fechar e voltar ao menu</button></div><main>
 <h1>Manual básico</h1>
 <p>Aplicativo para registrar, no celular, <b>autos de encerramento de atividade clandestina</b> e <b>relatórios de vistoria</b>, gerando PDFs prontos para anexar ao GESP. Funciona sem internet depois de instalado.</p>
+<div class="box"><b>Para que serve:</b> substituir o papel em campo. O aplicativo <b>não abre nem conduz processos</b>. O número que ele gera serve só para vincular os documentos, fotos e gravações da mesma fiscalização, até que sejam incluídos no processo do sistema oficial.</div>
+
+<h2>Roteiro rápido</h2>
+<ol>
+<li><b>Uma vez:</b> instale, preencha a configuração (⚙) e instale o leitor de documentos com Wi-Fi.</li>
+<li><b>Antes de sair:</b> abra o aplicativo com internet, para receber a versão mais nova, e confira a bateria.</li>
+<li><b>No local:</b> escolha o tipo, leia ou escaneie o documento, responda aos itens, fotografe e colha as assinaturas.</li>
+<li><b>Ainda no local, se possível:</b> gere o PDF e envie ou salve os arquivos.</li>
+<li><b>Na unidade:</b> junte os arquivos ao processo no sistema oficial.</li>
+</ol>
 
 <h2>1. Instalação</h2>
-<p><b>Quem hospeda (TI ou unidade):</b> coloque todos os arquivos da pasta em um endereço <b>https</b> (servidor da intranet ou serviço de hospedagem de páginas). Não há banco de dados nem servidor próprio: os dados dos autos ficam só no celular.</p>
-<p><b>Cada usuário, com internet:</b></p>
+<p>Faça com internet, uma vez por aparelho.</p>
+<p><b>Android (Chrome):</b></p>
 <ol>
-<li>No <b>Chrome do Android</b>, abra o endereço do aplicativo.</li>
+<li>Abra o endereço do aplicativo no <b>Chrome</b>.</li>
 <li>Toque nos três pontos (⋮) e em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</li>
-<li>Abra pelo ícone, permita <b>localização, câmera e microfone</b> quando o aparelho pedir.</li>
-<li>Feche o aplicativo, ligue o modo avião e abra de novo para confirmar que abre sem internet.</li>
 </ol>
-<p>iPhone: use o Safari e <i>Compartilhar › Adicionar à Tela de Início</i>. O uso principal foi pensado para Chrome no Android.</p>
+<p><b>iPhone (Safari):</b></p>
+<ol>
+<li>Abra o endereço do aplicativo no <b>Safari</b>.</li>
+<li>Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li>
+</ol>
+<p><b>Nos dois:</b></p>
+<ol>
+<li>Abra sempre <b>pelo ícone</b>. Os dados do ícone e os do navegador podem ficar separados.</li>
+<li>Permita <b>localização, câmera e microfone</b> quando o aparelho pedir.</li>
+<li>Faça a configuração do item 2.</li>
+<li>Feche, ligue o modo avião e abra de novo, para confirmar que funciona sem internet.</li>
+</ol>
+<p><b>Atualização:</b> abra o aplicativo com internet, feche por completo e abra de novo. O número da versão aparece na tela inicial.</p>
 
 <h2>2. Primeira configuração (uma vez por aparelho)</h2>
 <p>Toque em <b>⚙</b> no topo:</p>
-<ul>
-<li><b>Sigla da unidade:</b> aparece após o número dos autos e relatórios (ex.: 20261207103015-DPF/LDA/PR), para identificar a unidade de origem.</li>
-<li><b>Cabeçalho:</b> preencha as linhas 3 (unidade), 4 (endereço) e 5 (contatos) e a cidade. Elas vêm em branco, com Londrina apenas como exemplo; linhas em branco não aparecem no documento. </li>
+<ol>
+<li><b>Cabeçalho:</b> confira as linhas 1 e 2 (a linha 2 traz a sigla do ministério e pode ser alterada) e preencha as linhas 3 (unidade), 4 (endereço) e 5 (contatos). Linhas em branco não aparecem no documento.</li>
+<li><b>Sigla da unidade:</b> termine com a UF, como em DPF/LDA/PR. Ela vai após o número dos documentos e define a UF do cabeçalho das fiscalizações de processos.</li>
+<li><b>Cidade</b> e <b>cargo padrão da equipe</b>.</li>
 <li><b>Emblema:</b> escolha a imagem do brasão na galeria.</li>
-<li><b>Instalar leitor de documentos:</b> com Wi-Fi, baixa cerca de 17 MB e permite ler CNH, RG, cartão CNPJ e os documentos do GESP (foto ou PDF). Quem já tinha instalado deve tocar de novo para acrescentar o leitor de PDF.</li>
-<li><b>Infrações da IN 340/2026:</b> a lista (arts. 178 a 189) já acompanha o aplicativo. Se a norma mudar, importe a nova lista por aqui.</li>
-<li><b>Versão:</b> aparece na tela inicial e na tela ⚙. Toque no número para ver o que mudou. Confira se todos usam a mesma versão.</li>
-<li><b>Exportar configuração:</b> gera um arquivo para levar os mesmos ajustes a outro aparelho (<b>Importar configuração</b>).</li>
-</ul>
+<li><b>Instalar leitor de documentos:</b> com Wi-Fi, cerca de 15 MB. Permite ler CNH, RG, cartão CNPJ e documentos do GESP (foto, escaneado ou PDF).</li>
+<li><b>Transcrição das entrevistas</b> (opcional): escolha entre o Gravador do celular e a transcrição automática. Veja o item 5.</li>
+<li>Toque em <b>Salvar e continuar</b>.</li>
+</ol>
+<p><b>Outros aparelhos da equipe:</b> toque em <b>Exportar configuração</b>, envie o arquivo e, no outro celular, use <b>Importar configuração</b>. O leitor e a transcrição precisam ser instalados em cada aparelho.</p>
+<p><b>Qual cabeçalho sai em cada documento:</b> no auto e nas fiscalizações de ofício saem as cinco linhas da unidade. Nas fiscalizações de processos saem as linhas 1 e 2 e “Superintendência Regional - UF”, como no modelo do GESP.</p>
+<p><b>Infrações da IN 340/2026:</b> a lista (arts. 178 a 189) já acompanha o aplicativo. Se a norma mudar, importe a nova lista em ⚙.</p>
 
 <h2>3. Como usar</h2>
 <p>O botão <b>☰</b> abre o menu. Escolha o tipo e siga as etapas, usando <b>Avançar</b> e <b>Voltar</b> na base da tela. O rascunho é salvo automaticamente.</p>
 <ul>
 <li><b>Atividade clandestina</b>: primeiro item, em destaque.</li>
 <li><b>Fiscalizações de ofício</b>: relatórios de vistoria de Segurança Privada, Monitoramento e Rastreamento, Escola de Formação, Instituição Financeira/Cooperativa de Crédito, Serviço Orgânico e Segurança em Eventos. O número é gerado automaticamente.</li>
-<li><b>Fiscalizações de processos</b>: substituem o relatório de vistoria do GESP; o número é o do processo, sem recusa de assinatura nem infração. Toque em “Ler documento do GESP” (foto ou PDF) para trazer os dados. Modelos: segurança privada (usado também em patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores, monitoramento, serviço orgânico, carro-forte, instituição financeira e cooperativa. O PDF traz só os itens respondidos, o resultado, a notificação e as assinaturas. As perguntas seguem os requisitos de instalações da IN DG/PF nº 340/2026 (arts. 6º, 7º, 19, 41 e 78), com a referência ao artigo em cada item.</li>
+<li><b>Fiscalizações de processos</b>: substituem o relatório de vistoria do GESP; o número é o do processo, sem recusa de assinatura nem infração. Toque em “Ler documento do GESP” (foto ou PDF) para trazer os dados. Modelos: segurança privada (usado também em patrimonial, escolta, segurança pessoal, desarmada/eventos e escolas, estas com os itens do art. 6º), transporte de valores, monitoramento, serviço orgânico, carro-forte, instituição financeira e cooperativa. O PDF segue o formato do modelo oficial, com tabelas SIM/NÃO, e traz os itens respondidos, o resultado, a notificação e as assinaturas. O carro-forte sai normalmente em uma página, e os demais, em até duas; observações longas podem aumentar esse número. As perguntas seguem os requisitos de instalações da IN DG/PF nº 340/2026 (arts. 6º, 7º, 19, 41 e 78), com a referência ao artigo em cada item.</li>
 </ul>
 <p><b>Atividade clandestina</b> (auto de encerramento): dados do fato e GPS › identificados (leia o documento pela câmera) › fatos, provas e entrevistas › anexos › arrecadação › equipe › assinaturas.</p>
 <p><b>Relatório de vistoria</b> (demais tipos):</p>
@@ -66,6 +89,12 @@ code{background:#8883;padding:1px 5px;border-radius:4px}
 <p><b>Instituição financeira e cooperativa</b>: toque em “Ler documento do GESP” para trazer os dados da dependência e do plano de segurança. Depois, marque cada item 1 a 9 como conforme ou não conforme (com o teste do alarme), os itens complementares a a i e o resultado. O Anexo A (teste do alarme) sai sempre; o Anexo B (dados do plano) sai quando há irregularidade.</p>
 
 <p><b>Cidade na data:</b> o documento é datado na cidade da fiscalização. O app usa, nesta ordem, o campo “Cidade da fiscalização” (preenchido também pelo GPS), a cidade lida do endereço e, por último, a cidade padrão da configuração.</p>
+<p><b>Ler ou escanear documentos:</b></p>
+<ul>
+<li><b>Ler documento:</b> fotografa e lê direto. É o mais rápido, com o papel plano e boa luz.</li>
+<li><b>Escanear:</b> depois da foto, arraste os círculos até os cantos do papel e toque em <b>Usar esta página</b>. O aplicativo endireita a folha e tira as sombras. Prefira esta opção com foto inclinada, sombra ou documento de várias páginas.</li>
+<li>Se algum dado principal não for lido, o aviso informa qual. Confira sempre os números.</li>
+</ul>
 <h2>4. Alertas</h2>
 <div class="box">Na última etapa aparece uma caixa vermelha com as <b>pendências</b> (CPF ausente, constatação sem descrição, assinatura faltando etc.). O aplicativo permite gerar mesmo assim, mas confira antes.</div>
 <ul>
@@ -79,18 +108,31 @@ code{background:#8883;padding:1px 5px;border-radius:4px}
 <li>Gravações feitas em outro celular: no celular que grava, use <b>Enviar gravação original</b>; no celular do auto, use <b>Importar gravações de outro celular</b>, selecionando o áudio e o arquivo .txt juntos.</li>
 <li><b>Transcrição automática (opcional):</b> em ⚙ › <b>Transcrição das entrevistas</b>, escolha “Transcrição automática no aparelho”, o pacote (Rápido, cerca de 80 MB, ou Mais preciso, cerca de 250 MB) e toque em <b>Instalar</b>, com Wi-Fi, uma vez por aparelho. Depois funciona sem internet: ao parar a gravação, a transcrição começa sozinha e o andamento aparece no cartão da gravação. O texto gerado não pode ser editado e sai no PDF de anexos com a data, o pacote usado e o hash do texto.</li>
 <li><b>Gravador do celular:</b> continua disponível, também como alternativa se a transcrição automática falhar. Use <b>Enviar para o gravador</b>, copie a transcrição no Gravador e toque em <b>Colar do Gravador</b>. Esse campo é separado do automático e só aceita colar, não digitar.</li>
+<li><b>Resumo pelo Copilot:</b> no cartão da gravação ou da pessoa entrevistada, toque em <b>Pedir resumo ao Copilot (QUE, …)</b>. O pedido é copiado com as instruções, a transcrição e os dados já qualificados, que ajudam a corrigir nomes e números. Toque em <b>Abrir o Copilot</b>, cole, copie a resposta e volte em <b>Colar resumo do Copilot</b>. Preencha as pessoas <b>antes</b> de pedir o resumo.</li>
+<li><b>Anexos para o Copilot:</b> na mesma tela, abra “Enviar também arquivos” e marque até 3. Se o Copilot recusar o texto por tamanho, marque o pedido em arquivo .txt.</li>
+<li>Use o Copilot com a <b>conta institucional</b>, porque o pedido leva dados pessoais. Procure por <b>[conferir]</b> e <b>[inaudível]</b> no texto e compare com a gravação.</li>
 <li>Para o termo, o pedido ao Copilot usa a transcrição do Gravador, se tiver sido colada; senão, a automática.</li>
 <li>Os PDFs têm no máximo 1,5 MB. Havendo muitas fotos, os anexos são divididos em partes.</li>
 </ul>
 
 <h2>6. Assinaturas</h2>
 <ul>
-<li><b>Na tela:</b> cada pessoa assina com o dedo, e a mesma assinatura vale como rubrica em todas as páginas.</li>
+<li><b>Na tela:</b> cada pessoa assina com o dedo, e a mesma assinatura vale como rubrica. Nos relatórios de processo com uma só página, não há rubrica.</li>
+<li><b>Tela cheia:</b> toque em <b>⛶ Tela cheia (horizontal)</b> e vire o celular de lado. O quadro já aparece deitado, mesmo com a rotação de tela travada. Assine e toque em <b>Confirmar</b>.</li>
 <li><b>Gov.br:</b> marque “Assinar com Gov.br”. O PDF sai sem assinaturas e cada pessoa assina no Assinador Gov.br (conta nível prata ou ouro, com internet).</li>
 <li><b>Recusa</b> (só nas fiscalizações de ofício): marque “Recusou-se a assinar” na pessoa e “Houve recusa de assinatura” para incluir duas testemunhas.</li>
 </ul>
 
-<h2>7. Cuidados</h2>
+<h2>7. Se algo não funcionar</h2>
+<ul>
+<li><b>Leitor indisponível:</b> em ⚙, toque em “Instalar leitor de documentos”, com internet.</li>
+<li><b>“Feche o app por completo”:</b> feche, abra de novo pelo ícone e repita a instalação.</li>
+<li><b>Câmera, microfone ou GPS bloqueados:</b> libere a permissão nos ajustes do celular, para o aplicativo ou o navegador.</li>
+<li><b>Botão de colar não funciona:</b> copie o texto de novo e permita o acesso à área de transferência.</li>
+<li><b>Cabeçalho sem UF:</b> confira se a sigla da unidade termina com a UF.</li>
+</ul>
+
+<h2>8. Cuidados</h2>
 <p>A <b>infração é opcional</b> e fica na etapa final: escolha na lista se tiver certeza, ou deixe em branco e faça o enquadramento ao abrir o ACI.</p>
 <ul>
 <li>Depois de gerar, <b>envie ou salve os arquivos logo</b>. Se os dados do navegador forem apagados ou o aparelho trocado, o rascunho e os anexos ainda não enviados se perdem.</li>

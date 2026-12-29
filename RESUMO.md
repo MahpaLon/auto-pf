@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.9.10** (28/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v23), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.10.0** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v24), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -31,6 +31,17 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
+## 0.10.0 (29/12/2026)
+- Finalidade do app: substituir o papel. Não gera processos; a numeração só vincula documentos até a juntada no sistema oficial.
+- Relatórios de processo e de instituição financeira: renderProc/procPages em index.html. Testa letras de 21 a 18 px e usa a maior que dá o menor número de páginas. Carro-forte em 1 página; demais em até 2 nos testes.
+- Cabeçalho das fiscalizações de processos: linhas 1 e 2 e "SUPERINTENDÊNCIA REGIONAL - UF" (função cabec; UF do final da sigla, em UFdoc). Vale também para os anexos e termos de declarações desses processos. As de ofício e a clandestina mantêm as 5 linhas.
+- Copilot: rsPrompt (resumo "QUE,"), ctxDados (dados qualificados), cpAbrir (painel com abrir o Copilot e enviar até 3 arquivos). Resposta entra por "Colar resumo do Copilot" ou "Colar resposta do Copilot".
+- Copilot dentro do app: não feito. Exige registro do app na Microsoft com aprovação do administrador e licença por usuário.
+- Assinatura em tela cheia (sgAbrir): o quadro é desenhado deitado, sem depender da rotação do aparelho.
+- Escanear documento (scStart): cantos ajustáveis, correção de perspectiva e limpeza de sombras (limparFoto), sem biblioteca externa.
+- CNPJ não lido em foto: o leitor perdia a pontuação. acharCnpj tolera isso e só aceita com dígito verificador correto.
+- Manual reescrito nas partes de instalação, configuração e uso.
+
 ## Forma de trabalho
 - Ler este resumo e os arquivos atuais do repositório antes de alterar.
 - Publicar no ramo main depois de cada alteração.
@@ -39,4 +50,3 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Ideias de melhoria já levantadas (não feitas)
 - Um único pedido ao Copilot com todos os entrevistados, colando a resposta uma vez e distribuindo em cada termo.
-- Botão de colar com um toque também no campo "Texto do termo" (resposta do Copilot).
