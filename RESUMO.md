@@ -4,7 +4,7 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 
 ## Onde está o app
 - Repositório: github.com/MahpaLon/auto-pf (ramo main), publicado pelo GitHub Pages.
-- Versão atual: **0.14.0** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v30), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
+- Versão atual: **0.14.1** (29/12/2026). Arquivos: index.html, sw.js (cache auto-pf-v31), manual.html, transcricao-worker.js, infracoes.json, manifest.json e ícones.
 - **Importante:** antes de pedir qualquer melhoria, baixe do GitHub o index.html, o sw.js e o manual.html atuais (ou envie o link do repositório). Se partir de uma cópia anterior à 0.9.9, a transcrição automática é apagada.
 
 ## O que foi feito (0.9.9 e 0.9.10)
@@ -31,8 +31,12 @@ Resumo para continuar o trabalho em outra conversa com o Claude.
 - Removida a página de teste antiga (teste-transcricao.html e teste-transcricao-worker.js). O app não mudou: continua na 0.9.10.
 - Este resumo passou a ficar no repositório (RESUMO.md).
 
+## 0.14.1 (29/12/2026)
+- Bancos: o que o relatório antigo do GESP traz fora da IN 340 (porta com detector de metais, cabine) não é lido nem mostrado, nem para consulta.
+- Teste do alarme: manter o texto "Acionamento do alarme pelo vigilante" (decisão do usuário; importa para eventuais ACIs).
+
 ## 0.14.0 (29/12/2026)
-- Bancos: não há mais anexo de texto. Cada item traz "Previsto no plano de segurança", "Verificado na vistoria" e o resultado, como no relatório do GESP. Os itens seguem só a IN 340: o que o relatório antigo do GESP traz fora deles (detector de metais, cabine) aparece na tela para consulta e não sai no relatório. Até 6 páginas é aceitável.
+- Bancos: não há mais anexo de texto. Cada item traz "Previsto no plano de segurança", "Verificado na vistoria" e o resultado, como no relatório do GESP. Os itens seguem só a IN 340. Até 6 páginas é aceitável.
 - Seções I (obrigatórios) e II (produtos controlados). Itens a e b citam armas e munições; o item a mostra as quantidades. Item f (AMPO) aceita "Não se aplica".
 - Portaria nº 11/2022-CGCSP/DIREX/PF (alterada pela nº 13/2022) segue válida no que não contraria a IN 340: teste do alarme (arts. 9º e 10, §§ 1º e 2º) e 5 minutos para acesso (art. 7º), citados no relatório.
 - Leitura do GESP por foto: ignora os campos em branco de cada item, o ruído das bordas e a seção "Informações Complementares".

@@ -199,8 +199,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.14.0',VDATA='29/12/2026';
+const VERSAO='0.14.1',VDATA='29/12/2026';
 const NOVIDADES=[
+ ['0.14.1','Instituições financeiras: itens que não constam da IN 340 (porta com detector de metais, cabine etc.) não são mais lidos nem mostrados.'],
  ['0.14.0','Instituições financeiras: dados do plano de segurança e verificações dentro de cada item, sem anexo; seções I e II; itens a e b dizem a que se referem (armas e munições); “Não se aplica” no item f (AMPO); citação da Portaria nº 11/2022 no teste do alarme; leitura do relatório do GESP por foto mais limpa.'],
  ['0.13.0','Instituições financeiras: teste do alarme e conferência das câmeras (CFTV) dentro dos próprios itens 4 e 6, sem o Anexo A; citação dos artigos da IN 340/2026 em cada item; Anexo B passou a se chamar Anexo – Empresa de Segurança.'],
  ['0.12.2','Transporte de Valores: retirada a menção a veículos especiais blindados do item 5.1 (local de guarda), conforme o art. 7º da IN 340/2026.'],
@@ -1388,7 +1389,7 @@ function itemCard(it,grp){
   <div style="display:flex;gap:8px"><button class="sec" data-eaf="${key}|cam" style="flex:1">📷 Foto</button><button class="sec" data-eaf="${key}|fil" style="flex:1">📎 Arquivo</button></div></fieldset>`;
 }
 async function renderPB(){const el=$('pbl');if(!el)return;ANX=await dbAll();
-  el.innerHTML=(S.proc.plano.x?`<details><summary class="note">Outros dados lidos do documento, fora dos itens da IN 340 (só para consulta; não saem no relatório)</summary><textarea rows="5" data-k="proc.plano.x">${esc(S.proc.plano.x)}</textarea></details>`:'')+PI.map(i=>itemCard(i,'itens')).join('')}
+  delete S.proc.plano.x;el.innerHTML=PI.map(i=>itemCard(i,'itens')).join('')}
 async function renderPC(){const el=$('pcl');if(!el)return;ANX=await dbAll();const v=S.proc.vig;
   el.innerHTML=PC.map(i=>itemCard(i,'comp')).join('')+`<fieldset><legend>Irregularidades por vigilante</legend><p class="note">Em vez de repetir o vigilante em cada item, liste aqui os itens não cumpridos.</p>${v.map((r,j)=>`<label>Nome do vigilante<input data-k="proc.vig.${j}.nome" value="${esc(r.nome)}"></label><label>CPF<input inputmode="numeric" data-k="proc.vig.${j}.cpf" data-doc value="${esc(r.cpf)}"><span class="v">${r.cpf?vdoc(r.cpf):''}</span></label><label>Item<select data-k="proc.vig.${j}.item"><option value="">—</option>${PC.map(i=>`<option value="${i.n}" ${r.item==i.n?'selected':''}>${i.n.toUpperCase()} – ${esc(i.t)}</option>`).join('')}</select></label><label>Irregularidade<input data-k="proc.vig.${j}.irr" value="${esc(r.irr)}"></label><button class="del" data-pvdel="${j}">Remover vigilante</button>`).join('<hr>')}<button class="sec" data-pvadd="1" style="width:100%">+ Adicionar vigilante</button></fieldset><label>Observações gerais dos itens complementares<textarea rows="4" data-k="proc.res.obsc">${esc(S.proc.res.obsc||'')}</textarea></label>`+ifEntHTML()}
 function renderPR(){
@@ -1428,7 +1429,7 @@ function parseProc(t){
     // tira riscos e letras soltas que a leitura de foto cria nas bordas da folha
     const l=l0.replace(/^(?:[^\wÀ-ÿ(]+|[B-DF-HJ-NP-TV-ZÀb-df-hj-np-tv-zàé]{1,2}\s+(?=[A-ZÀ-Ú|]))+/,'').replace(/CNP[\]\)|]/g,'CNPJ').replace(/(\?\s*(?:SIM|N[ÃA]O))\s.*$/,'$1').replace(/[\s|\]\[_\-]+$/,'');
     const m=l.match(/^(\d{1,2})\s*-\s*(.+)$/);
-    if(m&&m[2].length<70){const T=m[2].toUpperCase();if(/RESULTADO|COMPLEMENTARES/.test(T)){cur=null;continue}const it=PI.find(i=>i.kw.test(T));cur=it?it.n:'x';buf[cur]=buf[cur]||[];if(cur=='x')buf.x.push('— '+m[2]);continue}
+    if(m&&m[2].length<70){const T=m[2].toUpperCase();if(/RESULTADO|COMPLEMENTARES/.test(T)){cur=null;continue}const it=PI.find(i=>i.kw.test(T));cur=it?it.n:null;if(cur)buf[cur]=buf[cur]||[];continue}
     // daqui até o próximo item só há campos em branco para preencher à mão
     if(/^(Itens verificados|Justificativa|Teste do Alarme)/i.test(l)){cur=null;continue}
     if(!cur||SKIP.test(l)||l.length<5)continue;
@@ -1461,7 +1462,7 @@ async function procImport(files){
   [['proc','processo'],['assunto','assunto'],['razao','razão social'],['cnpj','CNPJ'],['ag','agência'],['tipoif','tipo de instituição'],['end','endereço'],['tipoat','tipo de empresa/atividade'],['dtreq','data do requerimento']].forEach(([k,n])=>{if(d[k]){h[k]=d[k];got.push(n)}});
   Object.entries(d.plano).forEach(([k,v])=>{S.proc.plano[k]=v});
   if(PCK()&&MOD().form=='veh'){const nv=Object.keys(d.veh).length;Object.assign(S.pk.veh,d.veh);if(nv)got.push('dados do veículo')}
-  const np=Object.keys(d.plano).filter(k=>k!='x').length;
+  const np=Object.keys(d.plano).length;
   save();renderPA();setNum();
   alert(got.length?`Lido: ${got.join(', ')}.${PCK()?'':` dados do plano em ${np} item(ns).`}${[['proc','processo'],['razao','razão social'],['cnpj','CNPJ']].some(([k])=>!d[k])?'\n\n⚠ NÃO lido: '+[['proc','processo'],['razao','razão social'],['cnpj','CNPJ']].filter(([k])=>!d[k]).map(z=>z[1]).join(', ')+'. Digite ou escaneie de novo.':''}\n\nConfira antes de seguir.`:'Não identifiquei os dados. Tente com mais luz ou digite manualmente.');
 }
