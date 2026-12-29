@@ -199,8 +199,9 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.12.2',VDATA='29/12/2026';
+const VERSAO='0.13.0',VDATA='29/12/2026';
 const NOVIDADES=[
+ ['0.13.0','Instituições financeiras: teste do alarme e conferência das câmeras (CFTV) dentro dos próprios itens 4 e 6, sem o Anexo A; citação dos artigos da IN 340/2026 em cada item; Anexo B passou a se chamar Anexo – Empresa de Segurança.'],
  ['0.12.2','Transporte de Valores: retirada a menção a veículos especiais blindados do item 5.1 (local de guarda), conforme o art. 7º da IN 340/2026.'],
  ['0.12.1','Fiscalizações de processos: o nome dos arquivos usa somente o número original do processo, nunca o gerado pelo aplicativo.'],
  ['0.12.0','Relatórios de processos e de instituições financeiras no formato do formulário oficial: identificação em todas as páginas, opções ( X ) SIM ( ) NÃO, justificativa em cada item, notificação e ciente. Itens conferidos com a IN 340/2026. Melhor leitura do número do processo, telefone e tipo de empresa.'],
@@ -1338,6 +1339,9 @@ const PC=[
  {n:'i',t:'Porte da Carteira Nacional de Vigilante (CNV)',x:[SN('i','Todos os vigilantes estavam portando a CNV?')]}];
 const HF=[['proc','REF. PROC. (número do processo no GESP)'],['assunto','Assunto'],['razao','Razão social'],['cnpj','CNPJ'],['ag','Nº da agência / posto de atendimento'],['tipoif','Tipo de instituição'],['end','Endereço'],['dtreq','Data do requerimento'],['resp','Responsável pela dependência'],['omp','OMP nº'],['data','Data da vistoria'],['hora','Horário de início']];
 const RESOP=[['conf','Todos os itens obrigatórios (1 a 9) vistoriados e em CONFORMIDADE com o Plano de Segurança'],['irreg','Itens obrigatórios (1 a 9) vistoriados com IRREGULARIDADES constatadas, em DESCONFORMIDADE com o Plano de Segurança'],['nao','NÃO FRANQUEADO o acesso às instalações (ou atendimento retardado)']];
+// Base legal de cada item (IN DG/PF nº 340/2026), citada na tela e no relatório
+const IFART={1:'art. 146',2:'art. 145, I e § 4º',3:'art. 145, II e §§ 1º, I, 2º, I, 3º e 6º, e art. 150',4:'art. 145, III',5:'art. 145, IV',6:'art. 145, §§ 1º, II, e 2º, II, e art. 147',7:'art. 145, V',8:'art. 145, VI',9:'art. 149',
+ a:'arts. 59 e 173, IV',b:'art. 173, III',c:'art. 145, §§ 1º, I, e 2º, I',d:'art. 173, V',e:'arts. 111, § 2º, e 173, I',f:'art. 56, parágrafo único',g:'arts. 8º e 173, II',h:'art. 8º, §§ 1º e 4º',i:'arts. 126, I, e 173, I'};
 const CONFL={c:'CONFORME',n:'NÃO CONFORME',na:'NÃO SE APLICA'};
 let RECID='';
 
@@ -1373,10 +1377,10 @@ function itemCard(it,grp){
   const pl=grp=='itens'?(S.proc.plano[it.n]||''):'',an=ANX.map((a,k)=>[a,k]).filter(([a])=>a.ref==key),N=grp=='itens'?it.n:it.n.toUpperCase();
   const op=[['c','Conforme'],['n','Não conforme']].concat(it.na?[['na','Não se aplica']]:[]);
   return `<fieldset id="card-${key}"><legend>Item ${N} – ${esc(it.t)}${o.conf?` · ${o.conf=='c'?'✓':o.conf=='n'?'✗':'—'}`:''}</legend>
-  ${it.dica?`<p class="note">${esc(it.dica)}</p>`:''}
+  <p class="note">${IFART[it.n].replace(/^a/,"A")} da IN DG/PF nº 340/2026.${it.dica?' '+esc(it.dica):''}</p>
   ${grp=='itens'?`<details ${pl?'open':''}><summary class="note">Dados do plano de segurança${pl?'':' (opcional)'}</summary><textarea rows="4" data-k="proc.plano.${it.n}" placeholder="Dados do plano para este item">${esc(pl)}</textarea></details>`:''}
   ${(it.x||[]).map(d=>fld(`${b}.x.${d.k}`,d,x[d.k],x)).join('')}
-  ${it.alarm?`<div class="fq"><div class="ql"><b>Teste do alarme (Anexo A) – obrigatório</b></div>${AL.map(d=>fld('proc.alarm.'+d.k,d,S.proc.alarm[d.k],S.proc.alarm)).join('')}</div>`:''}
+  ${it.alarm?`<div class="fq"><div class="ql"><b>Teste do alarme – obrigatório</b></div>${AL.map(d=>fld('proc.alarm.'+d.k,d,S.proc.alarm[d.k],S.proc.alarm)).join('')}</div>`:''}
   <div class="fq"><div class="ql"><b>Resultado do item</b></div><div class="chips">${op.map(([v,t])=>`<label class="chip"><input type="radio" name="${b}.conf" data-k="${b}.conf" value="${v}" ${o.conf==v?'checked':''}>${t}</label>`).join('')}</div></div>
   ${o.conf=='n'?`<label>${grp=='itens'?'Motivo da não conformidade / observações':'Irregularidade constatada (detalhes para a notificação ou ACI)'}<textarea rows="3" data-k="${b}.obs">${esc(o.obs||'')}</textarea></label>`:''}
   ${an.map(([a,k])=>`<p class="note">Anexo ${k+1} – ${esc(a.name)}</p>`).join('')}
@@ -1400,7 +1404,7 @@ function renderPR(){
   <label>CPF (obrigatório)<input inputmode="numeric" data-k="ident.${ri}.doc" data-doc value="${esc(rp.doc||'')}"><span class="v ${vdoc(rp.doc||'').startsWith('⚠')?'w':''}">${vdoc(rp.doc||'')}</span></label>
   <label>Cargo / função<input data-k="ident.${ri}.cargo" value="${esc(rp.cargo||'')}"></label>
   ${MOD().proc?'':`<div class="chips" style="margin-top:8px"><label class="chip"><input type="checkbox" data-k="ident.${ri}.recusou" ${rp.recusou?'checked':''}>Recusou-se a assinar</label></div>`}</fieldset>
-  <details class="note"><summary><b>Orientações para instruir o processo</b></summary><ol style="padding-left:20px"><li>Conformidade de todos os itens 1 a 9: anexar este relatório e o Anexo A.</li><li>Irregularidade da instituição: anexar o relatório com as ocorrências, os Anexos A e B (gerados automaticamente) e as fotografias.</li><li>Irregularidade da empresa de segurança: elaborar notificação ou ACI à parte, com o detalhamento e as fotografias, sem anexar este relatório.</li></ol></details>`;
+  <details class="note"><summary><b>Orientações para instruir o processo</b></summary><ol style="padding-left:20px"><li>Conformidade de todos os itens 1 a 9: anexar este relatório (o teste do alarme e a conferência das câmeras já constam nos itens 4 e 6).</li><li>Irregularidade da instituição: anexar o relatório com as ocorrências, que já traz o Anexo – Empresa de Segurança, e as fotografias.</li><li>Irregularidade da empresa de segurança: elaborar notificação ou ACI à parte, com o detalhamento e as fotografias, sem anexar este relatório.</li></ol></details>`;
 }
 function parseProc(t){
   t=t.replace(/[—–]/g,'-');
@@ -1466,7 +1470,7 @@ function pendP(){
   if(!h.modo)add('Informe a modalidade (presencial ou remota).');
   if(S.proc.res.tipo!='nao'){
     PI.forEach(i=>{const o=S.proc.itens[i.n]||{};if(!o.conf)add(`Item ${i.n} (${i.t}): marque o resultado.`,1);else if(o.conf=='n'&&!(o.obs||'').trim())add(`Item ${i.n}: descreva o motivo da não conformidade.`,1)});
-    if(!S.proc.alarm.d)add('Teste do alarme (Anexo A): informe o resultado.',1);
+    if(!S.proc.alarm.d)add('Teste do alarme (item 4): informe o resultado.',1);
     PC.forEach(i=>{const o=S.proc.comp[i.n]||{};if(!o.conf)add(`Item ${i.n.toUpperCase()} (${i.t}): marque o resultado.`);else if(o.conf=='n'&&!(o.obs||'').trim())add(`Item ${i.n.toUpperCase()}: descreva a irregularidade.`)});
   }
   if(!S.proc.res.tipo)add('Informe o resultado da vistoria.',1);
@@ -1971,8 +1975,9 @@ async function procPages(FZ,K){
   function T(t,o={}){const s=o.s||FZ,lh=Math.round(s*1.32),w=o.w||CW-(o.i||0);F(o.b,s,o.it);wrap(t,w).forEach((l,k,A)=>{need(lh);F(o.b,s,o.it);const ws=l.split(' ');if(o.c)ctr(l,X0,CW,y,o.b,s);else if(o.j&&k<A.length-1&&ws.length>1){const e=(w-ws.reduce((a,c)=>a+x.measureText(c).width,0))/(ws.length-1);let cx=X0+(o.i||0);ws.forEach(c=>{x.fillText(c,cx,y);cx+=x.measureText(c).width+e})}else x.fillText(l,X0+(o.i||0),y);y+=lh});y+=o.g??3}
   // Marcação do formulário: "( X ) SIM   (   ) NÃO"
   function ops(L,sel,px=0){L.forEach(([k,t])=>{F(0);x.fillText('(',X0+px,y);x.fillText(')',X0+px+26,y);if(k==sel)ctr('X',X0+px+4,24,y,1,FZ);F(k==sel,FZ);x.fillText(t,X0+px+40,y);px+=40+x.measureText(t).width+32});F(0);return px}
-  function item(t,L,sel,obs,sub,tit){F(0);const nl=wrap(t,CW).length,ns=sub?sub.reduce((a,c)=>{F(0,FZ-2);return a+wrap(c,CW-24).length},0):0;need((tit?L1*2:0)+(nl+1)*L1+Math.min(ns,8)*L1+(obs?L1:0));
-    if(tit){y+=6;T(tit,{b:1,g:3})}T(t,{g:1,j:1});if(sub)sub.forEach(c=>T('• '+c,{s:FZ-2,i:24,g:1}));need(L1);const px=ops(L,sel),J='Justificativa/Observação: ';if(!obs)x.fillText(J+'—',X0+Math.max(px,CW*.6),y);y+=L1;if(obs)T(J+obs,{g:0,j:1});y+=8}
+  function item(t,L,sel,obs,sub,tit,quad){F(0);const nl=wrap(t,CW).length,ns=sub?sub.reduce((a,c)=>{F(0,FZ-2);return a+wrap(c,CW-24).length},0):0;need((tit?L1*2:0)+(nl+1)*L1+Math.min(ns,8)*L1+(obs?L1:0));
+    if(tit){y+=6;T(tit,{b:1,g:3})}T(t,{g:1,j:1});if(sub)sub.forEach(c=>T('• '+c,{s:FZ-2,i:24,g:1}));if(quad){const s=FZ-2,lh=Math.round(s*1.32),c1=Math.round((CW-24)*.56),cs=[c1,CW-24-c1];for(let k=0;k<quad.length;k+=2){F(0,s);const P=quad.slice(k,k+2).map(([q,v],j)=>{F(v=='NÃO',s);return [wrap(q+': '+v,cs[j]-16),v]}),h=Math.max(...P.map(z=>z[0].length))*lh;need(h+(k+2>=quad.length?L1:0));P.forEach(([ls,v],j)=>{F(v=='NÃO',s);ls.forEach((l,n)=>x.fillText(l,X0+24+j*c1,y+n*lh))});y+=h}y+=2}
+    need(L1);const px=ops(L,sel),J='Justificativa/Observação: ';if(!obs)x.fillText(J+'—',X0+Math.max(px,CW*.6),y);y+=L1;if(obs)T(J+obs,{g:0,j:1});y+=8}
   // "Rótulo: valor", com quebra alinhada à esquerda
   function KV(k,v,o={}){const i=o.i||0;F(1);const kw=x.measureText(k+' ').width;if(kw>(CW-i)*.55){T(k,{b:1,i,g:0});T(v,{i:i+14});return}F(0);wrap(v,CW-i-kw).forEach((l,j)=>{need(L1);if(!j){F(1);x.fillText(k,X0+i,y)}F(0);x.fillText(l,X0+i+kw,y);y+=L1});y+=o.g??3}
   function Hd(t){need(L1*4);y+=8;T(t,{b:1,s:FZ+1,g:4})}
@@ -2049,11 +2054,14 @@ async function procPages(FZ,K){
     const anx=r=>{const a=pr?[]:AN.map((a,i)=>a.ref==r?i+1:0).filter(Boolean);return a.length?'(anexos '+a.join(', ')+')':''},op=(i,o)=>i.na||o.conf=='na'?O.concat([['na','NÃO SE APLICA']]):O;
     L('ENDEREÇO:',hd.end||'—');L('TIPO DE INSTITUIÇÃO:',hd.tipoif);L('DATA DO REQUERIMENTO:',hd.dtreq);L('RESPONSÁVEL PELA DEPENDÊNCIA:',hd.resp);L('OMP Nº:',hd.omp);L('DATA DA VISTORIA:',vis);L('MODALIDADE:',hd.modo);
     y+=8;T('CONSTATAÇÕES',{b:1,c:1,s:FZ+3,g:4});
-    T('1 – ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS (ITENS 1 A 9):',{b:1,g:1});T('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:FZ-3,it:1,g:6});
-    PI.forEach(i=>{const o=IT[i.n]||{};item(`Item ${i.n} – ${i.t}${i.alarm&&S.proc.alarm.d?' (teste: '+S.proc.alarm.d.replace(/ \(.*$/,'')+')':''}`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?o.obs||'':'',o.conf=='n'?anx('i'+i.n):''].filter(Boolean).join(' '))});
-    need(L1*6);y+=6;T('2 – FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS:',{b:1,g:1});T('Não influenciam na aprovação ou reprovação do Plano de Segurança.',{s:FZ-3,it:1,g:6});
+    T('1 – ELEMENTOS DE SEGURANÇA OBRIGATÓRIOS – ARTS. 145 A 150 DA IN DG/PF Nº 340/2026:',{b:1,g:1});T('A alteração ou retirada depende de aprovação da Polícia Federal. Conformidade verificada com base no Plano de Segurança.',{s:FZ-3,it:1,g:6});
+    // teste do alarme e quesitos das câmeras ficam dentro dos próprios itens
+    const alarme=()=>{const al=S.proc.alarm,g=ks=>AL.filter(d=>ks.includes(d.k)).map(d=>(d.pl||d.r)+': '+(ansOf(d,al)||'—')).join('; ').replace(/\.?$/,'.');if(!AL.some(d=>ansOf(d,al)))return ['Teste do alarme não registrado.'];return [g(['a1','a2','a3','a4']),g(['b1']),g(['c1','c2','c3']),g(['d'])].concat(ansOf(AL.find(d=>d.k=='obs'),al)?[g(['obs'])]:[])};
+    const cftv=(i,o)=>{const Q=i.x.map(d=>[d.r.replace(/\?$/,''),ansOf(d,o.x)]);return Q.some(z=>z[1])?Q.map(([q,v])=>[q,v||'—']):null};
+    PI.forEach(i=>{const o=IT[i.n]||{};item(`Item ${i.n} – ${i.t} (${IFART[i.n]})`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?o.obs||'':'',o.conf=='n'?anx('i'+i.n):''].filter(Boolean).join(' '),i.alarm?alarme():null,'',i.n=='6'?cftv(i,o):null)});
+    need(L1*6);y+=6;T('2 – FISCALIZAÇÃO DE PRODUTOS CONTROLADOS E OUTROS ITENS – ART. 173 DA IN DG/PF Nº 340/2026:',{b:1,g:1});T('Não influenciam na aprovação ou reprovação do Plano de Segurança.',{s:FZ-3,it:1,g:6});
     PC.forEach(i=>{const o=CP[i.n]||{},det=o.conf=='n'?(i.x||[]).map(d=>{const v=ansOf(d,o.x);return v&&!(d.t=='sn'&&v=='SIM')?(d.t=='check'||d.t=='long'?'':d.r+' ')+v:''}).filter(Boolean).join('; '):'';
-      item(`Item ${i.n} – ${i.t}`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?[o.obs,det].filter(Boolean).join(' – '):'',o.conf=='n'?anx('c'+i.n):''].filter(Boolean).join(' '))});
+      item(`Item ${i.n} – ${i.t} (${IFART[i.n]})`,op(i,o),o.conf,[o.conf?'':'não verificado',o.conf=='n'?[o.obs,det].filter(Boolean).join(' – '):'',o.conf=='n'?anx('c'+i.n):''].filter(Boolean).join(' '))});
     const VG=S.proc.vig.filter(r=>r.nome.trim()||r.irr.trim());
     if(VG.length){need(L1*4);T('Irregularidades por vigilante:',{b:1,g:4});grade(['Nome do vigilante','CPF','Item','Irregularidade'],VG.map(r=>[r.nome,r.cpf?fmt(r.cpf):'',r.item,r.irr]),[330,210,80,CW-620])}
     if((rs.obsc||'').trim())KV('OBSERVAÇÕES DOS ITENS COMPLEMENTARES:',rs.obsc.trim(),{g:6});
@@ -2066,9 +2074,8 @@ async function procPages(FZ,K){
     if(!pr)T('Caso não haja conexão com a internet no momento da lavratura deste relatório, a instituição receberá o relatório e seus anexos, em formato digital, na primeira oportunidade em que houver conexão disponível, ressalvado que tomou ciência integral de todo o material no ato da vistoria.',{j:1});
     {const d=new Date();y+=6;T(`${cidadeDoc()?cidadeDoc()+', ':''}${String(d.getDate()).padStart(2,'0')} de ${MES[d.getMonth()]} de ${d.getFullYear()}.`,{g:12})}
     assinaturas();
-    np();T('ANEXO A – TESTE DO ALARME',{b:1,c:1,s:FZ+1,g:8});AL.forEach(d=>{const v=ansOf(d,S.proc.alarm);if(d.k=='obs'){if(v)KV('Observações:',v)}else KV((d.pl||d.r)+':',v||'—')});
-    if(PI.some(i=>(IT[i.n]||{}).conf=='n')||rs.tipo=='irreg'){np();T('ANEXO B – DADOS DO PLANO DE SEGURANÇA',{b:1,c:1,s:FZ+1,g:4});T('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:FZ-3,it:1,g:8});
-      PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
+    if(PI.some(i=>(IT[i.n]||{}).conf=='n')||rs.tipo=='irreg'){np();T('ANEXO – EMPRESA DE SEGURANÇA',{b:1,c:1,s:FZ+1,g:4});T('Dados do plano de segurança e verificações em campo. Itens não conformes destacados.',{s:FZ-3,it:1,g:8});
+      PI.forEach(i=>{const o=IT[i.n]||{},pl=(S.proc.plano[i.n]||'').trim(),xs=i.n=='6'?[]:(i.x||[]).map(d=>[d.r,ansOf(d,o.x)]).filter(z=>z[1]);if(!pl&&!xs.length&&o.conf!='n')return;
         need(L1*4);T(`ITEM ${i.n} – ${i.t.toUpperCase()}${o.conf=='n'?' – NÃO CONFORME':''}`,{b:1,g:2});if(pl)T(pl,{g:3});xs.forEach(([k,v])=>KV(k,v,{i:20}));if(o.conf=='n'&&o.obs)KV('Motivo:',o.obs,{i:20});y+=8});
       if((S.proc.plano.x||'').trim()){need(L1*3);T('OUTROS DADOS DO PLANO',{b:1,g:2});T(S.proc.plano.x)}}
     return pe();
