@@ -199,20 +199,44 @@ button.vlink{background:none;border:0;color:var(--ac2);min-height:0;padding:0;fo
 <script>
 const $=id=>document.getElementById(id);
 const SUGEST_URL='https://forms.cloud.microsoft/r/t5yAW0NCRd';
-const VERSAO='0.14.3',VDATA='29/12/2026';
-// Só mudanças significativas, uma frase curta por versão principal; ajustes pequenos ficam no RESUMO.md
+const VERSAO='0.14.4',VDATA='30/12/2026';
+// Todas as versões, cada uma com uma frase curta dizendo só o que mudou; detalhes no RESUMO.md
 const NOVIDADES=[
- ['0.14','Bancos: plano de segurança, verificação e resultado em cada item, sem anexos de texto.'],
- ['0.12','Relatórios de processos e de bancos no formato do formulário oficial.'],
- ['0.11','Fila de fiscalizações, backup em arquivo e cadastro dos policiais da unidade.'],
- ['0.10','Escanear documentos, assinatura em tela cheia e pedido de resumo ao Copilot no modelo “QUE,”.'],
- ['0.9','Fiscalizações de processos conforme a IN 340/2026, entrevistas com transcrição no celular e oitiva de sócios.'],
- ['0.8','Relatório de vistoria de bancos e cooperativas, com leitura do documento do GESP.'],
- ['0.7','Catálogo de infrações da IN 340/2026.'],
- ['0.6','Fiscalizações de ofício, testemunhas, assinatura Gov.br e manual.'],
- ['0.4','Leitura de documentos pela câmera.'],
- ['0.3','Anexos com fotos e gravação de entrevistas.'],
- ['0.1','Primeira versão: auto de encerramento de atividade clandestina, em PDF e sem internet.']
+ ['0.14.4','Histórico com todas as etapas, em textos curtos.'],
+ ['0.14.3','Histórico de versões resumido.'],
+ ['0.14.2','Bancos: ajuste no título dos itens complementares.'],
+ ['0.14.1','Bancos: retirados os itens que não constam da IN 340.'],
+ ['0.14.0','Bancos: plano, verificação e resultado em cada item, sem anexo.'],
+ ['0.13.0','Bancos: teste do alarme e câmeras dentro dos itens; artigos da IN 340 citados.'],
+ ['0.12.2','Transporte de valores: item 5.1 ajustado à IN 340.'],
+ ['0.12.1','Processos: arquivos com o número original do processo.'],
+ ['0.12.0','Relatórios de processos e bancos no formato do formulário oficial.'],
+ ['0.11.0','Fila de fiscalizações, backup e cadastro de policiais.'],
+ ['0.10.0','Escanear documentos, assinatura em tela cheia e pedido ao Copilot no modelo “QUE,”.'],
+ ['0.9.10','Correção da tela após a transcrição.'],
+ ['0.9.9','Transcrição automática no celular, sem internet.'],
+ ['0.9.8','Sugestões de melhoria no menu.'],
+ ['0.9.7','Termo de Entrevista na atividade clandestina; entrevistas em bancos.'],
+ ['0.9.6','Roteiro de perguntas conforme o papel do entrevistado.'],
+ ['0.9.5','Oitiva de sócios e administradores, com termo próprio.'],
+ ['0.9.4','Local de guarda: porta e fechadura em um único item.'],
+ ['0.9.3','Processos: relatório só com os campos oficiais; anexos em PDF separado.'],
+ ['0.9.2','Itens de escolas e de carro-forte revisados.'],
+ ['0.9.1','Relatórios de processo revisados conforme a IN 340.'],
+ ['0.9.0','Fiscalizações de processos com os modelos do GESP.'],
+ ['0.8.3','Data do documento com a cidade da fiscalização.'],
+ ['0.8.2','Cabeçalho configurável para qualquer unidade.'],
+ ['0.8.1','Sigla da unidade no número dos documentos.'],
+ ['0.8.0','Vistoria de bancos e cooperativas, com leitura do documento do GESP; novo menu.'],
+ ['0.7.2','Infrações indicadas na etapa final.'],
+ ['0.7.1','Infração opcional nas constatações e no texto da ACI.'],
+ ['0.7.0','Catálogo de infrações da IN 340.'],
+ ['0.6.0','Relatório de vistoria para os demais tipos, testemunhas, Gov.br e manual.'],
+ ['0.5.0','Menu de tipos de fiscalização.'],
+ ['0.4.0','Leitura de documentos pela câmera.'],
+ ['0.3.0','Anexos, fotos e gravação de entrevistas.'],
+ ['0.2.0','Configuração da unidade e emblema.'],
+ ['0.1.0','Auto de encerramento de atividade clandestina, em PDF e sem internet.']
 ];
 const QPAD=['Prestador','Contratante','Organizador','Executor','Outros'];let Q=QPAD;
 const LOCN={sede:'Sede da empresa',posto:'Posto de serviço',apoio:'Ponto de apoio',conv:'Local conveniado',resid:'Residência vinculada a sócio ou administrador',evento:'Local do evento',filial:'Filial ou outra unidade',outro:'Outro local'};
